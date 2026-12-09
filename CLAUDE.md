@@ -17,9 +17,10 @@ entrance sequence for the opening screen on load, under about 1.5 seconds. Every
 reduced motion.
 
 Type is the system face (-apple-system, SF Pro, then Segoe/Roboto), 16px/24px body, letter-spacing -0.02em, 600 for
-headings. Palette: graphite ink #15171c, warm hairlines, brass #b5652d as the brand accent, mirrored dark mode. Brass may
-run as a full range of tints and shades for colour fields. A product's own colours, sampled from the live product, may
-colour that product's own sections and nothing else.
+headings. Palette: graphite ink #15171c and near-white, one grey scale, warm hairlines, mirrored dark mode. No orange. The
+accent is the ink itself (near-white on dark, graphite on light), and it may fill whole bands. Colour comes from the
+products: a product's own colours, sampled from the live product, may colour that product's own sections and nothing
+else.
 
 No invented numbers, testimonials, clients, team members or dates. If a fact is unknown, leave it out and say so in the
 reply. Real product facts come from the live products.

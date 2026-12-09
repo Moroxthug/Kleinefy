@@ -120,26 +120,28 @@ copyBtn.addEventListener('click',function(){
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(addr).then(function(){done(true)},function(){done(false)});else done(false);
 });
 
-/* Hero showcase: pointing at, focusing or tapping a product puts its live screen on the stage, in its colours. */
+/* Hero window: the tabs are the products. Pointing at, focusing, tapping or arrowing to a tab shows its live page
+   and its phone view, and the band behind the window takes that product's colour. */
 (function(){
-  var stage=document.getElementById('show'),picks=$$('.pick'),shots=$$('.show-shot img'),cur=0;
-  if(!stage||!picks.length)return;
-  function pick(i){if(i===cur)return;
-    shots.forEach(function(s,k){s.classList.toggle('past',k===cur);s.classList.toggle('on',k===i)});
-    picks.forEach(function(b,k){b.setAttribute('aria-pressed',k===i?'true':'false')});
-    stage.dataset.on=picks[i].dataset.id;cur=i;
-    setTimeout(function(){shots.forEach(function(s,k){if(k!==cur)s.classList.remove('past')})},800)}
-  picks.forEach(function(b,i){
-    b.addEventListener('click',function(){pick(i)});
-    b.addEventListener('focus',function(){pick(i)});
-    if(finePointer)b.addEventListener('pointerenter',function(){pick(i)});
+  var stage=document.getElementById('show'),tabs=$$('.win-tab'),shots=$$('.win-view img'),phones=$$('.win-phone img'),url=document.getElementById('winUrl'),view=document.getElementById('winView'),cur=0;
+  if(!stage||!tabs.length)return;
+  function show(i,focus){if(i===cur)return;
+    [shots,phones].forEach(function(set){set.forEach(function(s,k){s.classList.toggle('on',k===i)})});
+    tabs.forEach(function(t,k){t.setAttribute('aria-selected',k===i?'true':'false');t.tabIndex=k===i?0:-1});
+    view.setAttribute('aria-labelledby',tabs[i].id);
+    url.classList.add('swap');setTimeout(function(){url.textContent=tabs[i].dataset.url;url.classList.remove('swap')},180);
+    stage.dataset.on=tabs[i].dataset.id;cur=i;if(focus)tabs[i].focus()}
+  tabs.forEach(function(t,i){
+    t.addEventListener('click',function(){show(i)});
+    if(finePointer)t.addEventListener('pointerenter',function(){show(i)});
+    t.addEventListener('keydown',function(e){var n=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!n)return;e.preventDefault();show((cur+n+tabs.length)%tabs.length,true)});
   });
 })();
 
 /* Scroll-linked pieces. Work happens only on scroll and resize, one write per frame, and each piece is
    measured only while its section is on screen. */
 var bar=document.getElementById('topbar'),prog=document.getElementById('progress');
-var services=document.getElementById('services'),track=document.getElementById('track'),trackBar=document.getElementById('trackBar'),band=document.getElementById('callBand'),phones=$$('.phone');
+var heroStage=document.getElementById('show'),services=document.getElementById('services'),track=document.getElementById('track'),trackBar=document.getElementById('trackBar'),band=document.getElementById('callBand'),phones=$$('.phone');
 var on={lit:true,services:false};
 if('IntersectionObserver' in window){
   var so=new IntersectionObserver(function(es){es.forEach(function(e){on[e.target.dataset.k]=e.isIntersecting})});
@@ -162,6 +164,7 @@ function onScroll(){
   if(motion)bar.classList.toggle('hide',y>lastY&&y>160&&!bar.contains(document.activeElement));
   lastY=y;
   if(!motion)return;
+  if(heroStage){var hr=heroStage.getBoundingClientRect();if(hr.top<innerHeight&&hr.bottom>0){var hp=clamp(1-(hr.top-innerHeight*.12)/(innerHeight*.7),0,1);heroStage.style.setProperty('--hp',(hp*hp*(3-2*hp)).toFixed(4))}}
   if(on.lit){var lr=lit.getBoundingClientRect();var a=innerHeight*.8,b=innerHeight*.2;
     var lp=clamp((a-lr.top)/((a-b)+lr.height*.6),0,1),n=litWords.length;
     litWords.forEach(function(w,i){var s=i/n-.1,e=i/n+.05;w.style.opacity=(.15+.85*clamp((lp-s)/(e-s),0,1)).toFixed(3)})}
@@ -185,22 +188,7 @@ function follower(apply,k){var cur={x:0,y:0},tgt={x:0,y:0},raf=0,last=0;
   return function(x,y){tgt.x=x;tgt.y=y;if(!raf)raf=requestAnimationFrame(step)}}
 
 
-/* Magnetic main actions: a third of the pointer's offset inside the box plus 60px. */
-if(finePointer)$$('.magnet').forEach(function(b){
-  var move=follower(function(x,y){b.style.translate=x.toFixed(1)+'px '+y.toFixed(1)+'px'},12);
-  addEventListener('pointermove',function(e){var r=b.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy;
-    if(Math.abs(dx)<r.width/2+60&&Math.abs(dy)<r.height/2+60)move(dx/3,dy/3);else move(0,0)},{passive:true});
-});
-
 /* Fill from the pointer's entry point, retracting toward where it leaves. */
-/* Product frames lean toward the pointer. */
-if(finePointer)$$('.case-media').forEach(function(m){
-  var br=m.querySelector('.browser');
-  var tilt=follower(function(x,y){br.style.transform='perspective(1400px) rotateY('+x.toFixed(2)+'deg) rotateX('+y.toFixed(2)+'deg)'},8);
-  m.addEventListener('pointermove',function(e){var r=m.getBoundingClientRect();tilt(((e.clientX-r.left)/r.width-.5)*6,-((e.clientY-r.top)/r.height-.5)*5)});
-  m.addEventListener('pointerleave',function(){tilt(0,0)});
-});
-
 /* A brass marker slides to the stack row under the pointer. */
 var stackWrap=document.getElementById('stackWrap'),rowMark=document.getElementById('rowMark');
 $$('.stack tbody tr').forEach(function(tr){tr.addEventListener('pointerenter',function(){

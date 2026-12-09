@@ -35,40 +35,44 @@
 
 <main id="main">
   <section class="opening" id="top" aria-labelledby="hero-h">
-    <div class="k-wrap opening-grid">
-      <div class="opening-text">
-        <h1 id="hero-h" data-words>We build what we design, and we run what we build.</h1>
+    <div class="k-wrap opening-head">
+      <h1 id="hero-h" data-words>We build what we design, and we run what we build.</h1>
+      <div class="opening-side">
         <p class="intro enter" style="--d:1">Kleinefy is a software studio in Vancouver. We make websites, automations, CRM and
           ERP systems and apps for companies, make them visible on Google and in AI answers, and stay until they earn.
           Four products of our own are the proof.</p>
         <div class="actions enter" style="--d:2">
-          <a class="btn btn-accent magnet" href="#contact">Book a call</a>
+          <a class="btn btn-accent" href="#contact">Book a call</a>
           <a class="btn fill" href="#work">See the work</a>
         </div>
       </div>
-      <div class="opening-media">
-      <div class="showcase" id="show" data-on="alimun" aria-live="polite">
-        <div class="show-shot">
-        <img class="on" src="../assets/hero/alimun.webp" alt="The Alimun home page" width="2400" height="1500" fetchpriority="high">
-        <img src="../assets/hero/quoteai.webp" alt="The quoteAI home page with a priced quote" width="2400" height="1500" decoding="async">
-        <img src="../assets/hero/prevai.webp" alt="La home di prevAI con un preventivo" width="2400" height="1500" decoding="async" lang="it">
-        <img src="../assets/hero/pronto.webp" alt="The ProntoCurriculum home page with a CV in preview" width="2400" height="1500" decoding="async">
+    </div>
+    <div class="herostage" id="show" data-on="alimun">
+      <div class="k-wrap stage-in">
+        <div class="win">
+          <div class="win-bar">
+            <div class="win-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+            <div class="win-tabs" role="tablist" aria-label="Our products">
+            <button class="win-tab" type="button" role="tab" id="tab-alimun" aria-selected="true" aria-controls="winView" tabindex="0" data-id="alimun" data-url="alimun.com"><img src="../assets/fav/alimun.svg" alt="" width="16" height="16"><span>Alimun</span></button>
+            <button class="win-tab" type="button" role="tab" id="tab-quoteai" aria-selected="false" aria-controls="winView" tabindex="-1" data-id="quoteai" data-url="quoteai.ca"><img src="../assets/fav/quoteai.png" alt="" width="16" height="16"><span>quoteAI</span></button>
+            <button class="win-tab" type="button" role="tab" id="tab-prevai" aria-selected="false" aria-controls="winView" tabindex="-1" data-id="prevai" data-url="prevai.it"><img src="../assets/fav/prevai.png" alt="" width="16" height="16"><span>prevAI</span></button>
+            <button class="win-tab" type="button" role="tab" id="tab-pronto" aria-selected="false" aria-controls="winView" tabindex="-1" data-id="pronto" data-url="prontocurriculum.it/en"><img src="../assets/fav/pronto.png" alt="" width="16" height="16"><span>ProntoCurriculum</span></button>
+            </div>
+          </div>
+          <div class="win-tool"><span class="win-url" id="winUrl">alimun.com</span></div>
+          <div class="win-view" id="winView" role="tabpanel" aria-labelledby="tab-alimun">
+          <img class="on" src="../assets/hero/alimun.webp" alt="The Alimun home page" width="2400" height="1500" fetchpriority="high">
+          <img src="../assets/hero/quoteai.webp" alt="The quoteAI home page with a priced quote" width="2400" height="1500">
+          <img src="../assets/hero/prevai.webp" alt="The prevAI home page with a priced quote" width="2400" height="1500">
+          <img src="../assets/hero/pronto.webp" alt="The ProntoCurriculum home page with a CV in preview" width="2400" height="1500">
+          </div>
         </div>
-      </div>
-      <div class="picks enter" style="--d:3" role="group" aria-label="Our products">
-        <button class="pick" type="button" data-id="alimun" aria-pressed="true" aria-controls="show">
-          <img class="pick-logo only-light" src="../assets/logos/alimun-logo.svg" alt="Alimun" width="159" height="42"><img class="pick-logo only-dark" src="../assets/logos/alimun-logo-light.svg" alt="Alimun" width="159" height="42"><span>Online language school</span>
-        </button>
-        <button class="pick" type="button" data-id="quoteai" aria-pressed="false" aria-controls="show">
-          <img class="pick-logo" src="../assets/logos/quoteai-logo.svg" alt="quoteAI" width="405" height="100"><span>Quotes and jobs for Canadian trades</span>
-        </button>
-        <button class="pick" type="button" data-id="prevai" aria-pressed="false" aria-controls="show">
-          <img class="pick-logo pick-prevai" src="../assets/logos/prevai-logo.webp" alt="prevAI" width="670" height="160"><span>Preventivi e cantieri, Italia</span>
-        </button>
-        <button class="pick" type="button" data-id="pronto" aria-pressed="false" aria-controls="show">
-          <img class="pick-logo only-light" src="../assets/logos/pronto-logo.png" alt="ProntoCurriculum" width="550" height="90"><img class="pick-logo only-dark" src="../assets/logos/pronto-logo-light.png" alt="ProntoCurriculum" width="550" height="90"><span>CVs that get you the interview</span>
-        </button>
-      </div>
+        <div class="win-phone" aria-hidden="true">
+          <img class="on" src="../assets/alimun-mobile.webp" alt="Alimun on a phone" width="640" height="1385">
+          <img src="../assets/quoteai-mobile.webp" alt="quoteAI on a phone" width="640" height="1385">
+          <img src="../assets/prevai-mobile.webp" alt="prevAI on a phone" width="640" height="1385">
+          <img src="../assets/pronto-mobile.webp" alt="ProntoCurriculum on a phone" width="640" height="1385">
+        </div>
       </div>
     </div>
   </section>
