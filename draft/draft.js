@@ -120,27 +120,35 @@ copyBtn.addEventListener('click',function(){
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(addr).then(function(){done(true)},function(){done(false)});else done(false);
 });
 
+/* Hero showcase: pointing at, focusing or tapping a product puts its live screen on the stage, in its colours. */
+(function(){
+  var stage=document.getElementById('show'),picks=$$('.pick'),shots=$$('.show-shot img'),cur=0;
+  if(!stage||!picks.length)return;
+  function pick(i){if(i===cur)return;
+    shots.forEach(function(s,k){s.classList.toggle('past',k===cur);s.classList.toggle('on',k===i)});
+    picks.forEach(function(b,k){b.setAttribute('aria-pressed',k===i?'true':'false')});
+    stage.dataset.on=picks[i].dataset.id;cur=i;
+    setTimeout(function(){shots.forEach(function(s,k){if(k!==cur)s.classList.remove('past')})},800)}
+  picks.forEach(function(b,i){
+    b.addEventListener('click',function(){pick(i)});
+    b.addEventListener('focus',function(){pick(i)});
+    if(finePointer)b.addEventListener('pointerenter',function(){pick(i)});
+  });
+})();
+
 /* Scroll-linked pieces. Work happens only on scroll and resize, one write per frame, and each piece is
    measured only while its section is on screen. */
 var bar=document.getElementById('topbar'),prog=document.getElementById('progress');
-var expand=document.getElementById('expand'),deckWrap=document.getElementById('deckWrap'),deck=document.getElementById('deck'),mid=deck.querySelector('.c-mid');
 var services=document.getElementById('services'),track=document.getElementById('track'),trackBar=document.getElementById('trackBar'),band=document.getElementById('callBand'),phones=$$('.phone');
-var on={expand:true,lit:true,services:false};
+var on={lit:true,services:false};
 if('IntersectionObserver' in window){
   var so=new IntersectionObserver(function(es){es.forEach(function(e){on[e.target.dataset.k]=e.isIntersecting})});
-  expand.dataset.k='expand';lit.dataset.k='lit';services.dataset.k='services';
-  [expand,lit,services].forEach(function(el){so.observe(el)});
+  lit.dataset.k='lit';services.dataset.k='services';
+  [lit,services].forEach(function(el){so.observe(el)});
 }
 var desk=false,txMax=0;
 function measure(){
   desk=innerWidth>=960;
-  /* how far the middle card must grow and move to fill the stage */
-  var cw=deck.offsetWidth*(desk||innerWidth>640?.62:.78),ch=cw*10/16,sw=innerWidth-(desk?64:32),sh=innerHeight-(desk?140:120);
-  var grow=Math.max(1,Math.min(sw/cw,sh/ch));
-  deck.style.setProperty('--grow',grow.toFixed(3));
-  ch=ch*grow;
-  /* the stage centres the deck, so moving the card's centre to the deck's centre centres it on screen */
-  deck.style.setProperty('--lift',(deckWrap.offsetHeight/2-mid.offsetTop-ch/2).toFixed(1)+'px');
   /* the services track travels its overflow; the section is that tall plus a screen */
   if(desk&&motion){txMax=Math.max(0,track.scrollWidth-innerWidth);services.style.setProperty('--track-h',(txMax+innerHeight*1.15)+'px');track.style.setProperty('--tx-max',txMax+'px')}
   else{services.style.removeProperty('--track-h')}
@@ -154,7 +162,6 @@ function onScroll(){
   if(motion)bar.classList.toggle('hide',y>lastY&&y>160&&!bar.contains(document.activeElement));
   lastY=y;
   if(!motion)return;
-  if(on.expand){var r=expand.getBoundingClientRect(),run=r.height-innerHeight;var p=run>40?clamp(-r.top/run,0,1):0;deck.style.setProperty('--p',(p*p*(3-2*p)).toFixed(4))}
   if(on.lit){var lr=lit.getBoundingClientRect();var a=innerHeight*.8,b=innerHeight*.2;
     var lp=clamp((a-lr.top)/((a-b)+lr.height*.6),0,1),n=litWords.length;
     litWords.forEach(function(w,i){var s=i/n-.1,e=i/n+.05;w.style.opacity=(.15+.85*clamp((lp-s)/(e-s),0,1)).toFixed(3)})}
@@ -177,12 +184,6 @@ function follower(apply,k){var cur={x:0,y:0},tgt={x:0,y:0},raf=0,last=0;
     if(Math.abs(tgt.x-cur.x)>.01||Math.abs(tgt.y-cur.y)>.01)raf=requestAnimationFrame(step);else{raf=0;last=0}}
   return function(x,y){tgt.x=x;tgt.y=y;if(!raf)raf=requestAnimationFrame(step)}}
 
-/* Deck tilt toward the pointer while it is over the stage, flattened as the deck opens. */
-if(finePointer){
-  var setTilt=follower(function(x,y){deck.style.setProperty('--ty',x.toFixed(2)+'deg');deck.style.setProperty('--tx',y.toFixed(2)+'deg')},10);
-  deckWrap.addEventListener('pointermove',function(e){var r=deckWrap.getBoundingClientRect();setTilt(((e.clientX-r.left)/r.width-.5)*7,-((e.clientY-r.top)/r.height-.5)*5)});
-  deckWrap.addEventListener('pointerleave',function(){setTilt(0,0)});
-}
 
 /* Magnetic main actions: a third of the pointer's offset inside the box plus 60px. */
 if(finePointer)$$('.magnet').forEach(function(b){

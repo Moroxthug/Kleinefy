@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kleinefy, a software studio in Vancouver</title>
-<meta name="description" content="Kleinefy designs, builds and runs websites, automations, CRM and ERP systems and apps. Three products of our own: Alimun, quoteAI and prevAI.">
+<meta name="description" content="Kleinefy designs, builds and runs websites, automations, CRM and ERP systems and apps. Four products of our own: Alimun, quoteAI, prevAI and ProntoCurriculum.">
 <meta name="robots" content="noindex">
 <script>(function(d){d.classList.add('js');try{if(localStorage.getItem('theme')==='light'){d.classList.remove('dark');d.classList.add('light')}}catch(e){}if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('motion')})(document.documentElement)</script>
 <link rel="stylesheet" href="../assets/site.css">
@@ -35,39 +35,41 @@
 
 <main id="main">
   <section class="opening" id="top" aria-labelledby="hero-h">
-    <div class="k-wrap opening-text">
-      <h1 id="hero-h" data-words>We build what we design, and we run what we build.</h1>
-      <p class="intro enter" style="--d:1">Kleinefy is a software studio in Vancouver. We make websites, automations, CRM and
-        ERP systems and apps for companies, make them visible on Google and in AI answers, and stay until they earn.
-        Three products of our own are the proof.</p>
-      <div class="actions enter" style="--d:2">
-        <a class="btn btn-accent magnet" href="#contact">Book a call</a>
-        <a class="btn fill" href="#work">See the work</a>
+    <div class="k-wrap opening-grid">
+      <div class="opening-text">
+        <h1 id="hero-h" data-words>We build what we design, and we run what we build.</h1>
+        <p class="intro enter" style="--d:1">Kleinefy is a software studio in Vancouver. We make websites, automations, CRM and
+          ERP systems and apps for companies, make them visible on Google and in AI answers, and stay until they earn.
+          Four products of our own are the proof.</p>
+        <div class="actions enter" style="--d:2">
+          <a class="btn btn-accent magnet" href="#contact">Book a call</a>
+          <a class="btn fill" href="#work">See the work</a>
+        </div>
       </div>
-    </div>
-  </section>
-
-  <section class="expand" id="expand" aria-label="Our three products">
-    <div class="expand-stage">
-      <canvas class="helix" id="helix" aria-hidden="true"></canvas>
-      <p class="helix-hint" aria-hidden="true">Scroll or drag to turn. Point at a screen to look closer.</p>
-      <p class="helix-cap" id="helixCap"><b></b><span></span><a href="#work">Go to the tours</a></p>
-      <div class="deck-wrap" id="deckWrap">
-      <div class="deck" id="deck">
-        <a class="dcard c-left" href="#alimun" aria-label="Alimun, an online language school">
-          <img src="../assets/tour/alimun-1.webp" alt="" width="1440" height="900">
-          <span class="card-cap"><b>Alimun</b> Online language school</span>
-        </a>
-        <a class="dcard c-right" href="#prevai" aria-label="prevAI, quoting for Italian artisans">
-          <img src="../assets/tour/prevai-1.webp" alt="" width="1440" height="900">
-          <span class="card-cap"><b>prevAI</b> Preventivi e cantieri, Italia</span>
-        </a>
-        <a class="dcard c-mid" href="#quoteai" aria-label="quoteAI, quoting for Canadian trades">
-          <img src="../assets/tour/quoteai-1.webp" alt="" width="1440" height="900">
-          <span class="card-cap"><b>quoteAI</b> Quoting and jobs for Canadian trades</span>
-        </a>
+      <div class="opening-media">
+      <div class="showcase" id="show" data-on="alimun" aria-live="polite">
+        <div class="show-shot">
+        <img class="on" src="../assets/hero/alimun.webp" alt="The Alimun home page" width="2400" height="1500" fetchpriority="high">
+        <img src="../assets/hero/quoteai.webp" alt="The quoteAI home page with a priced quote" width="2400" height="1500" decoding="async">
+        <img src="../assets/hero/prevai.webp" alt="La home di prevAI con un preventivo" width="2400" height="1500" decoding="async" lang="it">
+        <img src="../assets/hero/pronto.webp" alt="La home di ProntoCurriculum con un curriculum in anteprima" width="2400" height="1500" decoding="async" lang="it">
+        </div>
       </div>
-    </div>
+      <div class="picks enter" style="--d:3" role="group" aria-label="Our products">
+        <button class="pick" type="button" data-id="alimun" aria-pressed="true" aria-controls="show">
+          <img class="pick-logo only-light" src="../assets/logos/alimun-logo.svg" alt="Alimun" width="159" height="42"><img class="pick-logo only-dark" src="../assets/logos/alimun-logo-light.svg" alt="Alimun" width="159" height="42"><span>Online language school</span>
+        </button>
+        <button class="pick" type="button" data-id="quoteai" aria-pressed="false" aria-controls="show">
+          <img class="pick-logo" src="../assets/logos/quoteai-logo.svg" alt="quoteAI" width="405" height="100"><span>Quotes and jobs for Canadian trades</span>
+        </button>
+        <button class="pick" type="button" data-id="prevai" aria-pressed="false" aria-controls="show">
+          <img class="pick-logo pick-prevai" src="../assets/logos/prevai-logo.webp" alt="prevAI" width="670" height="160"><span>Preventivi e cantieri, Italia</span>
+        </button>
+        <button class="pick" type="button" data-id="pronto" aria-pressed="false" aria-controls="show">
+          <img class="pick-logo only-light" src="../assets/logos/pronto-logo.png" alt="ProntoCurriculum" width="550" height="90"><img class="pick-logo only-dark" src="../assets/logos/pronto-logo-light.png" alt="ProntoCurriculum" width="550" height="90"><span>Curriculum in italiano, pronto in PDF</span>
+        </button>
+      </div>
+      </div>
     </div>
   </section>
 
@@ -189,6 +191,42 @@
         <a class="more" data-roll href="../work/prevai.html">Read the prevAI case</a>
       </div>
     </article>
+
+    <article class="case k-wrap" id="pronto" aria-labelledby="c-pronto" data-case>
+      <div class="case-media">
+        <div class="browser reveal">
+          <div class="chrome"><span class="addr">prontocurriculum.it</span><span class="steps" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
+          <div class="view" lang="it">
+            <img class="on" src="../assets/tour/pronto-1.webp" alt="Importare un CV esistente in ProntoCurriculum" width="1440" height="900">
+            <img src="../assets/tour/pronto-2.webp" alt="Scegliere il modello del curriculum" width="1440" height="900" loading="lazy">
+            <img src="../assets/tour/pronto-3.webp" alt="Adattare il curriculum a un annuncio" width="1440" height="900" loading="lazy">
+            <img src="../assets/tour/pronto-4.webp" alt="Scaricare il curriculum in PDF" width="1440" height="900" loading="lazy">
+          </div>
+        </div>
+        <div class="phone reveal"><img src="../assets/pronto-mobile.webp" alt="ProntoCurriculum on a phone" width="640" height="1385" loading="lazy"></div>
+      </div>
+      <div class="case-text">
+        <header class="case-head reveal">
+          <h3 id="c-pronto"><img class="wordlogo only-light" src="../assets/logos/pronto-logo.png" alt="ProntoCurriculum" width="550" height="90"><img class="wordlogo only-dark" src="../assets/logos/pronto-logo-light.png" alt="ProntoCurriculum" width="550" height="90"></h3>
+          <p class="case-line">A CV in Italian, from first line to finished PDF.</p>
+          <p>Write it once, pick one of twelve templates and download a PDF identical to the preview, with text that
+            applicant tracking software reads. It starts from the CV you already have, Europass or the format for the
+            Italian public administration included, and you pay only when you download. There is no subscription.</p>
+          <dl class="facts">
+            <div><dt>Market</dt><dd>B2C, Italy</dd></div>
+            <div><dt>Languages</dt><dd>Italian, with CVs in six languages</dd></div>
+            <div><dt>Formats</dt><dd>PDF and Word</dd></div>
+          </dl>
+        </header>
+        <ol class="points">
+          <li data-step="0"><h4>Start from the CV you have</h4><p>Upload a PDF or a Word file and everything lands in the right fields, or start from scratch with guidance on what to write and what to leave out.</p></li>
+          <li data-step="1"><h4>Choose the design, change it any time</h4><p>Twelve templates and eight colours, all filled with the same content, so switching costs nothing.</p></li>
+          <li data-step="2"><h4>Fit the CV to each job ad</h4><p>Paste the ad and see which of its words the CV already covers, with a score out of 100.</p></li>
+          <li data-step="3"><h4>Download and send</h4><p>The PDF matches the preview, with selectable text that selection software reads correctly. Word too.</p></li>
+        </ol>
+        <a class="more" data-roll href="https://www.prontocurriculum.it" rel="noopener">Visit prontocurriculum.it</a>
+      </div>
+    </article>
   </section>
 
   <section class="services" id="services" aria-labelledby="services-h">
@@ -269,6 +307,7 @@
         <li><a href="../work/alimun.html">Alimun</a></li>
         <li><a href="../work/quoteai.html">quoteAI</a></li>
         <li><a href="../work/prevai.html">prevAI</a></li>
+        <li><a href="https://www.prontocurriculum.it" rel="noopener">ProntoCurriculum</a></li>
         <li><a href="mailto:hello@kleinefy.com">Email</a></li>
       </ul>
     </nav>
@@ -278,6 +317,5 @@
 </footer>
 
 <script src="draft.js" defer></script>
-<script type="module" src="scene.js"></script>
 </body>
 </html>
