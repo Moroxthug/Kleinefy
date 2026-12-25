@@ -53,16 +53,13 @@ var lit=document.getElementById('lit'),litWords=[];
 /* Service icons draw their strokes in. */
 $$('.ico').forEach(function(s){[].forEach.call(s.children,function(c){c.setAttribute('pathLength','1')})});
 
-/* Footer wordmark letters. */
-var wm=document.getElementById('wordmark');
-(function(){var t=wm.textContent;wm.textContent='';[].forEach.call(t,function(c,i){var o=document.createElement('span');o.className='ch';o.style.setProperty('--n',i);var s=document.createElement('span');s.textContent=c;o.appendChild(s);wm.appendChild(o)})})();
 
 /* Entrance: the hero headline rises word by word once the first frame is painted. */
 var h1=document.getElementById('hero-h');
 if(motion)requestAnimationFrame(function(){requestAnimationFrame(function(){h1.classList.add('in')})});
 else h1.classList.add('in');
 
-/* Reveals: blocks, headings and the wordmark rise in once, siblings a beat apart. */
+/* Reveals: blocks and headings rise in once, siblings a beat apart. */
 var groups=new Map();
 $$('.reveal').forEach(function(el){var p=el.parentElement,n=groups.get(p)||0;el.style.setProperty('--i',Math.min(n,6));groups.set(p,n+1)});
 var targets=$$('.reveal,[data-words],.ico').filter(function(el){return el!==h1});
@@ -73,10 +70,6 @@ if(motion&&'IntersectionObserver' in window){
   var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){mark(proxy.get(e.target)||e.target);io.unobserve(e.target)}})},{rootMargin:'0px 0px -10% 0px',threshold:.08});
   targets.forEach(function(el){if(el.classList.contains('browser')){proxy.set(el.parentElement,el);io.observe(el.parentElement)}else io.observe(el)});
 }else targets.forEach(mark);
-
-/* The wordmark sits at the very bottom of the page, so it rises as soon as a fifth of it shows. */
-if(motion&&'IntersectionObserver' in window)new IntersectionObserver(function(e,o){if(e[0].isIntersecting){wm.classList.add('in');o.disconnect()}},{threshold:.2}).observe(wm);
-else wm.classList.add('in');
 
 /* Product tours: the point nearest the middle of the view picks the browser's screen. */
 $$('[data-case]').forEach(function(c){
@@ -107,10 +100,13 @@ if('IntersectionObserver' in window){
 }
 
 /* Vancouver time, refreshed while the line is on screen. */
-var clock=document.getElementById('clock'),clockTimer=0;
-function tick(){try{clock.textContent=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Vancouver',hour:'numeric',minute:'2-digit'}).format(new Date())}catch(e){}}
+var clocks=$$('[data-clock]'),clock=clocks[0],clockTimer=0;
+function tick(){try{var t=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Vancouver',hour:'numeric',minute:'2-digit'}).format(new Date());clocks.forEach(function(c){c.textContent=t})}catch(e){}}
 tick();
-if('IntersectionObserver' in window)new IntersectionObserver(function(e){clearInterval(clockTimer);if(e[0].isIntersecting){tick();clockTimer=setInterval(tick,15000)}}).observe(clock);
+if('IntersectionObserver' in window){var seen=new Set();var cio=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)seen.add(e.target);else seen.delete(e.target)});clearInterval(clockTimer);if(seen.size){tick();clockTimer=setInterval(tick,15000)}});clocks.forEach(function(c){cio.observe(c)})}
+
+/* Back to top. */
+document.getElementById('toTop').addEventListener('click',function(){scrollTo({top:0,behavior:motion?'smooth':'auto'});var m=document.querySelector('.mark');if(m)m.focus({preventScroll:true})});
 
 /* Copy the address, with the result announced. */
 var copyBtn=document.getElementById('copyEmail'),copied=document.getElementById('copied');
@@ -130,7 +126,7 @@ copyBtn.addEventListener('click',function(){
     tabs.forEach(function(t,k){t.setAttribute('aria-selected',k===i?'true':'false');t.tabIndex=k===i?0:-1});
     view.setAttribute('aria-labelledby',tabs[i].id);
     url.classList.add('swap');setTimeout(function(){url.textContent=tabs[i].dataset.url;url.classList.remove('swap')},180);
-    stage.dataset.on=tabs[i].dataset.id;cur=i;if(focus)tabs[i].focus()}
+    stage.dataset.on=tabs[i].dataset.id;view.href=tabs[i].dataset.href;view.dataset.cursor='Visit '+tabs[i].dataset.url.replace('/en','');cur=i;if(focus)tabs[i].focus()}
   tabs.forEach(function(t,i){
     t.addEventListener('click',function(){show(i)});
     if(finePointer)t.addEventListener('pointerenter',function(){show(i)});
@@ -195,14 +191,30 @@ $$('.stack tbody tr').forEach(function(tr){tr.addEventListener('pointerenter',fu
   rowMark.style.height=tr.offsetHeight+'px';rowMark.style.transform='translateY('+(tr.offsetTop+tr.parentElement.offsetTop)+'px)';rowMark.classList.add('on')})});
 stackWrap.addEventListener('pointerleave',function(){rowMark.classList.remove('on')});
 
-/* The footer wordmark: letters near the pointer lift and turn brass. */
-var chs=$$('.ch',wm),endEl=document.querySelector('.end');
-if(finePointer){
-  endEl.addEventListener('pointermove',function(e){
-    chs.forEach(function(c){var r=c.getBoundingClientRect(),dx=Math.abs(e.clientX-(r.left+r.width/2)),k=Math.max(0,1-dx/(r.width*2.2));
-      c.style.translate='0 '+(-k*14).toFixed(1)+'%';c.classList.toggle('near',k>.55)})});
-  endEl.addEventListener('pointerleave',function(){chs.forEach(function(c){c.style.translate='';c.classList.remove('near')})});
-}
+/* Product index: the product's screen follows the pointer along the list, leaning with its speed. */
+(function(){
+  var list=document.querySelector('.idx'),pv=document.getElementById('idxPreview');if(!list||!pv||!finePointer)return;
+  var imgs=$$('img',pv),x=0,y=0,tx=0,ty=0,rot=0,raf=0,last=0,on=false;
+  function step(t){var dt=last?Math.min(.05,(t-last)/1000):.016;last=t;var f=1-Math.exp(-10*dt);
+    var vx=(tx-x)*f;x+=vx;y+=(ty-y)*f;rot+=((Math.max(-8,Math.min(8,vx*.35)))-rot)*(1-Math.exp(-8*dt));
+    pv.style.transform='translate3d('+x.toFixed(1)+'px,'+y.toFixed(1)+'px,0) rotate('+rot.toFixed(2)+'deg)';
+    if(on||Math.abs(tx-x)>.3||Math.abs(rot)>.05)raf=requestAnimationFrame(step);else{raf=0;last=0}}
+  list.addEventListener('pointermove',function(e){var r=pv.offsetParent.getBoundingClientRect();tx=e.clientX-r.left;ty=e.clientY-r.top;if(!raf)raf=requestAnimationFrame(step)});
+  $$('.idx-row',list).forEach(function(a){a.addEventListener('pointerenter',function(e){var r=pv.offsetParent.getBoundingClientRect();if(!on){x=tx=e.clientX-r.left;y=ty=e.clientY-r.top}
+    on=true;list.classList.add('hot');list.dataset.on=a.dataset.id;imgs.forEach(function(im){im.classList.toggle('on',im.dataset.id===a.dataset.id)});pv.classList.add('show');if(!raf)raf=requestAnimationFrame(step)})});
+  list.addEventListener('pointerleave',function(){on=false;list.classList.remove('hot');pv.classList.remove('show')});
+})();
+
+/* Cursor label: over a product screen or an index row, a small label follows the pointer and says where a click goes. */
+(function(){
+  var lab=document.getElementById('cursorLabel');if(!lab||!finePointer)return;var txt=lab.firstChild,cur=null;
+  var move=follower(function(x,y){lab.style.transform='translate3d('+x.toFixed(1)+'px,'+y.toFixed(1)+'px,0)'},16);
+  addEventListener('pointermove',function(e){var t=e.target.closest&&e.target.closest('[data-cursor]');
+    if(t!==cur){cur=t;if(t){txt.textContent=t.dataset.cursor;lab.classList.add('on')}else lab.classList.remove('on')}
+    move(e.clientX+18,e.clientY+18)},{passive:true});
+  document.addEventListener('pointerleave',function(){cur=null;lab.classList.remove('on')});
+  addEventListener('scroll',function(){if(cur){cur=null;lab.classList.remove('on')}},{passive:true});
+})();
 
 $$('.btn.fill').forEach(function(b){
   function at(e){var r=b.getBoundingClientRect();b.style.setProperty('--fx',(e.clientX-r.left)+'px');b.style.setProperty('--fy',(e.clientY-r.top)+'px')}

@@ -53,19 +53,19 @@
           <div class="win-bar">
             <div class="win-dots" aria-hidden="true"><i></i><i></i><i></i></div>
             <div class="win-tabs" role="tablist" aria-label="Our products">
-            <button class="win-tab" type="button" role="tab" id="tab-alimun" aria-selected="true" aria-controls="winView" tabindex="0" data-id="alimun" data-url="alimun.com"><img src="../assets/fav/alimun.svg" alt="" width="16" height="16"><span>Alimun</span></button>
-            <button class="win-tab" type="button" role="tab" id="tab-quoteai" aria-selected="false" aria-controls="winView" tabindex="-1" data-id="quoteai" data-url="quoteai.ca"><img src="../assets/fav/quoteai.png" alt="" width="16" height="16"><span>quoteAI</span></button>
-            <button class="win-tab" type="button" role="tab" id="tab-prevai" aria-selected="false" aria-controls="winView" tabindex="-1" data-id="prevai" data-url="prevai.it"><img src="../assets/fav/prevai.png" alt="" width="16" height="16"><span>prevAI</span></button>
-            <button class="win-tab" type="button" role="tab" id="tab-pronto" aria-selected="false" aria-controls="winView" tabindex="-1" data-id="pronto" data-url="prontocurriculum.it/en"><img src="../assets/fav/pronto.png" alt="" width="16" height="16"><span>ProntoCurriculum</span></button>
+            <button class="win-tab" type="button" role="tab" id="tab-alimun" aria-selected="true" aria-controls="winView" tabindex="0" data-id="alimun" data-url="alimun.com" data-href="https://alimun.com"><img src="../assets/fav/alimun.svg" alt="" width="16" height="16"><span>Alimun</span></button>
+            <button class="win-tab" type="button" role="tab" id="tab-quoteai" aria-selected="false" aria-controls="winView" tabindex="-1" data-id="quoteai" data-url="quoteai.ca" data-href="https://quoteai.ca"><img src="../assets/fav/quoteai.png" alt="" width="16" height="16"><span>quoteAI</span></button>
+            <button class="win-tab" type="button" role="tab" id="tab-prevai" aria-selected="false" aria-controls="winView" tabindex="-1" data-id="prevai" data-url="prevai.it" data-href="https://prevai.it"><img src="../assets/fav/prevai.png" alt="" width="16" height="16"><span>prevAI</span></button>
+            <button class="win-tab" type="button" role="tab" id="tab-pronto" aria-selected="false" aria-controls="winView" tabindex="-1" data-id="pronto" data-url="prontocurriculum.it/en" data-href="https://www.prontocurriculum.it/en"><img src="../assets/fav/pronto.png" alt="" width="16" height="16"><span>ProntoCurriculum</span></button>
             </div>
           </div>
           <div class="win-tool"><span class="win-url" id="winUrl">alimun.com</span></div>
-          <div class="win-view" id="winView" role="tabpanel" aria-labelledby="tab-alimun">
+          <a class="win-view" id="winView" role="tabpanel" aria-labelledby="tab-alimun" href="https://alimun.com" target="_blank" rel="noopener" data-cursor="Visit alimun.com">
           <img class="on" src="../assets/hero/alimun.webp" alt="The Alimun home page" width="2400" height="1500" fetchpriority="high">
           <img src="../assets/hero/quoteai.webp" alt="The quoteAI home page with a priced quote" width="2400" height="1500">
           <img src="../assets/hero/prevai.webp" alt="The prevAI home page with a priced quote" width="2400" height="1500">
           <img src="../assets/hero/pronto.webp" alt="The ProntoCurriculum home page with a CV in preview" width="2400" height="1500">
-          </div>
+          </a>
         </div>
         <div class="win-phone" aria-hidden="true">
           <img class="on" src="../assets/alimun-mobile.webp" alt="Alimun on a phone" width="640" height="1385">
@@ -81,6 +81,22 @@
     <p class="lit" id="lit" data-hl="you can use what we made for ourselves.">Before we promise you anything, you can use what we made for ourselves. We stop when the work earns, not when it ships.</p>
   </section>
 
+  <section class="index k-wrap" id="index" aria-labelledby="index-h">
+    <h2 id="index-h" data-words>Four products, designed, built and run by us</h2>
+    <ol class="idx">
+      <li><a class="idx-row" href="#alimun" data-id="alimun" data-cursor="See the tour"><span class="idx-name">Alimun</span><span class="idx-what">Online language school</span><span class="idx-where">alimun.com</span></a></li>
+      <li><a class="idx-row" href="#quoteai" data-id="quoteai" data-cursor="See the tour"><span class="idx-name">quoteAI</span><span class="idx-what">Quotes and jobs for Canadian trades</span><span class="idx-where">quoteai.ca</span></a></li>
+      <li><a class="idx-row" href="#prevai" data-id="prevai" data-cursor="See the tour"><span class="idx-name">prevAI</span><span class="idx-what">Quotes and job sites for Italian trades</span><span class="idx-where">prevai.it</span></a></li>
+      <li><a class="idx-row" href="#pronto" data-id="pronto" data-cursor="See the tour"><span class="idx-name">ProntoCurriculum</span><span class="idx-what">CVs that get you the interview</span><span class="idx-where">prontocurriculum.it</span></a></li>
+    </ol>
+    <div class="idx-preview" id="idxPreview" aria-hidden="true">
+      <img src="../assets/hero/alimun.webp" alt="" width="2400" height="1500" data-id="alimun" loading="lazy" decoding="async">
+      <img src="../assets/hero/quoteai.webp" alt="" width="2400" height="1500" data-id="quoteai" loading="lazy" decoding="async">
+      <img src="../assets/hero/prevai.webp" alt="" width="2400" height="1500" data-id="prevai" loading="lazy" decoding="async">
+      <img src="../assets/hero/pronto.webp" alt="" width="2400" height="1500" data-id="pronto" loading="lazy" decoding="async">
+    </div>
+  </section>
+
   <section class="work" id="work" aria-labelledby="work-h">
     <div class="k-wrap work-head">
       <h2 id="work-h" data-words>Products we designed, built and run</h2>
@@ -91,12 +107,12 @@
       <div class="case-media">
         <div class="browser reveal">
           <div class="chrome"><span class="addr">alimun.com</span><span class="steps" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
-          <div class="view">
+          <a class="view" href="https://alimun.com" target="_blank" rel="noopener" aria-label="Visit alimun.com" data-cursor="Visit alimun.com">
             <img class="on" src="../assets/tour/alimun-1.webp" alt="The Alimun home page" width="1440" height="900">
             <img src="../assets/tour/alimun-2.webp" alt="Alimun class plans by group size" width="1440" height="900" loading="lazy">
             <img src="../assets/tour/alimun-3.webp" alt="The Alimun student dashboard" width="1440" height="900" loading="lazy">
             <img src="../assets/tour/alimun-4.webp" alt="The Alimun AI tutor" width="1440" height="900" loading="lazy">
-          </div>
+          </a>
         </div>
         <div class="phone reveal"><img src="../assets/alimun-mobile.webp" alt="Alimun on a phone" width="640" height="1385" loading="lazy"></div>
       </div>
@@ -127,12 +143,12 @@
       <div class="case-media">
         <div class="browser reveal">
           <div class="chrome"><span class="addr">quoteai.ca</span><span class="steps" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
-          <div class="view">
+          <a class="view" href="https://quoteai.ca" target="_blank" rel="noopener" aria-label="Visit quoteai.ca" data-cursor="Visit quoteai.ca">
             <img class="on" src="../assets/tour/quoteai-1.webp" alt="The quoteAI home page with a priced quote" width="1440" height="900">
             <img src="../assets/tour/quoteai-2.webp" alt="A quoteAI quote with line items and tax" width="1440" height="900" loading="lazy">
             <img src="../assets/tour/quoteai-3.webp" alt="An accepted quote becoming a job site in quoteAI" width="1440" height="900" loading="lazy">
             <img src="../assets/tour/quoteai-4.webp" alt="quoteAI invoices and the WhatsApp flow" width="1440" height="900" loading="lazy">
-          </div>
+          </a>
         </div>
         <div class="phone reveal"><img src="../assets/quoteai-mobile.webp" alt="quoteAI on a phone" width="640" height="1385" loading="lazy"></div>
       </div>
@@ -163,12 +179,12 @@
       <div class="case-media">
         <div class="browser reveal">
           <div class="chrome"><span class="addr">prevai.it</span><span class="steps" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
-          <div class="view" lang="it">
+          <a class="view" href="https://prevai.it" target="_blank" rel="noopener" aria-label="Visit prevai.it" data-cursor="Visit prevai.it" lang="it">
             <img class="on" src="../assets/tour/prevai-1.webp" alt="La home di prevAI con un preventivo e IVA" width="1440" height="900">
             <img src="../assets/tour/prevai-2.webp" alt="Il flusso del preventivo su WhatsApp in prevAI" width="1440" height="900" loading="lazy">
             <img src="../assets/tour/prevai-3.webp" alt="Un preventivo accettato diventa un cantiere in prevAI" width="1440" height="900" loading="lazy">
             <img src="../assets/tour/prevai-4.webp" alt="La piattaforma prevAI, dal lead all'incasso" width="1440" height="900" loading="lazy">
-          </div>
+          </a>
         </div>
         <div class="phone reveal"><img src="../assets/prevai-mobile.webp" alt="prevAI on a phone" width="640" height="1385" loading="lazy"></div>
       </div>
@@ -200,12 +216,12 @@
       <div class="case-media">
         <div class="browser reveal">
           <div class="chrome"><span class="addr">prontocurriculum.it/en</span><span class="steps" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
-          <div class="view">
+          <a class="view" href="https://www.prontocurriculum.it/en" target="_blank" rel="noopener" aria-label="Visit prontocurriculum.it" data-cursor="Visit prontocurriculum.it">
             <img class="on" src="../assets/tour/pronto-1.webp" alt="Importing an existing CV into ProntoCurriculum" width="1440" height="900">
             <img src="../assets/tour/pronto-2.webp" alt="Choosing a CV template in ProntoCurriculum" width="1440" height="900" loading="lazy">
             <img src="../assets/tour/pronto-3.webp" alt="Tailoring a CV to a job ad, with a score out of 100" width="1440" height="900" loading="lazy">
             <img src="../assets/tour/pronto-4.webp" alt="Downloading the CV as a PDF" width="1440" height="900" loading="lazy">
-          </div>
+          </a>
         </div>
         <div class="phone reveal"><img src="../assets/pronto-mobile.webp" alt="ProntoCurriculum on a phone" width="640" height="1385" loading="lazy"></div>
       </div>
@@ -258,7 +274,7 @@
 
   <section class="studio k-wrap" id="about" aria-labelledby="about-h">
     <h2 id="about-h" data-words>A small studio that runs what it builds</h2>
-    <p class="clock reveal">Vancouver, BC. It is <time id="clock">now</time> here.</p>
+    <p class="clock reveal">Vancouver, BC. It is <time data-clock>now</time> here.</p>
     <div class="pair">
       <p class="reveal">Kleinefy is a software studio in Vancouver. We make websites, automations, CRM and ERP systems and
         apps for companies, and we make products of our own. Running them is how we know what it takes to get from an
@@ -303,24 +319,35 @@
 </main>
 
 <footer class="end">
-  <div class="k-wrap end-in">
-    <nav aria-label="Footer">
-      <ul class="end-links">
+  <div class="k-wrap end-grid">
+    <div class="end-brand">
+      <p class="end-mark">kleinefy</p>
+      <p class="end-note">A software studio in Vancouver, BC. It is <time data-clock>now</time> here.</p>
+      <button class="btn end-top" type="button" id="toTop">Back to top</button>
+    </div>
+    <nav class="end-cols" aria-label="Footer">
+      <div><p class="end-h">Studio</p><ul>
         <li><a href="#work" data-roll>Work</a></li>
         <li><a href="#services" data-roll>Services</a></li>
         <li><a href="#about" data-roll>About</a></li>
-        <li><a href="../work/alimun.html">Alimun</a></li>
-        <li><a href="../work/quoteai.html">quoteAI</a></li>
-        <li><a href="../work/prevai.html">prevAI</a></li>
-        <li><a href="https://www.prontocurriculum.it/en" rel="noopener">ProntoCurriculum</a></li>
-        <li><a href="mailto:hello@kleinefy.com">Email</a></li>
-      </ul>
+        <li><a href="#contact" data-roll>Book a call</a></li>
+      </ul></div>
+      <div><p class="end-h">Products</p><ul>
+        <li><a href="../work/alimun.html" data-roll>Alimun</a></li>
+        <li><a href="../work/quoteai.html" data-roll>quoteAI</a></li>
+        <li><a href="../work/prevai.html" data-roll>prevAI</a></li>
+        <li><a href="https://www.prontocurriculum.it/en" rel="noopener" data-roll>ProntoCurriculum</a></li>
+      </ul></div>
+      <div><p class="end-h">Contact</p><ul>
+        <li><a href="mailto:hello@kleinefy.com" data-roll>hello@kleinefy.com</a></li>
+        <li><span class="end-plain">Vancouver, BC</span></li>
+      </ul></div>
     </nav>
-    <p class="fine">Designed and built by Kleinefy in Vancouver, BC. &copy; 2026 Kleinefy Inc.</p>
   </div>
-  <p class="wordmark" id="wordmark" aria-hidden="true">kleinefy</p>
+  <div class="k-wrap end-base"><p>Designed and built by Kleinefy. &copy; 2026 Kleinefy Inc.</p></div>
 </footer>
 
+<div class="cursor-label" id="cursorLabel" aria-hidden="true"><span></span></div>
 <script src="draft.js" defer></script>
 </body>
 </html>
