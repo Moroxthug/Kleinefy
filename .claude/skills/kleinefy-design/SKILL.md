@@ -11,6 +11,8 @@ licences kept in NOTICE.md. Where an upstream rule contradicted the house rules,
 
 ## What a Kleinefy page is
 
+The current house style is colour-led: see CLAUDE.md. Where this file describes a quieter, one-accent look, CLAUDE.md wins.
+
 A Kleinefy page looks like a working tool, not a pitch. The reference for taste is poulo.site and its component library:
 the system type face, one grey scale, one accent and a lot of quiet. Motion only ever answers the reader. The page shows
 the real product, the real numbers and the real wording. When something interesting is happening, the product is doing

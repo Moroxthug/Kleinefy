@@ -1,353 +1,273 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Kleinefy, a software studio in Vancouver</title>
+<title>Kleinefy</title>
 <meta name="description" content="Kleinefy designs, builds and runs websites, automations, CRM and ERP systems and apps. Four products of our own: Alimun, quoteAI, prevAI and ProntoCurriculum.">
 <meta name="robots" content="noindex">
-<script>(function(d){d.classList.add('js');try{if(localStorage.getItem('theme')==='light'){d.classList.remove('dark');d.classList.add('light')}}catch(e){}if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('motion')})(document.documentElement)</script>
-<link rel="stylesheet" href="../assets/site.css">
-<link rel="stylesheet" href="draft.css">
+<script>(function(d){d.classList.add('js');try{var t=localStorage.getItem('k-theme');if(t)d.dataset.theme=t}catch(e){}if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('motion')})(document.documentElement)</script>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
-<header class="topbar" id="topbar">
-  <div class="k-wrap topbar-in">
-    <a class="mark" href="#top" aria-label="Kleinefy, back to top">kleinefy</a>
-    <nav aria-label="Main">
-      <ul class="k-menu">
-        <li><a href="#work" data-roll>Work</a></li>
-        <li><a href="#services" data-roll>Services</a></li>
-        <li><a href="#about" data-roll>About</a></li>
-      </ul>
+<header class="nav" id="nav">
+  <div class="nav-in">
+    <a class="brand" href="#top">kleinefy</a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#work">Work</a>
+      <a href="#services">Services</a>
+      <a href="#studio">Studio</a>
     </nav>
-    <div class="topbar-end">
-      <button class="icon" id="theme" type="button" aria-label="Switch to light mode">
-        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor"/></svg>
-      </button>
-      <a class="btn btn-accent" href="#contact">Book a call</a>
-    </div>
+    <button class="ibtn" id="theme" type="button" aria-label="Switch colour theme">
+      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor"/></svg>
+    </button>
+    <a class="pill ink" href="#contact">Book a call</a>
   </div>
-  <div class="progress" aria-hidden="true"><i id="progress"></i></div>
 </header>
 
 <main id="main">
-  <section class="opening" id="top" aria-labelledby="hero-h">
-    <div class="k-wrap opening-head">
-      <h1 id="hero-h" data-words>We build what we design, and we run what we build.</h1>
-      <div class="opening-side">
-        <p class="intro enter" style="--d:1">Kleinefy is a software studio in Vancouver. We make websites, automations, CRM and
-          ERP systems and apps for companies, make them visible on Google and in AI answers, and stay until they earn.
-          Four products of our own are the proof.</p>
-        <div class="actions enter" style="--d:2">
-          <a class="btn btn-accent" href="#contact">Book a call</a>
-          <a class="btn fill" href="#work">See the work</a>
+  <section class="hero" id="top" aria-labelledby="hero-h">
+    <div class="wrap hero-in">
+      <h1 id="hero-h" class="split">We build what we design, and we run what we build.</h1>
+      <div class="hero-side">
+        <p class="lede">Kleinefy is a software studio in Vancouver. We make websites, automations, CRM and ERP systems and
+          apps for companies, make them visible on Google and in AI answers, and stay until they earn. Four products of
+          our own are the proof.</p>
+        <div class="cta">
+          <a class="pill ink lg" href="#contact">Book a call</a>
+          <a class="pill line lg" href="#work">See the work</a>
         </div>
       </div>
     </div>
-    <div class="herostage" id="show" data-on="alimun">
-      <div class="k-wrap stage-in">
-        <div class="win">
-          <div class="win-bar">
-            <div class="win-dots" aria-hidden="true"><i></i><i></i><i></i></div>
-            <div class="win-tabs" role="tablist" aria-label="Our products">
-            <button class="win-tab" type="button" role="tab" id="tab-alimun" aria-selected="true" aria-controls="winView" tabindex="0" data-id="alimun" data-url="alimun.com" data-href="https://alimun.com"><img src="../assets/fav/alimun.svg" alt="" width="16" height="16"><span>Alimun</span></button>
-            <button class="win-tab" type="button" role="tab" id="tab-quoteai" aria-selected="false" aria-controls="winView" tabindex="-1" data-id="quoteai" data-url="quoteai.ca" data-href="https://quoteai.ca"><img src="../assets/fav/quoteai.png" alt="" width="16" height="16"><span>quoteAI</span></button>
-            <button class="win-tab" type="button" role="tab" id="tab-prevai" aria-selected="false" aria-controls="winView" tabindex="-1" data-id="prevai" data-url="prevai.it" data-href="https://prevai.it"><img src="../assets/fav/prevai.png" alt="" width="16" height="16"><span>prevAI</span></button>
-            <button class="win-tab" type="button" role="tab" id="tab-pronto" aria-selected="false" aria-controls="winView" tabindex="-1" data-id="pronto" data-url="prontocurriculum.it/en" data-href="https://www.prontocurriculum.it/en"><img src="../assets/fav/pronto.png" alt="" width="16" height="16"><span>ProntoCurriculum</span></button>
-            </div>
-          </div>
-          <div class="win-tool"><span class="win-url" id="winUrl">alimun.com</span></div>
-          <a class="win-view" id="winView" role="tabpanel" aria-labelledby="tab-alimun" href="https://alimun.com" target="_blank" rel="noopener" data-cursor="Visit alimun.com">
-          <img class="on" src="../assets/hero/alimun.webp" alt="The Alimun home page" width="2400" height="1500" fetchpriority="high">
-          <img src="../assets/hero/quoteai.webp" alt="The quoteAI home page with a priced quote" width="2400" height="1500">
-          <img src="../assets/hero/prevai.webp" alt="The prevAI home page with a priced quote" width="2400" height="1500">
-          <img src="../assets/hero/pronto.webp" alt="The ProntoCurriculum home page with a CV in preview" width="2400" height="1500">
-          </a>
-        </div>
-        <div class="win-phone" aria-hidden="true">
-          <img class="on" src="../assets/alimun-mobile.webp" alt="Alimun on a phone" width="640" height="1385">
-          <img src="../assets/quoteai-mobile.webp" alt="quoteAI on a phone" width="640" height="1385">
-          <img src="../assets/prevai-mobile.webp" alt="prevAI on a phone" width="640" height="1385">
-          <img src="../assets/pronto-mobile.webp" alt="ProntoCurriculum on a phone" width="640" height="1385">
-        </div>
+    <div class="deck" aria-label="Our products">
+      <a class="card k-alimun" href="#alimun" style="--r:-5deg;--i:0">
+        <span class="card-top"><b>Alimun</b><span>Online language school</span></span>
+        <img src="../assets/hero/alimun.webp" alt="The Alimun home page" width="2400" height="1500" fetchpriority="high">
+      </a>
+      <a class="card k-quoteai" href="#quoteai" style="--r:3deg;--i:1">
+        <span class="card-top"><b>quoteAI</b><span>Quotes for Canadian trades</span></span>
+        <img src="../assets/hero/quoteai.webp" alt="The quoteAI home page" width="2400" height="1500">
+      </a>
+      <a class="card k-prevai" href="#prevai" style="--r:-2deg;--i:2">
+        <span class="card-top"><b>prevAI</b><span>Quotes for Italian trades</span></span>
+        <img src="../assets/hero/prevai.webp" alt="The prevAI home page" width="2400" height="1500">
+      </a>
+      <a class="card k-pronto" href="#pronto" style="--r:5deg;--i:3">
+        <span class="card-top"><b>ProntoCurriculum</b><span>CVs that get you the interview</span></span>
+        <img src="../assets/hero/pronto.webp" alt="The ProntoCurriculum home page" width="2400" height="1500">
+      </a>
+    </div>
+  </section>
+
+  <section class="say" aria-label="How we work">
+    <div class="wrap">
+      <p class="lit" id="lit">Before we promise you anything, you can use what we made for ourselves. We stop when the work earns, not when it ships.</p>
+    </div>
+  </section>
+
+  <section class="work-intro" id="work" aria-labelledby="work-h">
+    <div class="wrap">
+      <h2 id="work-h" class="rv">Four products, designed, built and run by us</h2>
+      <p class="rv">Each one is live and has paying users. Pick a feature to see it on the real screen.</p>
+    </div>
+  </section>
+
+  <section class="prod k-alimun" id="alimun" aria-labelledby="alimun-h" data-prod>
+    <div class="wrap prod-in">
+      <div class="prod-text rv">
+        <h2 id="alimun-h" class="prod-name">Alimun</h2>
+        <p class="prod-line">A language school that lives online, from the brand up.</p>
+        <p>We built Alimun from nothing: the name, the illustrated world, the website and the platform behind it, where
+          students book live classes with a teacher, hand in homework that gets graded, drill flashcards and sit mock
+          exams, from A1 to C2.</p>
+        <ul class="tags">
+          <li>B2C, education</li><li>English and German</li><li>Brand, product, engineering, operations</li>
+        </ul>
+        <a class="pill solid" href="../work/alimun.html">Read the Alimun case</a>
+      </div>
+      <div class="prod-media rv">
+        <a class="screen" href="https://alimun.com" target="_blank" rel="noopener" aria-label="Visit alimun.com">
+          <img class="on" src="../assets/tour/alimun-1.webp" alt="The Alimun home page" width="2400" height="1500" loading="lazy">
+          <img src="../assets/tour/alimun-2.webp" alt="Alimun class plans by group size" width="2400" height="1500" loading="lazy">
+          <img src="../assets/tour/alimun-3.webp" alt="The Alimun student dashboard" width="2400" height="1500" loading="lazy">
+          <img src="../assets/tour/alimun-4.webp" alt="The Alimun AI tutor" width="2400" height="1500" loading="lazy">
+        </a>
+        <div class="phone"><img src="../assets/alimun-mobile.webp" alt="Alimun on a phone" width="640" height="1385" loading="lazy"></div>
+      </div>
+      <div class="feats" role="tablist" aria-label="Alimun features">
+        <button class="feat" role="tab" aria-selected="true" type="button"><b>A brand from zero</b><span>Name, voice, colour and a cast of illustrated animals that students recognise from the first lesson.</span></button>
+        <button class="feat" role="tab" aria-selected="false" type="button" tabindex="-1"><b>Live classes, scheduled</b><span>Fixed groups and fixed days, booked, reminded and joined from one screen.</span></button>
+        <button class="feat" role="tab" aria-selected="false" type="button" tabindex="-1"><b>Homework, graded</b><span>Every exercise comes back with a grade, strengths and what to improve.</span></button>
+        <button class="feat" role="tab" aria-selected="false" type="button" tabindex="-1"><b>An AI tutor for pronunciation</b><span>Students speak, the tutor listens and corrects, between the classes.</span></button>
       </div>
     </div>
   </section>
 
-  <section class="say k-wrap" aria-label="How we work">
-    <p class="lit" id="lit" data-hl="you can use what we made for ourselves.">Before we promise you anything, you can use what we made for ourselves. We stop when the work earns, not when it ships.</p>
-  </section>
-
-  <section class="index k-wrap" id="index" aria-labelledby="index-h">
-    <h2 id="index-h" data-words>Four products, designed, built and run by us</h2>
-    <ol class="idx">
-      <li><a class="idx-row" href="#alimun" data-id="alimun" data-cursor="See the tour"><span class="idx-name">Alimun</span><span class="idx-what">Online language school</span><span class="idx-where">alimun.com</span></a></li>
-      <li><a class="idx-row" href="#quoteai" data-id="quoteai" data-cursor="See the tour"><span class="idx-name">quoteAI</span><span class="idx-what">Quotes and jobs for Canadian trades</span><span class="idx-where">quoteai.ca</span></a></li>
-      <li><a class="idx-row" href="#prevai" data-id="prevai" data-cursor="See the tour"><span class="idx-name">prevAI</span><span class="idx-what">Quotes and job sites for Italian trades</span><span class="idx-where">prevai.it</span></a></li>
-      <li><a class="idx-row" href="#pronto" data-id="pronto" data-cursor="See the tour"><span class="idx-name">ProntoCurriculum</span><span class="idx-what">CVs that get you the interview</span><span class="idx-where">prontocurriculum.it</span></a></li>
-    </ol>
-    <div class="idx-preview" id="idxPreview" aria-hidden="true">
-      <img src="../assets/hero/alimun.webp" alt="" width="2400" height="1500" data-id="alimun" loading="lazy" decoding="async">
-      <img src="../assets/hero/quoteai.webp" alt="" width="2400" height="1500" data-id="quoteai" loading="lazy" decoding="async">
-      <img src="../assets/hero/prevai.webp" alt="" width="2400" height="1500" data-id="prevai" loading="lazy" decoding="async">
-      <img src="../assets/hero/pronto.webp" alt="" width="2400" height="1500" data-id="pronto" loading="lazy" decoding="async">
+  <section class="prod k-quoteai" id="quoteai" aria-labelledby="quoteai-h" data-prod>
+    <div class="wrap prod-in">
+      <div class="prod-text rv">
+        <h2 id="quoteai-h" class="prod-name">quoteAI</h2>
+        <p class="prod-line">A priced, branded quote in 30 seconds, for Canadian trades.</p>
+        <p>Describe the job in your own words and quoteAI returns a priced, branded quote with line items and GST/HST by
+          province. Then it runs the rest of the path: leads, contracts, invoices and payment, in English and French,
+          even from WhatsApp.</p>
+        <ul class="tags">
+          <li>B2B SaaS, Canada</li><li>English and French</li><li>Product, design, engineering, go-to-market</li>
+        </ul>
+        <a class="pill solid" href="../work/quoteai.html">Read the quoteAI case</a>
+      </div>
+      <div class="prod-media rv">
+        <a class="screen" href="https://quoteai.ca" target="_blank" rel="noopener" aria-label="Visit quoteai.ca">
+          <img class="on" src="../assets/tour/quoteai-1.webp" alt="The quoteAI home page with a priced quote" width="2400" height="1500" loading="lazy">
+          <img src="../assets/tour/quoteai-2.webp" alt="A quoteAI quote with line items and tax" width="2400" height="1500" loading="lazy">
+          <img src="../assets/tour/quoteai-3.webp" alt="An accepted quote becoming a job site in quoteAI" width="2400" height="1500" loading="lazy">
+          <img src="../assets/tour/quoteai-4.webp" alt="quoteAI invoices and the WhatsApp flow" width="2400" height="1500" loading="lazy">
+        </a>
+        <div class="phone"><img src="../assets/quoteai-mobile.webp" alt="quoteAI on a phone" width="640" height="1385" loading="lazy"></div>
+      </div>
+      <div class="feats" role="tablist" aria-label="quoteAI features">
+        <button class="feat" role="tab" aria-selected="true" type="button"><b>30 seconds to a quote</b><span>Plain words in, a priced PDF with line items and quantities out.</span></button>
+        <button class="feat" role="tab" aria-selected="false" type="button" tabindex="-1"><b>Tax by province</b><span>GST, HST or both, right for every province and territory.</span></button>
+        <button class="feat" role="tab" aria-selected="false" type="button" tabindex="-1"><b>Signed, invoiced, paid</b><span>E-signature, invoice and payment reminders follow the quote without re-typing.</span></button>
+        <button class="feat" role="tab" aria-selected="false" type="button" tabindex="-1"><b>Works on WhatsApp</b><span>A message becomes a quote, bilingual, in the app the trade already uses.</span></button>
+      </div>
     </div>
   </section>
 
-  <section class="work" id="work" aria-labelledby="work-h">
-    <div class="k-wrap work-head">
-      <h2 id="work-h" data-words>Products we designed, built and run</h2>
-      <p class="sub reveal">Scroll through each one, screen by screen, taken from the live site.</p>
+  <section class="prod k-prevai" id="prevai" aria-labelledby="prevai-h" data-prod>
+    <div class="wrap prod-in">
+      <div class="prod-text rv">
+        <h2 id="prevai-h" class="prod-name">prevAI</h2>
+        <p class="prod-line">The same engine, rebuilt for Italian artisans and small businesses.</p>
+        <p>prevAI takes the quoting engine to Italy: <span lang="it">preventivi</span> with VAT calculated, job sites,
+          contracts, invoices and payment, and a quote generated from a single WhatsApp voice note. Same core, second
+          market, second language, with its documents and tax done right.</p>
+        <ul class="tags">
+          <li>B2B SaaS, Italy</li><li>Italian</li><li>Product, design, engineering, localisation</li>
+        </ul>
+        <a class="pill solid" href="../work/prevai.html">Read the prevAI case</a>
+      </div>
+      <div class="prod-media rv">
+        <a class="screen" href="https://prevai.it" target="_blank" rel="noopener" aria-label="Visit prevai.it" lang="it">
+          <img class="on" src="../assets/tour/prevai-1.webp" alt="La home di prevAI con un preventivo e IVA" width="2400" height="1500" loading="lazy">
+          <img src="../assets/tour/prevai-2.webp" alt="Il flusso del preventivo su WhatsApp in prevAI" width="2400" height="1500" loading="lazy">
+          <img src="../assets/tour/prevai-3.webp" alt="Un preventivo accettato diventa un cantiere in prevAI" width="2400" height="1500" loading="lazy">
+          <img src="../assets/tour/prevai-4.webp" alt="La piattaforma prevAI, dal lead all'incasso" width="2400" height="1500" loading="lazy">
+        </a>
+        <div class="phone"><img src="../assets/prevai-mobile.webp" alt="prevAI on a phone" width="640" height="1385" loading="lazy"></div>
+      </div>
+      <div class="feats" role="tablist" aria-label="prevAI features">
+        <button class="feat" role="tab" aria-selected="true" type="button"><b>VAT, built in</b><span>Italian VAT rates and numbering handled in the document, not in someone's head.</span></button>
+        <button class="feat" role="tab" aria-selected="false" type="button" tabindex="-1"><b>Voice note to quote</b><span>An artisan describes the job out loud on WhatsApp and gets the quote back.</span></button>
+        <button class="feat" role="tab" aria-selected="false" type="button" tabindex="-1"><b>Job sites, contracts, invoices</b><span>One flow, from the first call to payment.</span></button>
+        <button class="feat" role="tab" aria-selected="false" type="button" tabindex="-1"><b>Second market, same core</b><span>One codebase, two countries, two tax systems, two languages.</span></button>
+      </div>
     </div>
+  </section>
 
-    <article class="case k-wrap" id="alimun" aria-labelledby="c-alimun" data-case>
-      <div class="case-media">
-        <div class="browser reveal">
-          <div class="chrome"><span class="addr">alimun.com</span><span class="steps" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
-          <a class="view" href="https://alimun.com" target="_blank" rel="noopener" aria-label="Visit alimun.com" data-cursor="Visit alimun.com">
-            <img class="on" src="../assets/tour/alimun-1.webp" alt="The Alimun home page" width="1440" height="900">
-            <img src="../assets/tour/alimun-2.webp" alt="Alimun class plans by group size" width="1440" height="900" loading="lazy">
-            <img src="../assets/tour/alimun-3.webp" alt="The Alimun student dashboard" width="1440" height="900" loading="lazy">
-            <img src="../assets/tour/alimun-4.webp" alt="The Alimun AI tutor" width="1440" height="900" loading="lazy">
-          </a>
-        </div>
-        <div class="phone reveal"><img src="../assets/alimun-mobile.webp" alt="Alimun on a phone" width="640" height="1385" loading="lazy"></div>
+  <section class="prod k-pronto" id="pronto" aria-labelledby="pronto-h" data-prod>
+    <div class="wrap prod-in">
+      <div class="prod-text rv">
+        <h2 id="pronto-h" class="prod-name">ProntoCurriculum</h2>
+        <p class="prod-line">The CV that gets you the interview.</p>
+        <p>Write it once, choose from twelve templates and download a PDF that looks exactly like the preview, readable
+          by applicant tracking systems. It starts from the CV you already have, drafts a cover letter from your CV and
+          the job advert, and keeps a board of where you sent which CV. Free until you download, with no subscription.</p>
+        <ul class="tags">
+          <li>B2C, job seekers</li><li>English and Italian</li><li>Brand, product, engineering, operations</li>
+        </ul>
+        <a class="pill solid" href="https://www.prontocurriculum.it/en" rel="noopener">Visit prontocurriculum.it</a>
       </div>
-      <div class="case-text">
-        <header class="case-head reveal">
-          <h3 id="c-alimun"><img class="wordlogo only-light" src="../assets/logos/alimun-logo.svg" alt="Alimun" width="159" height="42"><img class="wordlogo only-dark" src="../assets/logos/alimun-logo-light.svg" alt="Alimun" width="159" height="42"></h3>
-          <p class="case-line">A language school that lives online, from the brand up.</p>
-          <p>We built Alimun from nothing: the name, the illustrated world, the website and the platform behind it, where
-            students book live classes with a teacher, hand in homework that gets graded, drill flashcards and sit mock
-            exams, from A1 to C2.</p>
-          <dl class="facts">
-            <div><dt>Market</dt><dd>B2C, education</dd></div>
-            <div><dt>Languages</dt><dd>English and German</dd></div>
-            <div><dt>Our role</dt><dd>Brand, product design, engineering, operations</dd></div>
-          </dl>
-        </header>
-        <ol class="points">
-          <li data-step="0"><h4>A brand from zero</h4><p>Name, voice, colour and a cast of illustrated animals that students recognise from the first lesson.</p></li>
-          <li data-step="1"><h4>Live classes, scheduled</h4><p>Fixed groups and fixed days, booked, reminded and joined from one screen.</p></li>
-          <li data-step="2"><h4>Homework, graded</h4><p>Every exercise comes back with a grade, strengths and what to improve.</p></li>
-          <li data-step="3"><h4>An AI tutor for pronunciation</h4><p>Students speak, the tutor listens and corrects, between the classes.</p></li>
-        </ol>
-        <a class="more" data-roll href="../work/alimun.html">Read the Alimun case</a>
+      <div class="prod-media rv">
+        <a class="screen" href="https://www.prontocurriculum.it/en" target="_blank" rel="noopener" aria-label="Visit prontocurriculum.it">
+          <img class="on" src="../assets/tour/pronto-1.webp" alt="Importing an existing CV into ProntoCurriculum" width="2400" height="1500" loading="lazy">
+          <img src="../assets/tour/pronto-2.webp" alt="Choosing a CV template" width="2400" height="1500" loading="lazy">
+          <img src="../assets/tour/pronto-3.webp" alt="Tailoring a CV to a job ad, with a score out of 100" width="2400" height="1500" loading="lazy">
+          <img src="../assets/tour/pronto-4.webp" alt="Downloading the CV as a PDF" width="2400" height="1500" loading="lazy">
+        </a>
+        <div class="phone"><img src="../assets/pronto-mobile.webp" alt="ProntoCurriculum on a phone" width="640" height="1385" loading="lazy"></div>
       </div>
-    </article>
-
-    <article class="case k-wrap" id="quoteai" aria-labelledby="c-quoteai" data-case>
-      <div class="case-media">
-        <div class="browser reveal">
-          <div class="chrome"><span class="addr">quoteai.ca</span><span class="steps" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
-          <a class="view" href="https://quoteai.ca" target="_blank" rel="noopener" aria-label="Visit quoteai.ca" data-cursor="Visit quoteai.ca">
-            <img class="on" src="../assets/tour/quoteai-1.webp" alt="The quoteAI home page with a priced quote" width="1440" height="900">
-            <img src="../assets/tour/quoteai-2.webp" alt="A quoteAI quote with line items and tax" width="1440" height="900" loading="lazy">
-            <img src="../assets/tour/quoteai-3.webp" alt="An accepted quote becoming a job site in quoteAI" width="1440" height="900" loading="lazy">
-            <img src="../assets/tour/quoteai-4.webp" alt="quoteAI invoices and the WhatsApp flow" width="1440" height="900" loading="lazy">
-          </a>
-        </div>
-        <div class="phone reveal"><img src="../assets/quoteai-mobile.webp" alt="quoteAI on a phone" width="640" height="1385" loading="lazy"></div>
+      <div class="feats" role="tablist" aria-label="ProntoCurriculum features">
+        <button class="feat" role="tab" aria-selected="true" type="button"><b>Start from the CV you have</b><span>Upload a PDF or Word file and everything lands in the right fields, or start from scratch with guidance.</span></button>
+        <button class="feat" role="tab" aria-selected="false" type="button" tabindex="-1"><b>Pick a design, change it any time</b><span>Twelve templates in eight colours, filled with the same content, so switching is one click.</span></button>
+        <button class="feat" role="tab" aria-selected="false" type="button" tabindex="-1"><b>Tailor it to every job ad</b><span>Paste the advert and see which keywords are missing, with a score out of 100.</span></button>
+        <button class="feat" role="tab" aria-selected="false" type="button" tabindex="-1"><b>Download and send</b><span>The PDF matches the preview exactly, with text that applicant tracking systems read. Word too.</span></button>
       </div>
-      <div class="case-text">
-        <header class="case-head reveal">
-          <h3 id="c-quoteai"><img class="wordlogo" src="../assets/logos/quoteai-logo.svg" alt="quoteAI" width="405" height="100"></h3>
-          <p class="case-line">A priced, branded quote in 30 seconds, for Canadian trades.</p>
-          <p>Describe the job in your own words and quoteAI returns a priced, branded quote with line items and GST/HST by
-            province. Then it runs the rest of the path: leads, contracts, invoices and payment, in English and French,
-            even from WhatsApp.</p>
-          <dl class="facts">
-            <div><dt>Market</dt><dd>B2B SaaS, Canada</dd></div>
-            <div><dt>Languages</dt><dd>English and French</dd></div>
-            <div><dt>Our role</dt><dd>Product, design, engineering, go-to-market</dd></div>
-          </dl>
-        </header>
-        <ol class="points">
-          <li data-step="0"><h4>30 seconds to a quote</h4><p>Plain words in, a priced PDF with line items and quantities out.</p></li>
-          <li data-step="1"><h4>Tax by province</h4><p>GST, HST or both, right for every province and territory.</p></li>
-          <li data-step="2"><h4>Signed, invoiced, paid</h4><p>E-signature, invoice and payment reminders follow the quote without re-typing.</p></li>
-          <li data-step="3"><h4>Works on WhatsApp</h4><p>A message becomes a quote, bilingual, in the app the trade already uses.</p></li>
-        </ol>
-        <a class="more" data-roll href="../work/quoteai.html">Read the quoteAI case</a>
-      </div>
-    </article>
-
-    <article class="case k-wrap" id="prevai" aria-labelledby="c-prevai" data-case>
-      <div class="case-media">
-        <div class="browser reveal">
-          <div class="chrome"><span class="addr">prevai.it</span><span class="steps" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
-          <a class="view" href="https://prevai.it" target="_blank" rel="noopener" aria-label="Visit prevai.it" data-cursor="Visit prevai.it" lang="it">
-            <img class="on" src="../assets/tour/prevai-1.webp" alt="La home di prevAI con un preventivo e IVA" width="1440" height="900">
-            <img src="../assets/tour/prevai-2.webp" alt="Il flusso del preventivo su WhatsApp in prevAI" width="1440" height="900" loading="lazy">
-            <img src="../assets/tour/prevai-3.webp" alt="Un preventivo accettato diventa un cantiere in prevAI" width="1440" height="900" loading="lazy">
-            <img src="../assets/tour/prevai-4.webp" alt="La piattaforma prevAI, dal lead all'incasso" width="1440" height="900" loading="lazy">
-          </a>
-        </div>
-        <div class="phone reveal"><img src="../assets/prevai-mobile.webp" alt="prevAI on a phone" width="640" height="1385" loading="lazy"></div>
-      </div>
-      <div class="case-text">
-        <header class="case-head reveal">
-          <h3 id="c-prevai"><img class="wordlogo" src="../assets/logos/prevai-logo.webp" alt="prevAI" width="670" height="160"></h3>
-          <p class="case-line">The same engine, rebuilt for Italian artisans and small businesses.</p>
-          <p>prevAI takes the quoting engine to Italy: <span lang="it">preventivi</span> with IVA calculated,
-            <span lang="it">cantieri, contratti, fatture</span> and <span lang="it">incasso</span>, and a quote generated
-            from a single WhatsApp voice note. Same core, second market, second language, with its documents and tax done
-            right.</p>
-          <dl class="facts">
-            <div><dt>Market</dt><dd>B2B SaaS, Italy</dd></div>
-            <div><dt>Language</dt><dd>Italian</dd></div>
-            <div><dt>Our role</dt><dd>Product, design, engineering, localisation</dd></div>
-          </dl>
-        </header>
-        <ol class="points">
-          <li data-step="0"><h4>IVA, built in</h4><p>Italian VAT rates and numbering handled in the document, not in someone's head.</p></li>
-          <li data-step="1"><h4>Voice note to quote</h4><p>An artisan describes the job out loud on WhatsApp and gets the <span lang="it">preventivo</span> back.</p></li>
-          <li data-step="2"><h4>Job sites, contracts, invoices</h4><p>One flow, from the first call to payment.</p></li>
-          <li data-step="3"><h4>Second market, same core</h4><p>One codebase, two countries, two tax systems, two languages.</p></li>
-        </ol>
-        <a class="more" data-roll href="../work/prevai.html">Read the prevAI case</a>
-      </div>
-    </article>
-
-    <article class="case k-wrap" id="pronto" aria-labelledby="c-pronto" data-case>
-      <div class="case-media">
-        <div class="browser reveal">
-          <div class="chrome"><span class="addr">prontocurriculum.it/en</span><span class="steps" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
-          <a class="view" href="https://www.prontocurriculum.it/en" target="_blank" rel="noopener" aria-label="Visit prontocurriculum.it" data-cursor="Visit prontocurriculum.it">
-            <img class="on" src="../assets/tour/pronto-1.webp" alt="Importing an existing CV into ProntoCurriculum" width="1440" height="900">
-            <img src="../assets/tour/pronto-2.webp" alt="Choosing a CV template in ProntoCurriculum" width="1440" height="900" loading="lazy">
-            <img src="../assets/tour/pronto-3.webp" alt="Tailoring a CV to a job ad, with a score out of 100" width="1440" height="900" loading="lazy">
-            <img src="../assets/tour/pronto-4.webp" alt="Downloading the CV as a PDF" width="1440" height="900" loading="lazy">
-          </a>
-        </div>
-        <div class="phone reveal"><img src="../assets/pronto-mobile.webp" alt="ProntoCurriculum on a phone" width="640" height="1385" loading="lazy"></div>
-      </div>
-      <div class="case-text">
-        <header class="case-head reveal">
-          <h3 id="c-pronto"><img class="wordlogo only-light" src="../assets/logos/pronto-logo.png" alt="ProntoCurriculum" width="550" height="90"><img class="wordlogo only-dark" src="../assets/logos/pronto-logo-light.png" alt="ProntoCurriculum" width="550" height="90"></h3>
-          <p class="case-line">The CV that gets you the interview.</p>
-          <p>Write it once, choose from twelve templates and download a PDF that looks exactly like the preview, readable
-            by applicant tracking systems. It starts from the CV you already have, Europass included, drafts a cover letter
-            from your CV and the job advert, and keeps a board of where you sent which CV and how each application is
-            going. It is free until you download, with no subscription.</p>
-          <dl class="facts">
-            <div><dt>Market</dt><dd>B2C, Italy</dd></div>
-            <div><dt>Languages</dt><dd>English and Italian, with CVs in six languages</dd></div>
-            <div><dt>Our role</dt><dd>Brand, product design, engineering, operations</dd></div>
-          </dl>
-        </header>
-        <ol class="points">
-          <li data-step="0"><h4>Write it, or start from the CV you already have</h4><p>Upload a PDF or Word file and everything lands in the right fields. Or start from scratch: each section tells you what to include and what to leave out.</p></li>
-          <li data-step="1"><h4>Pick a design, change it whenever you like</h4><p>Twelve templates in eight colours, filled with the same content, so switching is one click.</p></li>
-          <li data-step="2"><h4>Tailor your CV to every job ad</h4><p>Paste in the job advert and see which keywords are missing and which experience to bring forward, with a score out of 100.</p></li>
-          <li data-step="3"><h4>Download and send</h4><p>The PDF matches the preview exactly, with selectable text that applicant tracking systems read correctly. Word too.</p></li>
-        </ol>
-        <a class="more" data-roll href="https://www.prontocurriculum.it/en" rel="noopener">Visit prontocurriculum.it</a>
-      </div>
-    </article>
+    </div>
   </section>
 
   <section class="services" id="services" aria-labelledby="services-h">
-    <div class="track-stage">
-      <div class="k-wrap services-head">
-        <h2 id="services-h" data-words>What we build for you</h2>
-        <p class="sub reveal">Whatever you bring, a brand, a process or an idea on a napkin, we design it, build it, make it
-          findable and connect it to the systems that make it earn. We work deepest with companies that quote, schedule,
-          deliver and bill: construction, trades, schools and services.</p>
+    <div class="wrap">
+      <h2 id="services-h" class="rv">What we build for you</h2>
+      <p class="sec-lede rv">Whatever you bring, a brand, a process or an idea on a napkin, we design it, build it, make it
+        findable and connect it to the systems that make it earn. We work deepest with companies that quote, schedule,
+        deliver and bill: construction, trades, schools and services.</p>
+      <ul class="svc">
+        <li class="rv s-lime"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="9" width="38" height="30" rx="5"/><path d="M5 17h38M11 25h16M11 31h22"/></svg><h3>Websites</h3><p>Hand-coded, fast, built to rank and to turn a visit into an enquiry. Designed for your company alone.</p></li>
+        <li class="rv s-violet"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="20" cy="20" r="11"/><path d="M28 28l12 12"/></svg><h3>SEO and GEO</h3><p>Found on Google, and cited when people ask ChatGPT, Perplexity or Gemini.</p></li>
+        <li class="rv s-teal"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="10" cy="24" r="4"/><circle cx="38" cy="11" r="4"/><circle cx="38" cy="37" r="4"/><path d="M14 24c10 0 10-13 20-13M14 24c10 0 10 13 20 13"/></svg><h3>Automations</h3><p>Your tools wired into one system. A lead becomes a quote, a signature becomes a job and an invoice.</p></li>
+        <li class="rv s-cobalt"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="8" width="36" height="32" rx="5"/><circle cx="18" cy="20" r="5"/><path d="M10 34c1-5 4-7 8-7s7 2 8 7M30 19h7M30 25h7"/></svg><h3>CRM</h3><p>Every lead, conversation and deal in one place, shaped around how your team actually sells.</p></li>
+        <li class="rv s-ink"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="6" width="15" height="15" rx="3"/><rect x="27" y="6" width="15" height="15" rx="3"/><rect x="6" y="27" width="15" height="15" rx="3"/><rect x="27" y="27" width="15" height="15" rx="3"/></svg><h3>ERP</h3><p>Quotes, purchasing, inventory, projects and accounting talking to each other. Legacy operations moved over one workflow at a time.</p></li>
+        <li class="rv s-white"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="14" y="4" width="20" height="40" rx="5"/><path d="M21 38h6"/></svg><h3>Apps and products</h3><p>From idea to App Store. Our own products taught us the road to paying users: onboarding, payments, support, growth.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="studio" id="studio" aria-labelledby="studio-h">
+    <div class="wrap studio-in">
+      <div class="rv">
+        <h2 id="studio-h">A small studio that runs what it builds</h2>
+        <p class="clock">Vancouver, BC. It is <time data-clock>now</time> here.</p>
       </div>
-      <div class="track-view">
-        <ul class="track" id="track">
-          <li><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="9" width="38" height="30" rx="3"/><path d="M5 16h38M10 12.5h1M14 12.5h1M18 12.5h1M11 23h16M11 28h22M11 33h12"/></svg><h3>Websites</h3><p>Hand-coded, fast, built to rank and to turn a visit into an enquiry. Designed for your company alone.</p></li>
-          <li><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><circle cx="20" cy="20" r="11"/><path d="M28 28l12 12M15 20h10M20 15v10"/></svg><h3>SEO and GEO</h3><p>Found on Google, and cited when people ask ChatGPT, Perplexity or Gemini.</p></li>
-          <li><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><circle cx="10" cy="24" r="4"/><circle cx="38" cy="11" r="4"/><circle cx="38" cy="37" r="4"/><path d="M14 24c10 0 10-13 20-13M14 24c10 0 10 13 20 13"/></svg><h3>Automations</h3><p>Your tools wired into one system. A lead becomes a quote, a signature becomes a job and an invoice.</p></li>
-          <li><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="8" width="36" height="32" rx="3"/><circle cx="18" cy="20" r="5"/><path d="M10 34c1-5 4-7 8-7s7 2 8 7M30 18h7M30 24h7M30 30h5"/></svg><h3>CRM</h3><p>Every lead, conversation and deal in one place, shaped around how your team actually sells.</p></li>
-          <li><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="6" width="15" height="15" rx="2"/><rect x="27" y="6" width="15" height="15" rx="2"/><rect x="6" y="27" width="15" height="15" rx="2"/><rect x="27" y="27" width="15" height="15" rx="2"/><path d="M21 13.5h6M13.5 21v6M34.5 21v6M21 34.5h6"/></svg><h3>ERP</h3><p>Quotes, purchasing, inventory, projects and accounting talking to each other. Legacy operations moved over one workflow at a time.</p></li>
-          <li><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><rect x="14" y="4" width="20" height="40" rx="4"/><path d="M21 39h6M19 12h10M19 17h10M19 22h6"/></svg><h3>Apps and products</h3><p>From idea to App Store. Our own products taught us the road to paying users: onboarding, payments, support, growth.</p></li>
+      <div class="studio-copy rv">
+        <p>Kleinefy is a software studio in Vancouver. We make websites, automations, CRM and ERP systems and apps for
+          companies, and we make products of our own. Running them is how we know what it takes to get from an idea to
+          paying customers.</p>
+        <p>Brand, product, payments, search presence and the operations behind it. We modernise legacy operations without
+          stopping them.</p>
+        <h3>What we build with</h3>
+        <ul class="chips">
+          <li>Next.js</li><li>React</li><li>TypeScript</li><li>Node</li><li>Postgres</li><li>Supabase</li><li>Stripe</li>
+          <li>WhatsApp Business API</li><li>Claude</li><li>Swift</li><li>Vercel</li><li>n8n</li>
         </ul>
       </div>
-      <div class="k-wrap"><div class="track-bar" aria-hidden="true"><i id="trackBar"></i></div></div>
     </div>
   </section>
 
-  <section class="studio k-wrap" id="about" aria-labelledby="about-h">
-    <h2 id="about-h" data-words>A small studio that runs what it builds</h2>
-    <p class="clock reveal">Vancouver, BC. It is <time data-clock>now</time> here.</p>
-    <div class="pair">
-      <p class="reveal">Kleinefy is a software studio in Vancouver. We make websites, automations, CRM and ERP systems and
-        apps for companies, and we make products of our own. Running them is how we know what it takes to get from an
-        idea to paying customers.</p>
-      <p class="reveal">Brand, product, payments, search presence and the operations behind it. We modernise legacy
-        operations without stopping them.</p>
-    </div>
-    <div class="table-scroll reveal" id="stackWrap">
-      <span class="row-mark" id="rowMark" aria-hidden="true"></span>
-      <table class="stack">
-        <caption>What we build with</caption>
-        <thead><tr><th scope="col">Tool</th><th scope="col">Used for</th></tr></thead>
-        <tbody>
-          <tr><td>Next.js and React</td><td>Web apps and interfaces</td></tr>
-          <tr><td>TypeScript and Node</td><td>Everything, and the services behind it</td></tr>
-          <tr><td>Postgres and Supabase</td><td>Data, auth and storage</td></tr>
-          <tr><td>Stripe</td><td>Payments</td></tr>
-          <tr><td>WhatsApp Business API</td><td>Messaging</td></tr>
-          <tr><td>Claude</td><td>AI features</td></tr>
-          <tr><td>Swift</td><td>iOS</td></tr>
-          <tr><td>Vercel</td><td>Hosting</td></tr>
-          <tr><td>n8n</td><td>Automation</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <section class="call" id="contact" aria-labelledby="contact-h">
-    <div class="call-band" id="callBand">
-      <div class="k-wrap call-in">
-        <h2 id="contact-h" data-words>Book a call</h2>
-        <p class="reveal">Thirty minutes. You describe the website you want, the process that eats your week or the product
-          in your head. We tell you what we would build, how long it takes and what it costs.</p>
-        <div class="actions reveal">
-          <a class="btn btn-ink fill magnet" href="mailto:hello@kleinefy.com?subject=Call%20with%20Kleinefy">Email to book a call</a>
-          <button class="btn btn-line" id="copyEmail" type="button" data-email="hello@kleinefy.com">Copy hello@kleinefy.com</button>
-          <span class="copied" id="copied" role="status"></span>
-        </div>
+  <section class="call" id="contact" aria-labelledby="call-h">
+    <div class="wrap call-in">
+      <h2 id="call-h" class="rv">Book a call</h2>
+      <p class="rv">Thirty minutes. You describe the website you want, the process that eats your week or the product in
+        your head. We tell you what we would build, how long it takes and what it costs.</p>
+      <div class="cta rv">
+        <a class="pill ink lg" href="mailto:hello@kleinefy.com?subject=Call%20with%20Kleinefy">Email to book a call</a>
+        <button class="pill line lg" id="copyEmail" type="button" data-email="hello@kleinefy.com">Copy hello@kleinefy.com</button>
+        <span class="copied" id="copied" role="status"></span>
       </div>
     </div>
   </section>
 </main>
 
-<footer class="end">
-  <div class="k-wrap end-grid">
-    <div class="end-brand">
-      <p class="end-mark">kleinefy</p>
-      <p class="end-note">A software studio in Vancouver, BC. It is <time data-clock>now</time> here.</p>
-      <button class="btn end-top" type="button" id="toTop">Back to top</button>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div>
+      <p class="foot-brand">kleinefy</p>
+      <p class="foot-note">A software studio in Vancouver, BC. It is <time data-clock>now</time> here.</p>
     </div>
-    <nav class="end-cols" aria-label="Footer">
-      <div><p class="end-h">Studio</p><ul>
-        <li><a href="#work" data-roll>Work</a></li>
-        <li><a href="#services" data-roll>Services</a></li>
-        <li><a href="#about" data-roll>About</a></li>
-        <li><a href="#contact" data-roll>Book a call</a></li>
-      </ul></div>
-      <div><p class="end-h">Products</p><ul>
-        <li><a href="../work/alimun.html" data-roll>Alimun</a></li>
-        <li><a href="../work/quoteai.html" data-roll>quoteAI</a></li>
-        <li><a href="../work/prevai.html" data-roll>prevAI</a></li>
-        <li><a href="https://www.prontocurriculum.it/en" rel="noopener" data-roll>ProntoCurriculum</a></li>
-      </ul></div>
-      <div><p class="end-h">Contact</p><ul>
-        <li><a href="mailto:hello@kleinefy.com" data-roll>hello@kleinefy.com</a></li>
-        <li><span class="end-plain">Vancouver, BC</span></li>
-      </ul></div>
+    <nav class="foot-cols" aria-label="Footer">
+      <div><p>Studio</p><a href="#work">Work</a><a href="#services">Services</a><a href="#studio">Studio</a><a href="#contact">Book a call</a></div>
+      <div><p>Products</p><a href="../work/alimun.html">Alimun</a><a href="../work/quoteai.html">quoteAI</a><a href="../work/prevai.html">prevAI</a><a href="https://www.prontocurriculum.it/en" rel="noopener">ProntoCurriculum</a></div>
+      <div><p>Contact</p><a href="mailto:hello@kleinefy.com">hello@kleinefy.com</a><span>Vancouver, BC</span></div>
     </nav>
   </div>
-  <div class="k-wrap end-base"><p>Designed and built by Kleinefy. &copy; 2026 Kleinefy Inc.</p></div>
+  <div class="wrap foot-base">
+    <p>Designed and built by Kleinefy. &copy; 2026 Kleinefy Inc.</p>
+    <button class="pill line" id="toTop" type="button">Back to top</button>
+  </div>
 </footer>
 
-<div class="cursor-label" id="cursorLabel" aria-hidden="true"><span></span></div>
-<script src="draft.js" defer></script>
+<script src="app.js"></script>
 </body>
 </html>
