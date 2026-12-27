@@ -1,81 +1,80 @@
-/* Kleinefy, colour-led draft. Everything here answers the reader except the hero entrance. */
+/* Kleinefy. Scroll-led motion: the product window straightens and then holds while the four products pass,
+   words come out of the blur, the approach line draws. Work happens on scroll, once per frame. */
 {
 const d=document.documentElement;
 const motion=d.classList.contains('motion');
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const ease=t=>1-Math.pow(1-t,3);
 
-/* theme: follows the system unless the reader picks one */
-const themeBtn=document.getElementById('theme');
-themeBtn.addEventListener('click',()=>{
-  const dark=d.dataset.theme?d.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
-  d.dataset.theme=dark?'light':'dark';
-  try{localStorage.setItem('k-theme',d.dataset.theme)}catch(e){}
-});
+/* split words for blur reveals and the scrubbed statement */
+const splitWords=el=>{const words=el.textContent.trim().split(/\s+/);el.setAttribute('aria-label',el.textContent.trim());el.textContent='';
+  return words.map((w,i)=>{const s=document.createElement('span');s.className='w';s.setAttribute('aria-hidden','true');s.style.setProperty('--i',i);s.textContent=w;el.append(s);if(i<words.length-1)el.append(' ');return s})};
+$$('.blur-words,.blur-words-scroll').forEach(splitWords);
+const scrub=document.getElementById('scrub');const scrubWords=splitWords(scrub);
 
-/* headline words rise out of their line */
-$$('.split').forEach(h=>{
-  const words=h.textContent.trim().split(/\s+/);
-  h.setAttribute('aria-label',h.textContent.trim());h.textContent='';
-  words.forEach((w,i)=>{const o=document.createElement('span');o.className='w';o.setAttribute('aria-hidden','true');o.style.setProperty('--i',i);
-    const s=document.createElement('span');s.textContent=w;o.append(s);h.append(o);if(i<words.length-1)h.append(' ')});
-  requestAnimationFrame(()=>requestAnimationFrame(()=>h.classList.add('in')));
-});
-
-/* statement words light as the sentence passes through the view */
-const lit=document.getElementById('lit');const litWords=[];
-{const words=lit.textContent.trim().split(/\s+/);lit.textContent='';
-  words.forEach((w,i)=>{const s=document.createElement('span');s.className='w';s.textContent=w;lit.append(s);litWords.push(s);if(i<words.length-1)lit.append(' ')})}
-
-/* reveals: siblings a beat apart */
+/* reveals */
 const groups=new Map();
 $$('.rv').forEach(el=>{const n=groups.get(el.parentElement)||0;el.style.setProperty('--d',Math.min(n,5));groups.set(el.parentElement,n+1)});
+const targets=$$('.rv,.blur-words-scroll');
 if(motion&&'IntersectionObserver' in window){
-  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px',threshold:.06});
-  $$('.rv').forEach(el=>io.observe(el));
-}else $$('.rv').forEach(el=>el.classList.add('on'));
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add(e.target.classList.contains('rv')?'on':'in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -10% 0px',threshold:.08});
+  targets.forEach(el=>io.observe(el));
+}else targets.forEach(el=>el.classList.add('on','in'));
 
-/* product features: each one shows its screen; click, tap, arrow keys, or hover with a mouse */
-const fine=matchMedia('(hover: hover) and (pointer: fine)').matches;
-$$('[data-prod]').forEach(sec=>{
-  const tabs=$$('.feat',sec),imgs=$$('.screen img',sec);let cur=0;
-  const show=(i,focus)=>{if(i===cur)return;cur=i;
-    tabs.forEach((t,k)=>{t.setAttribute('aria-selected',k===i?'true':'false');t.tabIndex=k===i?0:-1});
-    imgs.forEach((im,k)=>{if(k===i)im.loading='eager';im.classList.toggle('on',k===i)});
-    if(focus)tabs[i].focus()};
-  tabs.forEach((t,i)=>{
-    t.addEventListener('click',()=>show(i));
-    if(fine)t.addEventListener('pointerenter',()=>show(i));
-    t.addEventListener('keydown',e=>{const n=e.key==='ArrowRight'||e.key==='ArrowDown'?1:e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:0;if(!n)return;e.preventDefault();show((cur+n+tabs.length)%tabs.length,true)});
-  });
-});
+/* the stage */
+const stage=document.getElementById('stage'),win=document.getElementById('win'),list=document.getElementById('stageList'),items=$$('li',list),shots=$$('.win-view img',win),url=document.getElementById('winUrl');
+let cur=0;
+const setProduct=i=>{if(i===cur)return;cur=i;
+  shots.forEach((s,k)=>s.classList.toggle('on',k===i));items.forEach((li,k)=>li.classList.toggle('on',k===i));
+  url.classList.add('swap');setTimeout(()=>{url.textContent=items[i].dataset.url;url.classList.remove('swap')},220)};
+items[0].classList.add('on');
 
-/* scroll: the nav steps aside going down, the statement lights, screens straighten as they arrive */
-const nav=document.getElementById('nav'),screens=$$('.prod-media');
+/* scroll-driven pieces */
+const nav=document.getElementById('nav'),steps=document.getElementById('steps'),stepItems=$$('li',steps),cases=$$('.case');
 let lastY=scrollY,ticking=false;
-const onScroll=()=>{ticking=false;const y=scrollY;
-  if(motion)nav.classList.toggle('hide',y>lastY&&y>240&&!nav.contains(document.activeElement));lastY=y;
-  if(!motion)return;
-  const lr=lit.getBoundingClientRect();
-  if(lr.bottom>0&&lr.top<innerHeight){const a=innerHeight*.85,b=innerHeight*.25,p=clamp((a-lr.top)/((a-b)+lr.height*.5),0,1),n=litWords.length;
-    litWords.forEach((w,i)=>{const s=i/n-.08,e=i/n+.06;w.style.opacity=(.18+.82*clamp((p-s)/(e-s),0,1)).toFixed(3)})}
-  screens.forEach(m=>{const r=m.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;
-    const p=clamp((innerHeight-r.top)/(innerHeight*.9),0,1);m.style.setProperty('--tilt',((1-p)*-4).toFixed(2))});
+const frame=()=>{ticking=false;const y=scrollY,vh=innerHeight;
+  nav.classList.toggle('solid',y>20);
+  if(motion)nav.classList.toggle('hide',y>lastY&&y>vh*.8&&!nav.contains(document.activeElement));lastY=y;
+  if(!motion){return}
+  /* stage: tilt flattens as it arrives, then the products advance with the scroll */
+  const sr=stage.getBoundingClientRect();
+  if(sr.bottom>0&&sr.top<vh){
+    const wide=innerWidth>=1000;
+    const arrive=clamp(1-sr.top/(vh*.85),0,1);
+    win.style.setProperty('--tilt',((1-ease(arrive))*24).toFixed(2));
+    win.style.setProperty('--ws',(0.9+0.1*ease(arrive)).toFixed(4));
+    if(wide){
+      const run=sr.height-vh,p=clamp(-sr.top/run,0,1);
+      list.style.setProperty('--list-o',clamp((arrive-.7)/.3,0,1).toFixed(3));
+      const seg=p*items.length,idx=Math.min(items.length-1,Math.floor(seg));
+      setProduct(idx);
+      items.forEach((li,k)=>li.style.setProperty('--fill',(k<idx?1:k>idx?0:clamp(seg-idx,0,1)).toFixed(3)));
+    }
+  }
+  /* statement: each word comes out of the blur in turn */
+  const cr=scrub.getBoundingClientRect();
+  if(cr.bottom>0&&cr.top<vh){const a=vh*.85,b=vh*.3,p=clamp((a-cr.top)/((a-b)+cr.height*.6),0,1),n=scrubWords.length;
+    scrubWords.forEach((w,i)=>{const s=i/n-.06,e=i/n+.08,t=clamp((p-s)/(e-s),0,1);w.style.opacity=(.12+.88*t).toFixed(3);w.style.filter=t>=1?'none':'blur('+((1-t)*4).toFixed(2)+'px)'})}
+  /* approach: the line draws and each step lights as it passes */
+  const tr=steps.getBoundingClientRect();
+  if(tr.bottom>0&&tr.top<vh){const p=clamp((vh*.75-tr.top)/(tr.height+vh*.2),0,1);steps.style.setProperty('--sp',p.toFixed(4));
+    stepItems.forEach((li,k)=>li.classList.toggle('on',p>=k/stepItems.length+.02))}
 };
-addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});
-onScroll();
+addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(frame)}},{passive:true});
+addEventListener('resize',()=>{if(!ticking){ticking=true;requestAnimationFrame(frame)}});
+frame();
 
-/* Vancouver time, refreshed while a clock is on screen */
-const clocks=$$('[data-clock]');let timer=0;
-const tick=()=>{try{const t=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Vancouver',hour:'numeric',minute:'2-digit'}).format(new Date());clocks.forEach(c=>c.textContent=t)}catch(e){}};
-tick();
-if('IntersectionObserver' in window){const seen=new Set();const cio=new IntersectionObserver(es=>{es.forEach(e=>e.isIntersecting?seen.add(e.target):seen.delete(e.target));clearInterval(timer);if(seen.size){tick();timer=setInterval(tick,15000)}});clocks.forEach(c=>cio.observe(c))}
+/* on narrow screens, or with reduced motion, the product names switch the window on tap */
+items.forEach((li,i)=>{li.tabIndex=0;li.setAttribute('role','button');
+  const go=()=>{if(!motion||innerWidth<1000){setProduct(i);items.forEach((x,k)=>x.style.setProperty('--fill',k===i?1:0))}};
+  li.addEventListener('click',go);li.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})});
 
-/* copy the address, with the result announced */
-const copyBtn=document.getElementById('copyEmail'),copied=document.getElementById('copied');
-copyBtn.addEventListener('click',()=>{const a=copyBtn.dataset.email;const done=ok=>{copied.textContent=ok?'Copied':'Select it: '+a;setTimeout(()=>copied.textContent='',2600)};
-  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(a).then(()=>done(true),()=>done(false));else done(false)});
+/* case cards: a soft light follows the pointer */
+if(matchMedia('(hover: hover) and (pointer: fine)').matches)cases.forEach(c=>c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')}));
 
-/* back to top */
-document.getElementById('toTop').addEventListener('click',()=>{scrollTo({top:0,behavior:motion?'smooth':'auto'});document.querySelector('.brand').focus({preventScroll:true})});
+/* copy the address */
+const copyBtn=document.getElementById('copyEmail'),copyLabel=document.getElementById('copyLabel');
+copyBtn.addEventListener('click',()=>{const a=copyBtn.dataset.email;const done=t=>{copyLabel.textContent=t;setTimeout(()=>copyLabel.textContent=a,2200)};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(a).then(()=>done('Copied to clipboard'),()=>done(a));else done(a)});
 }

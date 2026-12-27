@@ -10,16 +10,17 @@ the link proves it. Say what a product does, not what state a marketing page cla
 No checklists or bullet lists in replies or on pages unless the user asks for one, or you ask first and they say yes.
 Write in prose. A table is fine for data.
 
-No eyebrow labels, grid backgrounds, gradient glows, "numbered pillars", italic-serif accent words, stock stat bands, or
-other agency-template furniture. The style is colour-led and playful: each product's section is a full-bleed field in
-that product's own colour (Alimun lime, quoteAI violet, prevAI teal, ProntoCurriculum cobalt), stacked like sheets with
-rounded tops, with rounded cards and pill buttons on a warm off-white page. Motion responds to the reader (hover, scroll
-into view, scroll position, pointer), plus one short entrance sequence for the opening screen on load, under about 1.5
-seconds; hovers may lift and tilt with a gentle overshoot. Everything pauses off screen and respects reduced motion.
+No eyebrow labels, grid backgrounds, "numbered pillars", italic-serif accent words, stock stat bands, tag pills, or other
+agency-template furniture. Kleinefy is a standalone brand: its pages never borrow the look, colours or layout of the
+products it built; product screens appear as screenshots inside Kleinefy's own frames. The style is precise and dark, in
+the manner of the best product companies: near-black ground, hairline structure, generous space, one quiet accent.
+Motion leads the page but stays elegant: long, soft, scroll-led reveals (blur to sharp, rise, draw), a product window
+that straightens and holds while the products pass, light that follows the pointer on cards, and one short entrance on
+load under about 1.5 seconds. Everything pauses off screen and respects reduced motion.
 
-Type is the system face (-apple-system, SF Pro, then Segoe/Roboto), 17px body, chunky 800 headings with tight tracking.
-Palette: graphite ink #15171c, off-white #f6f6f3, mirrored dark mode, and the four product colours sampled from the live
-products, which may also colour the hero cards, the services cards and the call band. No orange, no amber, no coral.
+Type is Geist (Google Fonts) with the system face as fallback, 17px body, 600 headings with tight tracking. Palette:
+near-black #050506, white text #f4f4f6, greys from #9a9ea8 down, hairlines at 8 to 22% white, and one accent, periwinkle
+#a8b4ff, used sparingly. No orange, amber or coral. Do not mention a city, a time zone or a local time on Kleinefy pages.
 
 No invented numbers, testimonials, clients, team members or dates. If a fact is unknown, leave it out and say so in the
 reply. Real product facts come from the live products.
