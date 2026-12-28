@@ -16,9 +16,9 @@ products it built; product screens appear as screenshots inside Kleinefy's own f
 the manner of the best product companies: near-black ground, hairline structure, generous space, one quiet accent.
 Motion leads the page but stays elegant: long, soft, scroll-led reveals (blur to sharp, rise, draw), a product window
 that straightens and holds while the products pass, light that follows the pointer on cards, one short entrance on
-load under about 1.5 seconds, and one film behind the whole page, drawn live in a shader that plays like footage, scrubs forward with the scroll
-and swirls around the pointer. Each section has its own realistic scene (light shafts through smoke, ink in water,
-liquid chrome, light trails, dust in a beam, a sea of clouds) and neighbouring scenes dissolve into each other;
+load under about 1.5 seconds, and one film behind the whole page: a continuous camera flight through volumetric clouds, raymarched live, where
+the scroll is the throttle and each section sets the camera's height, pitch, light and exposure, so the page plays
+as one seamless shot that the pointer turns slightly. Scrolling glides with soft inertia on wheel and trackpad;
 section titles arrive like title cards and lists wipe in like credits. The navigation is a floating pill. Products
 are shown on laptops in a reel that slides with the scroll.
 Product screenshots appear once on a page, never repeated in a second section. Everything pauses off screen and respects reduced motion.

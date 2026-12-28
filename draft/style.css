@@ -311,3 +311,9 @@ section{position:relative}
 .reel-names button{font:inherit;font-size:13.5px;color:var(--dim);background:none;border:0;padding:4px 0;cursor:pointer;transition:color .35s var(--soft)}
 .reel-names button:hover,.reel-names button.on{color:var(--text)}
 @media(max-width:560px){.reel-names button{font-size:12.5px}}
+
+/* the flight: the canvas renders below screen resolution and is scaled up smoothly; clouds are soft, so it reads as film */
+html{scroll-behavior:auto}
+.film canvas{image-rendering:auto;filter:saturate(1.05)}
+.film{background:radial-gradient(120% 80% at 50% 70%,#10121a,#050506 70%)}
+.hero-in{will-change:transform,opacity,filter}

@@ -42,145 +42,94 @@ addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(f
 addEventListener('resize',()=>{if(!ticking){ticking=true;requestAnimationFrame(frame)}});
 frame();
 
-/* the film: six scenes drawn live in one fragment shader, fixed behind the page. Each section names its scene;
-   as the page scrolls the scenes dissolve into one another through a soft noise mask, the film keeps playing,
-   scrubs forward with the scroll and swirls around the pointer. Paused in a hidden tab.
-   0 light through smoke, 1 ink in water, 2 liquid chrome, 3 long-exposure light trails, 4 dust in a beam,
-   5 a sea of clouds at first light. */
+/* glide: inertial scrolling for wheel and trackpad. The page keeps its native scroll (keyboard, scrollbar, touch,
+   find-in-page all work); wheel input only moves a target that the real scroll position eases toward, so motion
+   settles softly instead of stepping. Idea after Lenis (MIT, darkroom.engineering), written here from scratch. */
+const glide={to:(y)=>scrollTo(0,y)};
+if(motion&&matchMedia('(hover: hover) and (pointer: fine)').matches){
+  let target=scrollY,cur=scrollY,run=false,last=0;
+  const max=()=>document.documentElement.scrollHeight-innerHeight;
+  const step=now=>{const dt=Math.min(.05,Math.max(.001,(now-last)/1000));last=now;
+    cur+=(target-cur)*(1-Math.exp(-dt*7.5));
+    if(Math.abs(target-cur)<.5){cur=target;run=false}
+    scrollTo(0,cur);if(run)requestAnimationFrame(step)};
+  const go=()=>{if(!run){run=true;last=performance.now();requestAnimationFrame(step)}};
+  const sync=()=>{if(!run){target=cur=scrollY}};
+  addEventListener('wheel',e=>{
+    if(e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
+    e.preventDefault();sync();
+    const dy=e.deltaMode===1?e.deltaY*36:e.deltaMode===2?e.deltaY*innerHeight:e.deltaY;
+    target=clamp(target+dy,0,max());go()},{passive:false});
+  addEventListener('scroll',sync,{passive:true});
+  addEventListener('keydown',()=>{run=false;target=cur=scrollY});
+  glide.to=y=>{sync();target=clamp(y,0,max());go()};
+  document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a||a.classList.contains('skip'))return;
+    const id=a.getAttribute('href'),el=id.length>1&&document.querySelector(id);if(!el)return;
+    e.preventDefault();glide.to(el.getBoundingClientRect().top+scrollY);history.replaceState(null,'',id)});
+}
+
+/* the film: one continuous flight through a volumetric cloudscape, raymarched live behind the page. The scroll is
+   the camera's throttle: it carries it forward and, section by section, sets its height, its pitch, where the sun
+   sits and how bright the frame is. It opens above a sea of clouds at a low sun, skims the tops, sinks into fog for
+   the products, drops below the deck for the approach and rises into first light for the call. The pointer turns
+   the camera a little. Resolution adapts to keep the frame rate; it pauses in a hidden tab. */
 {
   const cv=document.getElementById('film'),hero=document.querySelector('.hero'),inner=document.querySelector('.hero-in');
-  const gl=cv&&cv.getContext('webgl',{antialias:false,premultipliedAlpha:false,alpha:false});
+  const gl=cv&&cv.getContext('webgl',{antialias:false,premultipliedAlpha:false,alpha:false,powerPreference:'high-performance'});
   if(gl){
     const vs='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
     const fs=`precision highp float;
-uniform vec2 uR,uM;uniform float uT,uS,uH,uZ;uniform float uW[6];
-const vec3 GREY=vec3(.55,.57,.63);const vec3 PERI=vec3(.66,.71,1.);
-float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
-float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
-float fbm(vec2 p){float v=0.,a=.5;mat2 m=mat2(1.6,1.2,-1.2,1.6);for(int i=0;i<5;i++){v+=a*n(p);p=m*p;a*=.5;}return v;}
-float fb3(vec2 p){float v=0.,a=.5;mat2 m=mat2(1.6,1.2,-1.2,1.6);for(int i=0;i<3;i++){v+=a*n(p);p=m*p;a*=.5;}return v/.875;}
-
-/* 0: shafts of light falling through drifting smoke */
-vec3 sRays(vec2 p,float t,float T){
-  vec2 L=vec2(.2+(uM.x-.5)*.3*uH,.72);
-  vec2 v=p-L;float r=length(v),a=atan(v.x,-v.y);
-  vec2 fl=vec2(T*.018,-T*.01)+t;
-  float sh=fb3(vec2(a*9.,T*.035+t))*.6+fb3(vec2(a*24.,-T*.025))*.4;
-  sh=smoothstep(.42,.86,sh);
-  float cone=smoothstep(1.2,.05,abs(a))*exp(-r*.8);
-  float smoke=fbm(p*1.4+fl+fb3(p*.6-fl*.5));
-  float dens=.3+1.*smoothstep(.3,.8,smoke);
-  float glow=exp(-r*3.4);
-  vec3 c=vec3(.016,.017,.024);
-  c+=mix(GREY,PERI,.25)*sh*cone*dens*.85;
-  c+=GREY*smoothstep(.45,.85,smoke)*.07;
-  c+=vec3(.88,.9,1.)*glow*.32;
-  return c;
-}
-/* 1: pale ink unfurling in dark water */
-vec3 sInk(vec2 p,float t,float T){
-  float k=t*.8+T*.006;
-  vec2 q=vec2(fbm(p*1.25+vec2(0.,k)),fbm(p*1.25+vec2(5.2,1.3)-k*.7));
-  vec2 r=vec2(fbm(p*1.15+3.2*q+vec2(1.7,9.2)+k*.5),fbm(p*1.15+3.2*q+vec2(8.3,2.8)-k*.4));
-  float f=fbm(p*1.05+3.6*r);
-  float ink=smoothstep(.42,.86,f);
-  float fil=pow(abs(r.x-r.y),1.6);
-  vec3 c=vec3(.014,.016,.024);
-  c+=mix(vec3(.25,.28,.48),PERI,ink)*ink*1.5;
-  c+=GREY*fil*1.4*(1.-ink*.4);
-  c+=vec3(1.)*pow(ink,4.)*.38;
-  return c;
-}
-/* 2: a slow sheet of liquid chrome under studio light */
-float hgt(vec2 p,float t){vec2 q=vec2(fb3(p*.8+vec2(t,0.)),fb3(p*.8+vec2(3.1,t*.8)));return fbm(p*1.05+q*1.9);}
-vec3 sChrome(vec2 p,float t,float T){
-  float k=t*.9+T*.006,e=.0035;
-  float a=hgt(p,k),bx=hgt(p+vec2(e,0.),k),by=hgt(p+vec2(0.,e),k);
-  vec3 N=normalize(vec3((a-bx)/e*.32,(a-by)/e*.32,1.));
-  vec3 R=reflect(vec3(0.,0.,-1.),N);
-  float env=smoothstep(.16,.0,abs(R.y-.42+(uM.y-.5)*.2*uH))*1.1+smoothstep(.3,.0,abs(R.y+.55))*.22+smoothstep(.12,.0,abs(R.x-.5+(uM.x-.5)*.3*uH))*.55;
-  float fres=pow(1.-N.z,1.6);
-  vec3 c=vec3(.016,.017,.022)+mix(GREY,vec3(.92,.94,1.),.55)*env*.3+PERI*fres*.2;
-  return c*(.75+.25*a);
-}
-/* 3: long-exposure light trails sweeping across */
-vec3 sTrails(vec2 p,float t,float T){
-  vec3 c=vec3(.012,.013,.018);
-  for(int i=0;i<8;i++){
-    float fi=float(i);
-    float y=(fi-3.5)*.085+.07*sin(p.x*1.2+fi*1.7+t*6.+T*.05)+.025*sin(p.x*3.3-fi+T*.09);
-    float d=abs(p.y-y),w=.0018+.0016*fract(fi*.618);
-    float head=fract(p.x*.22-T*(.035+.012*fi)+fi*.37-uS*.3);
-    float streak=smoothstep(0.,.85,head)*smoothstep(1.,.93,head);
-    vec3 tint=mix(GREY,PERI,fract(fi*.618+.2));
-    c+=tint*(exp(-d*d/(w*w*3.))*.85+.0035/(d+.0035)*.1)*(.18+1.1*streak);
-  }
-  c+=PERI*.035*fb3(p*1.8+vec2(T*.01,0.));
-  return c*(1.-smoothstep(.25,.6,abs(p.y)));
-}
-/* 4: dust turning slowly in a beam of light */
-vec3 sDust(vec2 p,float t,float T,float asp){
-  vec2 o=vec2(-asp*.5-.05,.62);vec2 dir=normalize(vec2(1.,-.62));
-  vec2 rel=p-o;float al=dot(rel,dir),ac=abs(dir.x*rel.y-dir.y*rel.x);
-  float wd=.05+al*.2;
-  float beam=smoothstep(wd,wd*.15,ac)*smoothstep(0.,.25,al)*exp(-al*.45);
-  beam*=.7+.3*fb3(vec2(al*2.2-T*.02,ac*7.));
-  vec3 c=vec3(.011,.012,.016)+vec3(.8,.83,.95)*beam*.2;
-  for(int l=0;l<3;l++){
-    float fl=float(l),sc=9.+fl*9.;
-    vec2 g=p*sc+vec2(T*.012*sc,T*(.004-.003*fl)*sc)+fl*7.31+vec2(0.,uS*sc*.2);
-    vec2 id=floor(g),f=fract(g)-.5;
-    float rnd=h(id+fl*3.7);
-    vec2 off=(vec2(h(id+3.1),h(id+5.7))-.5)*.6+.12*vec2(sin(T*.4+rnd*6.28),cos(T*.3+rnd*6.28));
-    float d=length(f-off),sz=.035+.05*h(id+9.);
-    float soft=fl==0.?.0:.6;
-    float pt=smoothstep(sz,sz*(.15+.0*soft),d)*step(.5,rnd);
-    c+=vec3(.95,.96,1.)*pt*(beam*2.8+.018)*(1.-fl*.22)*(.55+.45*sin(T*1.1+rnd*30.));
-  }
-  return c;
-}
-/* 5: a sea of clouds under the first light */
-vec3 sClouds(vec2 p,float t,float T){
-  float hz=-.26;
-  vec3 c=mix(vec3(.05,.055,.08),vec3(.012,.013,.02),smoothstep(hz,.55,p.y));
-  float sun=exp(-length((p-vec2((uM.x-.5)*.15*uH,hz))*vec2(.55,2.))*2.4);
-  c+=vec3(.76,.8,1.)*sun*.6+PERI*exp(-abs(p.y-hz)*10.)*.16;
-  if(p.y<hz){
-    float dz=hz-p.y;vec2 uv=vec2(p.x/dz,1./dz)*.3;uv.y+=T*.025+t*4.;
-    float cl=fbm(uv*.9+fb3(uv*.45)*1.3);
-    float lit=smoothstep(.38,.82,cl);
-    vec3 cc=mix(vec3(.03,.032,.046),vec3(.66,.7,.84),lit*(.3+1.*exp(-abs(p.x)*1.5)*exp(-dz*2.)));
-    c=mix(cc,c,exp(-dz*7.)*.85);
-  }
-  vec2 sg=p*95.;float st=h(floor(sg));
-  c+=vec3(.82,.86,1.)*step(.9965,st)*smoothstep(-.05,.4,p.y)*.55*(.6+.4*sin(T*2.+st*40.));
-  return c;
+uniform vec2 uR,uL;uniform float uT;uniform sampler2D uN;uniform vec3 uCam;uniform vec4 uK;
+float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+/* 3D value noise from one lookup in a 2D table whose second channel is the first shifted by (37,17) */
+float noise(vec3 x){vec3 p=floor(x),f=fract(x);f=f*f*(3.-2.*f);
+  vec2 uv=p.xy+vec2(37.,17.)*p.z+f.xy;vec2 rg=texture2D(uN,(uv+.5)/256.).yx;return mix(rg.x,rg.y,f.z)*2.-1.;}
+float map(vec3 p){
+  vec3 q=p+vec3(uT*.012,0.,-uT*.03);
+  float slab=smoothstep(-.1,.35,p.y)*smoothstep(1.45,.75,p.y);
+  float f=.5*noise(q*.55)+.25*noise(q*1.17)+.125*noise(q*2.41)+.0625*noise(q*5.03);
+  return clamp(1.8*f+slab*1.25-.64,0.,1.);
 }
 void main(){
-  vec2 uv=gl_FragCoord.xy/uR;float asp=uR.x/uR.y;vec2 p=(gl_FragCoord.xy-.5*uR)/uR.y;
-  float T=uT,t=uT*.0008+uS*.25;
-  p*=1.-uZ*.18;
-  vec2 m=(uM-.5)*vec2(asp,1.);vec2 d=p-m;float r=length(d);
-  float sw=uH*.45*exp(-r*r*5.);p+=vec2(-d.y,d.x)*sw;
-  /* scenes dissolve through a soft noise mask: neighbours lean opposite ways */
-  float mk=(smoothstep(.3,.7,fb3(p*2.2+vec2(T*.02,0.)))-.5)*2.;
-  float w0=uW[0],w1=uW[1],w2=uW[2],w3=uW[3],w4=uW[4],w5=uW[5];
-  w0=clamp(w0+mk*w0*(1.-w0)*1.6,0.,1.);w1=clamp(w1-mk*w1*(1.-w1)*1.6,0.,1.);w2=clamp(w2+mk*w2*(1.-w2)*1.6,0.,1.);
-  w3=clamp(w3-mk*w3*(1.-w3)*1.6,0.,1.);w4=clamp(w4+mk*w4*(1.-w4)*1.6,0.,1.);w5=clamp(w5-mk*w5*(1.-w5)*1.6,0.,1.);
-  float ws=max(w0+w1+w2+w3+w4+w5,.0001);
-  vec3 col=vec3(0.);
-  if(uW[0]>.003)col+=w0*sRays(p,t,T);
-  if(uW[1]>.003)col+=w1*sInk(p,t,T);
-  if(uW[2]>.003)col+=w2*sChrome(p,t,T);
-  if(uW[3]>.003)col+=w3*sTrails(p,t,T);
-  if(uW[4]>.003)col+=w4*sDust(p,t,T,asp);
-  if(uW[5]>.003)col+=w5*sClouds(p,t,T);
-  col/=ws;
-  col+=PERI*sw*.12;
-  col*=1.-smoothstep(.6,1.5,length((uv-vec2(.5,.5))*vec2(1.,1.1)));
-  float pocket=(.4*w0+.25*w5)/ws;
-  col*=1.-pocket*exp(-pow(length((uv-vec2(.5,.58))*vec2(1.25,2.1)),2.)*2.2);
-  col+=(h(gl_FragCoord.xy+fract(uT*7.)*91.)-.5)*.03;
+  vec2 p=(2.*gl_FragCoord.xy-uR)/uR.y;vec2 uv=gl_FragCoord.xy/uR;
+  float yaw=uL.x*.09,pit=uCam.z+uL.y*.05;
+  vec3 ro=vec3(sin(uT*.04)*.2,uCam.y+sin(uT*.07)*.03,uCam.x);
+  vec3 fw=normalize(vec3(sin(yaw),sin(pit),cos(yaw)));
+  vec3 rt=normalize(cross(vec3(0.,1.,0.),fw)),up=cross(fw,rt);
+  vec3 rd=normalize(p.x*rt+p.y*up+1.7*fw);
+  vec3 sun=normalize(vec3(.62,uK.x,1.));
+  float sd=clamp(dot(rd,sun),0.,1.);
+  vec3 sky=mix(vec3(.005,.0055,.01),vec3(.0002,.0002,.0004),smoothstep(0.,.45,rd.y));
+  sky+=vec3(.2,.23,.45)*.22*exp(-abs(rd.y-.01)*12.);
+  sky=mix(sky,vec3(.0008,.0009,.0014),smoothstep(-.02,-.35,rd.y));
+  sky+=vec3(1.,.98,1.04)*(pow(sd,3000.)*2.2+pow(sd,90.)*.1+pow(sd,8.)*.035);
+  vec4 sum=vec4(0.);
+  float t=.05,tmax=16.;bool go=true;
+  if(ro.y>1.5){if(rd.y>=0.)go=false;else t=(1.5-ro.y)/rd.y;}
+  else if(ro.y<-.15){if(rd.y<=0.)go=false;else t=(-.15-ro.y)/rd.y;}
+  if(t>tmax)go=false;
+  t+=.07*hash(gl_FragCoord.xy+fract(uT*3.1)*61.);
+  if(go)for(int i=0;i<64;i++){
+    vec3 pos=ro+t*rd;
+    if(sum.a>.97||t>tmax||(pos.y>1.55&&rd.y>0.)||(pos.y<-.2&&rd.y<0.))break;
+    float den=map(pos);
+    if(den>.01){
+      float dif=clamp((den-map(pos+.3*sun))/.5,0.,1.);
+      vec3 lin=vec3(.012,.014,.024)+vec3(1.,.97,1.03)*dif*1.3;
+      vec3 c=mix(vec3(1.),vec3(.1,.105,.14),den)*lin;
+      c=mix(c,sky,1.-exp(-uK.w*t*t));
+      float a=den*.5;
+      sum+=vec4(c*a,a)*(1.-sum.a);
+    }
+    t+=max(.06,.055*t);
+  }
+  vec3 col=sky*(1.-sum.a)+sum.rgb;
+  col+=vec3(.9,.93,1.)*pow(sd,6.)*.04;
+  col*=uK.y;
+  col=col/(1.+col);col=pow(col,vec3(.52));
+  col*=1.-smoothstep(.55,1.5,length((uv-.5)*vec2(1.,1.15)));
+  col*=1.-uK.z*exp(-pow(length((uv-vec2(.5,.56))*vec2(1.3,2.2)),2.)*2.);
+  col+=(hash(gl_FragCoord.xy+fract(uT*7.)*91.)-.5)*.022;
   gl_FragColor=vec4(max(col,0.),1.);
 }`;
     const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)){console.warn(gl.getShaderInfoLog(o));return null}return o};
@@ -189,34 +138,50 @@ void main(){
       const pr=gl.createProgram();gl.attachShader(pr,a);gl.attachShader(pr,b);gl.linkProgram(pr);gl.useProgram(pr);
       const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
       const loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
-      const U=k=>gl.getUniformLocation(pr,k),uR=U('uR'),uT=U('uT'),uS=U('uS'),uH=U('uH'),uM=U('uM'),uZ=U('uZ'),uW=U('uW');
+      /* the noise table: random red, green is red shifted by (37,17) so one bilinear lookup gives two z-slices */
+      const N=256,R=new Uint8Array(N*N),tex=new Uint8Array(N*N*4);let sd=1337;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+      for(let i=0;i<N*N;i++)R[i]=rnd()*256|0;
+      for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=(y*N+x)*4;tex[i]=R[y*N+x];tex[i+1]=R[((y-17)&255)*N+((x-37)&255)];tex[i+2]=0;tex[i+3]=255}
+      const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,N,N,0,gl.RGBA,gl.UNSIGNED_BYTE,tex);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);
+      const U=k=>gl.getUniformLocation(pr,k),uR=U('uR'),uT=U('uT'),uL=U('uL'),uCam=U('uCam'),uK=U('uK');gl.uniform1i(U('uN'),0);
+      /* camera keys per section: height, pitch, sun elevation, exposure, darkening behind text, haze */
+      const KEYS=[[2.35,-.17,.05,.62,.45,.012],[1.6,-.08,.07,.5,.1,.016],[.72,-.02,.12,.26,0,.05],[-.55,.17,.18,.5,0,.02],[.38,.02,.2,.24,0,.06],[2.7,-.1,.035,.8,.32,.01]];
       const scenes=$$('[data-scene]').map(el=>({el,k:+el.dataset.scene}));
-      /* how much each scene the scroll position asks for: sections weigh by how near their middle is to the screen's */
       const target=()=>{const mid=innerHeight/2,acc=[0,0,0,0,0,0];let sw=0;
-        scenes.forEach(s=>{const r=s.el.getBoundingClientRect();const c=Math.max(r.top,Math.min(mid,r.bottom));const dist=Math.abs(c-mid)/innerHeight;const wgt=Math.exp(-dist*dist*16);sw+=wgt;acc[s.k]+=wgt});
-        return sw>0?acc.map(x=>x/sw):[1,0,0,0,0,0]};
-      let W=0,H=0,raf=0,t0=performance.now(),last=t0,mx=.5,my=.5,tmx=.5,tmy=.5,hov=0,thov=0,zoom=0,cur=target(),tgt=cur.slice();
-      const size=()=>{const dpr=Math.min(devicePixelRatio||1,1.5)*.7;W=Math.max(1,Math.round(innerWidth*dpr));H=Math.max(1,Math.round(innerHeight*dpr));cv.width=W;cv.height=H;gl.viewport(0,0,W,H)};
-      const draw=now=>{const t=(now-t0)/1000;mx+=(tmx-mx)*.06;my+=(tmy-my)*.06;hov+=(thov-hov)*.05;
-        const k=1-Math.exp(-Math.min(.1,Math.max(0,(now-last)/1000))*2.6);last=now;for(let i=0;i<6;i++)cur[i]+=(tgt[i]-cur[i])*k;
-        gl.uniform2f(uR,W,H);gl.uniform1f(uT,t+40.);gl.uniform1f(uS,scrollY*.0006);gl.uniform1f(uH,hov);gl.uniform2f(uM,mx,1.-my);
-        gl.uniform1f(uZ,zoom);gl.uniform1fv(uW,new Float32Array(cur));gl.drawArrays(gl.TRIANGLE_STRIP,0,4)};
-      const loop=now=>{raf=0;if(document.hidden)return;draw(now);raf=requestAnimationFrame(loop)};
-      const start=()=>{if(!raf&&!document.hidden)raf=requestAnimationFrame(loop)};
-      size();addEventListener('resize',()=>{size();if(!motion){cur=target();draw(t0+30000)}});
+        scenes.forEach(s=>{const r=s.el.getBoundingClientRect();const c=Math.max(r.top,Math.min(mid,r.bottom));const dist=Math.abs(c-mid)/innerHeight;const w=Math.exp(-dist*dist*14);sw+=w;KEYS[s.k].forEach((v,i)=>acc[i]+=v*w)});
+        return sw>0?acc.map(x=>x/sw):KEYS[0].slice()};
+      let W=0,H=0,raf=0,t0=performance.now(),last=t0,lx=0,ly=0,tlx=0,tly=0,pose=target(),travel=0,scale=innerWidth<700?.4:.5,ema=16,acc=0;
+      const size=()=>{W=Math.max(2,Math.round(innerWidth*scale));H=Math.max(2,Math.round(innerHeight*scale));cv.width=W;cv.height=H;gl.viewport(0,0,W,H)};
+      const progress=()=>{const m=document.documentElement.scrollHeight-innerHeight;return m>0?scrollY/m:0};
+      const heroFade=()=>{const r=hero.getBoundingClientRect(),s=clamp(-r.top/(r.height*.85),0,1);
+        inner.style.transform='translate3d(0,'+(-s*80).toFixed(1)+'px,0)';inner.style.opacity=(1-s*1.25).toFixed(3);inner.style.filter=s>.01?'blur('+(s*10).toFixed(2)+'px)':'none'};
+      const draw=(now,still)=>{const dt=Math.min(.1,Math.max(0,(now-last)/1000));last=now;
+        const tg=target(),k=still?1:1-Math.exp(-dt*2.2);for(let i=0;i<6;i++)pose[i]+=(tg[i]-pose[i])*k;
+        const tt=progress()*20;travel+=still?tt-travel:(tt-travel)*(1-Math.exp(-dt*4));
+        lx+=(tlx-lx)*(1-Math.exp(-dt*3));ly+=(tly-ly)*(1-Math.exp(-dt*3));
+        const time=still?30:(now-t0)/1000+30;
+        gl.uniform2f(uR,W,H);gl.uniform1f(uT,time);gl.uniform2f(uL,lx,ly);
+        gl.uniform3f(uCam,travel+time*.04,pose[0],pose[1]);gl.uniform4f(uK,pose[2],pose[3],pose[4],pose[5]);
+        gl.drawArrays(gl.TRIANGLE_STRIP,0,4)};
+      /* keep the frame rate: drop or raise the internal resolution from the measured frame time */
+      const adapt=dt=>{ema+=(dt-ema)*.08;acc+=dt;if(acc<1200)return;acc=0;
+        const ns=ema>24?Math.max(.36,scale-.05):ema<13?Math.min(innerWidth<700?.5:.62,scale+.04):scale;
+        if(Math.abs(ns-scale)>.01){scale=ns;size()}};
+      let prev=t0;
+      const loop=now=>{raf=0;if(document.hidden)return;adapt(now-prev);prev=now;heroFade();draw(now,false);raf=requestAnimationFrame(loop)};
+      const start=()=>{if(!raf&&!document.hidden){prev=last=performance.now();raf=requestAnimationFrame(loop)}};
+      size();addEventListener('resize',()=>{size();if(!motion)draw(performance.now(),true)});
       if(motion){
         document.addEventListener('visibilitychange',start);
         if(matchMedia('(hover: hover) and (pointer: fine)').matches){
-          addEventListener('pointermove',e=>{tmx=e.clientX/innerWidth;tmy=e.clientY/innerHeight;thov=1},{passive:true});
-          document.addEventListener('pointerleave',()=>{thov=0});
+          addEventListener('pointermove',e=>{tlx=e.clientX/innerWidth*2-1;tly=-(e.clientY/innerHeight*2-1)},{passive:true});
+          document.addEventListener('pointerleave',()=>{tlx=tly=0});
         }
-        const onS=()=>{tgt=target();const r=hero.getBoundingClientRect(),s=Math.min(1,Math.max(0,-r.top/(r.height*.85)));zoom=s;
-          inner.style.transform='translateY('+(-s*80).toFixed(1)+'px)';inner.style.opacity=(1-s*1.25).toFixed(3);inner.style.filter=s>.01?'blur('+(s*10).toFixed(2)+'px)':'none'};
-        addEventListener('scroll',()=>requestAnimationFrame(onS),{passive:true});onS();cur=tgt.slice();
-        start();
+        heroFade();start();
       }else{
-        /* still frames: the scene changes with the section, nothing moves */
-        let q=0;const still=()=>{q=0;cur=target();draw(t0+30000)};
+        let q=0;const still=()=>{q=0;draw(performance.now(),true)};
         addEventListener('scroll',()=>{if(!q)q=requestAnimationFrame(still)},{passive:true});still();
       }
       document.documentElement.classList.add('has-film');
@@ -250,10 +215,10 @@ void main(){
     });
     bar.style.setProperty('--p',p.toFixed(4));mark(Math.round(x));
   };
-  addEventListener('scroll',()=>requestAnimationFrame(lay),{passive:true});addEventListener('resize',lay);
-  track.addEventListener('scroll',()=>requestAnimationFrame(lay),{passive:true});lay();
+  let qd=0;const req=()=>{if(!qd)qd=requestAnimationFrame(()=>{qd=0;lay()})};
+  addEventListener('scroll',req,{passive:true});addEventListener('resize',req);track.addEventListener('scroll',req,{passive:true});lay();
   names.forEach((b,k)=>b.addEventListener('click',()=>{
-    if(wide){const top=reel.getBoundingClientRect().top+scrollY,run=reel.offsetHeight-innerHeight;scrollTo({top:top+run*k/(n-1)+2,behavior:motion?'smooth':'auto'})}
+    if(wide){const top=reel.getBoundingClientRect().top+scrollY,run=reel.offsetHeight-innerHeight;glide.to(top+run*k/(n-1)+2)}
     else its[k].scrollIntoView({behavior:motion?'smooth':'auto',inline:'center',block:'nearest'})}));
 }
 
