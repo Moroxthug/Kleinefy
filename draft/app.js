@@ -73,6 +73,50 @@ items.forEach((li,i)=>{li.tabIndex=0;li.setAttribute('role','button');
 /* case cards: a soft light follows the pointer */
 if(matchMedia('(hover: hover) and (pointer: fine)').matches)cases.forEach(c=>c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')}));
 
+/* hero sphere: points on a sphere, gently displaced so it breathes, turning slowly and leaning toward the pointer.
+   Drawn only while the hero is on screen and the tab is visible; still under reduced motion. */
+{
+  const cv=document.getElementById('orb'),ctx=cv.getContext('2d');
+  if(ctx){
+    const small=innerWidth<700,N=small?2600:5200,pts=[];
+    const ga=Math.PI*(3-Math.sqrt(5));
+    for(let i=0;i<N;i++){const y=1-(i/(N-1))*2,r=Math.sqrt(1-y*y),a=ga*i;pts.push([Math.cos(a)*r,y,Math.sin(a)*r,Math.random()*6.283])}
+    let w=0,h=0,dpr=1,R=0,cx=0,cy=0,on=true,raf=0,t0=performance.now(),px=0,py=0,tx=0,ty=0;
+    const size=()=>{const b=cv.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);w=b.width;h=b.height;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+      R=Math.max(Math.min(w*.36,h*.62),small?220:320);cx=w/2;cy=h+R*(small?-.12:.12)};
+    const draw=now=>{
+      const t=(now-t0)/1000,intro=motion?Math.min(1,t/1.6):1,ie=1-Math.pow(1-intro,3);
+      px+=(tx-px)*.05;py+=(ty-py)*.05;
+      const ry=t*.11+px*.35,rx=-.42+py*.12,sy=Math.sin(ry),cyw=Math.cos(ry),sx=Math.sin(rx),cxw=Math.cos(rx);
+      const f=1100,sc=.9+.1*ie;
+      ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+      for(const p of pts){
+        const disp=1+.035*Math.sin(3*p[0]+t*.9)*Math.cos(2*p[1]+t*.7)+.018*Math.sin(5*p[2]-t*.6+p[3]*.2);
+        let x=p[0]*disp,y=p[1]*disp,z=p[2]*disp;
+        const x1=x*cyw-z*sy,z1=x*sy+z*cyw;const y2=y*cxw-z1*sx,z2=y*sx+z1*cxw;
+        const zz=z2*R*sc,k=f/(f+zz),X=cx+x1*R*sc*k,Y=cy+y2*R*sc*k;
+        if(Y<-4||Y>h+4||X<-4||X>w+4)continue;
+        const front=(1-z2)/2;
+        const light=Math.max(0,x1*-.5+y2*-.6+z2*-.62);
+        const a=(.05+.85*front*front)*ie*(small?1:Math.min(1,Math.max(.06,(Y-h*.42)/(h*.4))));
+        const s=(.32+.78*front)*k;
+        if(light>.8&&front>.6){ctx.fillStyle='rgba(168,180,255,'+Math.min(1,a*1.25).toFixed(3)+')'}else ctx.fillStyle='rgba(244,244,246,'+a.toFixed(3)+')';
+        ctx.beginPath();ctx.arc(X,Y,s,0,6.2832);ctx.fill();
+      }
+    };
+    const loop=now=>{raf=0;if(!on||document.hidden)return;draw(now);raf=requestAnimationFrame(loop)};
+    const start=()=>{if(!raf&&on&&!document.hidden)raf=requestAnimationFrame(loop)};
+    size();
+    if(motion){
+      new IntersectionObserver(e=>{on=e[0].isIntersecting;start()}).observe(cv);
+      document.addEventListener('visibilitychange',start);
+      if(matchMedia('(hover: hover) and (pointer: fine)').matches)addEventListener('pointermove',e=>{tx=e.clientX/innerWidth-.5;ty=e.clientY/innerHeight-.5},{passive:true});
+      start();
+    }else draw(t0+4000);
+    new ResizeObserver(()=>{size();if(!motion)draw(t0+4000)}).observe(cv);
+  }
+}
+
 /* copy the address */
 const copyBtn=document.getElementById('copyEmail'),copyLabel=document.getElementById('copyLabel');
 copyBtn.addEventListener('click',()=>{const a=copyBtn.dataset.email;const done=t=>{copyLabel.textContent=t;setTimeout(()=>copyLabel.textContent=a,2200)};

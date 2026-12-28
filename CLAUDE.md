@@ -15,8 +15,9 @@ agency-template furniture. Kleinefy is a standalone brand: its pages never borro
 products it built; product screens appear as screenshots inside Kleinefy's own frames. The style is precise and dark, in
 the manner of the best product companies: near-black ground, hairline structure, generous space, one quiet accent.
 Motion leads the page but stays elegant: long, soft, scroll-led reveals (blur to sharp, rise, draw), a product window
-that straightens and holds while the products pass, light that follows the pointer on cards, and one short entrance on
-load under about 1.5 seconds. Everything pauses off screen and respects reduced motion.
+that straightens and holds while the products pass, light that follows the pointer on cards, one short entrance on
+load under about 1.5 seconds, and an animated hero (a slowly turning sphere of points that leans toward the pointer).
+Product screenshots appear once on a page, never repeated in a second section. Everything pauses off screen and respects reduced motion.
 
 Type is Geist (Google Fonts) with the system face as fallback, 17px body, 600 headings with tight tracking. Palette:
 near-black #050506, white text #f4f4f6, greys from #9a9ea8 down, hairlines at 8 to 22% white, and one accent, periwinkle
