@@ -24,6 +24,7 @@
       <span>kleinefy</span>
     </a>
     <nav class="nav-links" aria-label="Main">
+      <span class="nav-glide" aria-hidden="true"></span>
       <a href="#work">Work</a>
       <a href="#approach">Approach</a>
       <a href="#capabilities">Capabilities</a>
@@ -33,7 +34,7 @@
 </header>
 
 <main id="main">
-  <section class="hero" data-scene="1,0,0,1" id="top" aria-labelledby="hero-h">
+  <section class="hero" data-scene="0" id="top" aria-labelledby="hero-h">
     <div class="wrap hero-in">
       <h1 id="hero-h" class="blur-words">We build what we design, and we run what we build.</h1>
       <p class="hero-sub">Kleinefy is a software studio. We make websites, automations, CRM and ERP systems and apps for
@@ -46,45 +47,81 @@
     </div>
   </section>
 
-  <section class="statement" data-scene=".62,-.75,.1,0" aria-label="How we work">
+  <section class="statement" data-scene="1" aria-label="How we work">
     <div class="wrap">
       <p class="scrub" id="scrub">Before we promise you anything, you can use what we made for ourselves. We stop when the work earns, not when it ships.</p>
     </div>
   </section>
 
-  <section class="work-head" data-scene=".5,0,.05,0" id="work" aria-labelledby="work-h">
+  <section class="work-head" data-scene="2" id="work" aria-labelledby="work-h">
     <div class="wrap sec-head">
       <h2 id="work-h" class="title-card">Products we designed, built and run</h2>
-      <p class="rv">Each one is live, with paying users. Scroll to walk through them, one screen at a time.</p>
+      <p class="rv">Each one is live, with paying users. Scroll, and they pass one by one.</p>
     </div>
   </section>
 
   <!-- the stage: a product window that straightens as it arrives, then holds while the four products pass through it -->
-  <section class="stage" data-scene=".5,0,-.05,0" id="stage" aria-label="Our products">
-    <div class="stage-pin">
-      <div class="wrap stage-in">
-        <ol class="stage-list" id="stageList">
-          <li data-url="alimun.com"><span class="bar"><i></i></span><b>Alimun</b><span>An online language school with live classes, graded homework and an AI pronunciation tutor.</span></li>
-          <li data-url="quoteai.ca"><span class="bar"><i></i></span><b>quoteAI</b><span>A priced, branded quote in 30 seconds for Canadian trades, then contracts, invoices and payment.</span></li>
-          <li data-url="prevai.it"><span class="bar"><i></i></span><b>prevAI</b><span>The same engine for Italian trades, with VAT built in and quotes from a WhatsApp voice note.</span></li>
-          <li data-url="prontocurriculum.it"><span class="bar"><i></i></span><b>ProntoCurriculum</b><span>A CV builder with twelve templates and a PDF identical to the preview.</span></li>
-        </ol>
-        <div class="stage-win-wrap">
-          <div class="win" id="win">
-            <div class="win-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="win-url" id="winUrl">alimun.com</span><span class="dots-sp"></span></div>
-            <div class="win-view">
-              <img class="on" src="../assets/hero/alimun.webp" alt="The Alimun home page" width="2400" height="1500" fetchpriority="high">
-              <img src="../assets/hero/quoteai.webp" alt="The quoteAI home page" width="2400" height="1500" decoding="async">
-              <img src="../assets/hero/prevai.webp" alt="The prevAI home page" width="2400" height="1500" decoding="async">
-              <img src="../assets/hero/pronto.webp" alt="The ProntoCurriculum home page" width="2400" height="1500" decoding="async">
-            </div>
+  <section class="reel" data-scene="2" id="reel" aria-label="Our products">
+    <div class="reel-pin">
+      <div class="reel-track" id="reelTrack">
+        <article class="reel-item" aria-label="Alimun">
+          <a class="laptop" href="https://alimun.com" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+            <span class="lid"><span class="cam"></span><span class="screen"><img src="../assets/hero/alimun.webp" alt="The Alimun home page" width="2400" height="1500" fetchpriority="high"></span></span>
+            <span class="base"><i></i></span>
+          </a>
+          <div class="reel-cap">
+            <h3>Alimun</h3>
+            <p>An online language school with live classes, graded homework and an AI pronunciation tutor.</p>
+            <a class="reel-link" href="https://alimun.com" target="_blank" rel="noopener">alimun.com <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></a>
           </div>
+        </article>
+        <article class="reel-item" aria-label="quoteAI">
+          <a class="laptop" href="https://quoteai.ca" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+            <span class="lid"><span class="cam"></span><span class="screen"><img src="../assets/hero/quoteai.webp" alt="The quoteAI home page" width="2400" height="1500" loading="lazy" decoding="async"></span></span>
+            <span class="base"><i></i></span>
+          </a>
+          <div class="reel-cap">
+            <h3>quoteAI</h3>
+            <p>A priced, branded quote in 30 seconds for Canadian trades, then contracts, invoices and payment.</p>
+            <a class="reel-link" href="https://quoteai.ca" target="_blank" rel="noopener">quoteai.ca <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></a>
+          </div>
+        </article>
+        <article class="reel-item" aria-label="prevAI">
+          <a class="laptop" href="https://prevai.it" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+            <span class="lid"><span class="cam"></span><span class="screen"><img src="../assets/hero/prevai.webp" alt="The prevAI home page" width="2400" height="1500" loading="lazy" decoding="async"></span></span>
+            <span class="base"><i></i></span>
+          </a>
+          <div class="reel-cap">
+            <h3>prevAI</h3>
+            <p>The same engine for Italian trades, with VAT built in and quotes from a WhatsApp voice note.</p>
+            <a class="reel-link" href="https://prevai.it" target="_blank" rel="noopener">prevai.it <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></a>
+          </div>
+        </article>
+        <article class="reel-item" aria-label="ProntoCurriculum">
+          <a class="laptop" href="https://prontocurriculum.it/en" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+            <span class="lid"><span class="cam"></span><span class="screen"><img src="../assets/hero/pronto.webp" alt="The ProntoCurriculum home page" width="2400" height="1500" loading="lazy" decoding="async"></span></span>
+            <span class="base"><i></i></span>
+          </a>
+          <div class="reel-cap">
+            <h3>ProntoCurriculum</h3>
+            <p>A CV builder with twelve templates and a PDF identical to the preview.</p>
+            <a class="reel-link" href="https://prontocurriculum.it/en" target="_blank" rel="noopener">prontocurriculum.it <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></a>
+          </div>
+        </article>
+      </div>
+      <div class="reel-index" id="reelIndex">
+        <span class="reel-bar"><i id="reelBar"></i></span>
+        <div class="reel-names">
+          <button type="button" data-k="0">Alimun</button>
+          <button type="button" data-k="1">quoteAI</button>
+          <button type="button" data-k="2">prevAI</button>
+          <button type="button" data-k="3">ProntoCurriculum</button>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="approach" data-scene=".45,.8,0,0" id="approach" aria-labelledby="approach-h">
+  <section class="approach" data-scene="3" id="approach" aria-labelledby="approach-h">
     <div class="wrap">
       <div class="sec-head">
         <h2 id="approach-h" class="title-card">From an idea to something that earns</h2>
@@ -99,7 +136,7 @@
     </div>
   </section>
 
-  <section class="caps" data-scene=".28,-.8,-.35,0" id="capabilities" aria-labelledby="caps-h">
+  <section class="caps" data-scene="4" id="capabilities" aria-labelledby="caps-h">
     <div class="wrap caps-in">
       <div class="caps-head">
         <h2 id="caps-h" class="title-card">What we build</h2>
@@ -117,7 +154,7 @@
     </div>
   </section>
 
-  <section class="contact" data-scene="1.05,0,-.75,.55" id="contact" aria-labelledby="contact-h">
+  <section class="contact" data-scene="5" id="contact" aria-labelledby="contact-h">
     <div class="wrap contact-in">
       <h2 id="contact-h" class="blur-words-scroll">Tell us what you want to build.</h2>
       <p class="rv">Thirty minutes. You describe the website you want, the process that eats your week or the product in
