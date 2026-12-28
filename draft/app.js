@@ -73,22 +73,23 @@ items.forEach((li,i)=>{li.tabIndex=0;li.setAttribute('role','button');
 /* case cards: a soft light follows the pointer */
 if(matchMedia('(hover: hover) and (pointer: fine)').matches)cases.forEach(c=>c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')}));
 
-/* hero film: folding light drawn in a fragment shader. It plays like footage, the scroll scrubs it forward and
-   pushes the camera in, and the light swirls around the pointer. Runs only while the hero is visible. */
+/* the film: folding light drawn in a fragment shader, fixed behind the whole page. Every section is a scene that
+   asks for its own light (how bright, where it falls, whether text needs a dark pocket); the film eases between them,
+   keeps scrubbing forward as the page scrolls and swirls around the pointer. Paused in a hidden tab. */
 {
   const cv=document.getElementById('film'),hero=document.querySelector('.hero'),inner=document.querySelector('.hero-in');
   const gl=cv&&cv.getContext('webgl',{antialias:false,premultipliedAlpha:false,alpha:false});
   if(gl){
     const vs='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
     const fs=`precision highp float;
-uniform vec2 uR;uniform float uT,uS,uH;uniform vec2 uM;
+uniform vec2 uR;uniform float uT,uS,uH,uI,uP,uZ;uniform vec2 uM,uC;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float v=0.,a=.5;mat2 m=mat2(1.6,1.2,-1.2,1.6);for(int i=0;i<5;i++){v+=a*n(p);p=m*p;a*=.5;}return v;}
 void main(){
-  vec2 uv=gl_FragCoord.xy/uR;vec2 p=(gl_FragCoord.xy-.5*uR)/uR.y;
-  float t=uT*.045+uS*.9;
-  p*=.95-uS*.25;
+  vec2 uv=gl_FragCoord.xy/uR;vec2 p=(gl_FragCoord.xy-.5*uR)/uR.y;vec2 p0=p;
+  float t=uT*.045+uS;
+  p*=.95-uZ*.25;
   vec2 m=(uM-.5)*vec2(uR.x/uR.y,1.);vec2 d=p-m;float r=length(d);
   float sw=uH*.55*exp(-r*r*5.);p+=vec2(-d.y,d.x)*sw;
   vec2 q=vec2(fbm(p*1.2+vec2(0.,t)),fbm(p*1.2+vec2(5.2,1.3)-t*.6));
@@ -96,12 +97,14 @@ void main(){
   float f=fbm(p*1.05+3.6*w);
   float folds=smoothstep(.28,.82,f)*.85+pow(abs(w.x-w.y),2.)*1.6;
   float sweep=exp(-pow((p.x*.7+p.y-.9+sin(t*1.3)*.6),2.)*6.);
+  vec2 c=uC*vec2(uR.x/uR.y*.5,.5);
+  float pool=.3+1.1*exp(-dot(p0-c,p0-c)*1.1);
   vec3 base=vec3(.016,.017,.022);
   vec3 grey=vec3(.55,.57,.63);vec3 peri=vec3(.66,.71,1.);
-  vec3 col=base+grey*folds*.85+peri*pow(folds,1.8)*1.05*(.45+.75*sweep)+peri*sw*.35;
+  vec3 col=(grey*folds*.85+peri*pow(folds,1.8)*1.05*(.45+.75*sweep))*uI*pool+peri*sw*.3;
   col*=1.-smoothstep(.55,1.45,length((uv-vec2(.5,.5))*vec2(1.,1.1)));
-  col*=1.-.45*exp(-pow(length((uv-vec2(.5,.6))*vec2(1.25,2.1)),2.)*2.2);
-  col*=1.-smoothstep(.0,1.,uS)*.92;
+  col*=1.-uP*.5*exp(-pow(length((uv-vec2(.5,.6))*vec2(1.25,2.1)),2.)*2.2);
+  col=base+col;
   col+=(h(gl_FragCoord.xy+fract(uT*7.)*91.)-.5)*.035;
   gl_FragColor=vec4(max(col,0.),1.);
 }`;
@@ -111,31 +114,49 @@ void main(){
       const pr=gl.createProgram();gl.attachShader(pr,a);gl.attachShader(pr,b);gl.linkProgram(pr);gl.useProgram(pr);
       const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
       const loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
-      const U=k=>gl.getUniformLocation(pr,k),uR=U('uR'),uT=U('uT'),uS=U('uS'),uH=U('uH'),uM=U('uM');
-      let W=0,H=0,on=true,raf=0,t0=performance.now(),mx=.5,my=.5,tmx=.5,tmy=.5,hov=0,thov=0,scr=0;
-      const size=()=>{const r=cv.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,1.5)*.75;W=Math.max(1,Math.round(r.width*dpr));H=Math.max(1,Math.round(r.height*dpr));cv.width=W;cv.height=H;gl.viewport(0,0,W,H)};
+      const U=k=>gl.getUniformLocation(pr,k),uR=U('uR'),uT=U('uT'),uS=U('uS'),uH=U('uH'),uM=U('uM'),uI=U('uI'),uC=U('uC'),uP=U('uP'),uZ=U('uZ');
+      const scenes=$$('[data-scene]').map(el=>({el,v:el.dataset.scene.split(',').map(Number)}));
+      /* the light the scroll position asks for: each scene weighs by how close its middle is to the screen's middle */
+      const target=()=>{const mid=innerHeight/2;let sw=0;const acc=[0,0,0,0];
+        scenes.forEach(s=>{const r=s.el.getBoundingClientRect();const c=Math.max(r.top,Math.min(mid,r.bottom));const dist=Math.abs(c-mid)/innerHeight;const wgt=Math.exp(-dist*dist*18);sw+=wgt;s.v.forEach((x,i)=>acc[i]+=x*wgt)});
+        return sw>0?acc.map(x=>x/sw):[1,0,0,1]};
+      let W=0,H=0,raf=0,t0=performance.now(),mx=.5,my=.5,tmx=.5,tmy=.5,hov=0,thov=0,zoom=0,cur=target(),tgt=cur.slice();
+      const size=()=>{const dpr=Math.min(devicePixelRatio||1,1.5)*.75;W=Math.max(1,Math.round(innerWidth*dpr));H=Math.max(1,Math.round(innerHeight*dpr));cv.width=W;cv.height=H;gl.viewport(0,0,W,H)};
       const draw=now=>{const t=(now-t0)/1000;mx+=(tmx-mx)*.06;my+=(tmy-my)*.06;hov+=(thov-hov)*.05;
-        gl.uniform2f(uR,W,H);gl.uniform1f(uT,t+20.);gl.uniform1f(uS,scr);gl.uniform1f(uH,hov);gl.uniform2f(uM,mx,1.-my);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)};
-      const loop=now=>{raf=0;if(!on||document.hidden)return;draw(now);raf=requestAnimationFrame(loop)};
-      const start=()=>{if(!raf&&on&&!document.hidden)raf=requestAnimationFrame(loop)};
-      size();new ResizeObserver(()=>{size();if(!motion)draw(t0)}).observe(cv);
+        for(let i=0;i<4;i++)cur[i]+=(tgt[i]-cur[i])*.045;
+        gl.uniform2f(uR,W,H);gl.uniform1f(uT,t+20.);gl.uniform1f(uS,scrollY*.0006);gl.uniform1f(uH,hov);gl.uniform2f(uM,mx,1.-my);
+        gl.uniform1f(uI,cur[0]);gl.uniform2f(uC,cur[1],cur[2]);gl.uniform1f(uP,cur[3]);gl.uniform1f(uZ,zoom);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)};
+      const loop=now=>{raf=0;if(document.hidden)return;draw(now);raf=requestAnimationFrame(loop)};
+      const start=()=>{if(!raf&&!document.hidden)raf=requestAnimationFrame(loop)};
+      size();addEventListener('resize',()=>{size();if(!motion)draw(t0+30000)});
       if(motion){
-        new IntersectionObserver(e=>{on=e[0].isIntersecting;start()}).observe(hero);
         document.addEventListener('visibilitychange',start);
         if(matchMedia('(hover: hover) and (pointer: fine)').matches){
-          hero.addEventListener('pointermove',e=>{const r=hero.getBoundingClientRect();tmx=(e.clientX-r.left)/r.width;tmy=(e.clientY-r.top)/r.height;thov=1});
-          hero.addEventListener('pointerleave',()=>{thov=0});
+          addEventListener('pointermove',e=>{tmx=e.clientX/innerWidth;tmy=e.clientY/innerHeight;thov=1},{passive:true});
+          document.addEventListener('pointerleave',()=>{thov=0});
         }
-        /* scroll scrubs the film and lifts the headline out of focus */
-        const onS=()=>{const r=hero.getBoundingClientRect();scr=Math.min(1,Math.max(0,-r.top/(r.height*.85)));
-          inner.style.transform='translateY('+(-scr*80).toFixed(1)+'px)';inner.style.opacity=(1-scr*1.25).toFixed(3);inner.style.filter=scr>.01?'blur('+(scr*10).toFixed(2)+'px)':'none'};
-        addEventListener('scroll',()=>requestAnimationFrame(onS),{passive:true});onS();
+        /* scroll: the scene changes, the camera pushes in through the hero and the headline lifts out of focus */
+        const onS=()=>{tgt=target();const r=hero.getBoundingClientRect(),s=Math.min(1,Math.max(0,-r.top/(r.height*.85)));zoom=s;
+          inner.style.transform='translateY('+(-s*80).toFixed(1)+'px)';inner.style.opacity=(1-s*1.25).toFixed(3);inner.style.filter=s>.01?'blur('+(s*10).toFixed(2)+'px)':'none'};
+        addEventListener('scroll',()=>requestAnimationFrame(onS),{passive:true});onS();cur=tgt.slice();
         start();
-      }else draw(t0+30000);
-      hero.classList.add('has-film');
+      }else{cur=target();draw(t0+30000)}
+      document.documentElement.classList.add('has-film');
     }
   }
 }
+
+/* title cards: section titles come out of the blur, their tracking closing in */
+$$('.title-card').forEach(el=>splitWords(el));
+if(motion&&'IntersectionObserver' in window){
+  const tio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');tio.unobserve(e.target)}}),{rootMargin:'0px 0px -12% 0px'});
+  $$('.title-card,.credit').forEach(el=>tio.observe(el));
+}else $$('.title-card,.credit').forEach(el=>el.classList.add('in'));
+$$('.credit').forEach((el,i)=>el.style.setProperty('--k',i));
+
+/* a sheen crosses the product window whenever the product changes */
+{const view=document.querySelector('.win-view');if(view){const mo=new MutationObserver(()=>{view.classList.remove('sheen');void view.offsetWidth;view.classList.add('sheen')});
+  $$('img',view).forEach(im=>mo.observe(im,{attributes:true,attributeFilter:['class']}))}}
 
 /* copy the address */
 const copyBtn=document.getElementById('copyEmail'),copyLabel=document.getElementById('copyLabel');

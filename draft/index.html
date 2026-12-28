@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div class="film" aria-hidden="true"><canvas id="film"></canvas><i class="bars bars-t"></i><i class="bars bars-b"></i></div>
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="nav" id="nav">
@@ -32,8 +33,7 @@
 </header>
 
 <main id="main">
-  <section class="hero" id="top" aria-labelledby="hero-h">
-    <div class="film" aria-hidden="true"><canvas id="film"></canvas><i class="bars bars-t"></i><i class="bars bars-b"></i></div>
+  <section class="hero" data-scene="1,0,0,1" id="top" aria-labelledby="hero-h">
     <div class="wrap hero-in">
       <h1 id="hero-h" class="blur-words">We build what we design, and we run what we build.</h1>
       <p class="hero-sub">Kleinefy is a software studio. We make websites, automations, CRM and ERP systems and apps for
@@ -46,21 +46,21 @@
     </div>
   </section>
 
-  <section class="statement" aria-label="How we work">
+  <section class="statement" data-scene=".62,-.75,.1,0" aria-label="How we work">
     <div class="wrap">
       <p class="scrub" id="scrub">Before we promise you anything, you can use what we made for ourselves. We stop when the work earns, not when it ships.</p>
     </div>
   </section>
 
-  <section class="work-head" id="work" aria-labelledby="work-h">
+  <section class="work-head" data-scene=".5,0,.05,0" id="work" aria-labelledby="work-h">
     <div class="wrap sec-head">
-      <h2 id="work-h" class="rv">Products we designed, built and run</h2>
+      <h2 id="work-h" class="title-card">Products we designed, built and run</h2>
       <p class="rv">Each one is live, with paying users. Scroll to walk through them, one screen at a time.</p>
     </div>
   </section>
 
   <!-- the stage: a product window that straightens as it arrives, then holds while the four products pass through it -->
-  <section class="stage" id="stage" aria-label="Our products">
+  <section class="stage" data-scene=".5,0,-.05,0" id="stage" aria-label="Our products">
     <div class="stage-pin">
       <div class="wrap stage-in">
         <ol class="stage-list" id="stageList">
@@ -84,10 +84,10 @@
     </div>
   </section>
 
-  <section class="approach" id="approach" aria-labelledby="approach-h">
+  <section class="approach" data-scene=".45,.8,0,0" id="approach" aria-labelledby="approach-h">
     <div class="wrap">
       <div class="sec-head">
-        <h2 id="approach-h" class="rv">From an idea to something that earns</h2>
+        <h2 id="approach-h" class="title-card">From an idea to something that earns</h2>
         <p class="rv">Whatever you bring, a brand, a process or an idea on a napkin, it goes the same way.</p>
       </div>
       <ol class="steps" id="steps">
@@ -99,25 +99,25 @@
     </div>
   </section>
 
-  <section class="caps" id="capabilities" aria-labelledby="caps-h">
+  <section class="caps" data-scene=".28,-.8,-.35,0" id="capabilities" aria-labelledby="caps-h">
     <div class="wrap caps-in">
       <div class="caps-head">
-        <h2 id="caps-h" class="rv">What we build</h2>
+        <h2 id="caps-h" class="title-card">What we build</h2>
         <p class="rv">We work deepest with companies that quote, schedule, deliver and bill: construction, trades, schools
           and services.</p>
       </div>
       <ul class="cap-list">
-        <li class="rv"><h3>Websites</h3><p>Hand-coded, fast, built to rank and to turn a visit into an enquiry. Designed for your company alone.</p></li>
-        <li class="rv"><h3>SEO and GEO</h3><p>Found on Google, and cited when people ask ChatGPT, Perplexity or Gemini.</p></li>
-        <li class="rv"><h3>Automations</h3><p>Your tools wired into one system. A lead becomes a quote, a signature becomes a job and an invoice.</p></li>
-        <li class="rv"><h3>CRM</h3><p>Every lead, conversation and deal in one place, shaped around how your team actually sells.</p></li>
-        <li class="rv"><h3>ERP</h3><p>Quotes, purchasing, inventory, projects and accounting talking to each other, moved over one workflow at a time.</p></li>
-        <li class="rv"><h3>Apps and products</h3><p>From idea to App Store, with the onboarding, payments, support and growth our own products taught us.</p></li>
+        <li class="credit"><h3>Websites</h3><p>Hand-coded, fast, built to rank and to turn a visit into an enquiry. Designed for your company alone.</p></li>
+        <li class="credit"><h3>SEO and GEO</h3><p>Found on Google, and cited when people ask ChatGPT, Perplexity or Gemini.</p></li>
+        <li class="credit"><h3>Automations</h3><p>Your tools wired into one system. A lead becomes a quote, a signature becomes a job and an invoice.</p></li>
+        <li class="credit"><h3>CRM</h3><p>Every lead, conversation and deal in one place, shaped around how your team actually sells.</p></li>
+        <li class="credit"><h3>ERP</h3><p>Quotes, purchasing, inventory, projects and accounting talking to each other, moved over one workflow at a time.</p></li>
+        <li class="credit"><h3>Apps and products</h3><p>From idea to App Store, with the onboarding, payments, support and growth our own products taught us.</p></li>
       </ul>
     </div>
   </section>
 
-  <section class="contact" id="contact" aria-labelledby="contact-h">
+  <section class="contact" data-scene="1.05,0,-.75,.55" id="contact" aria-labelledby="contact-h">
     <div class="wrap contact-in">
       <h2 id="contact-h" class="blur-words-scroll">Tell us what you want to build.</h2>
       <p class="rv">Thirty minutes. You describe the website you want, the process that eats your week or the product in
