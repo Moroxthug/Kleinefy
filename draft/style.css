@@ -213,3 +213,18 @@ p{text-wrap:pretty}
 .motion .stage-win-wrap{animation:none}
 .work-head{padding:clamp(40px,6vw,80px) 0 0}
 .work-head .sec-head{margin-bottom:clamp(24px,3vw,40px)}
+
+/* hero film: full-bleed, letterbox bars open on load like a film starting */
+.film{position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(70% 60% at 50% 40%,#151721,#050506 70%)}
+.film canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.bars{position:absolute;left:0;right:0;height:13vh;background:#000;z-index:1}
+.bars-t{top:0}.bars-b{bottom:0}
+.motion .bars{animation:open-bars 1.5s cubic-bezier(.7,0,.2,1) .15s both}
+@keyframes open-bars{from{transform:scaleY(1)}to{transform:scaleY(0)}}
+.bars-t{transform-origin:top}.bars-b{transform-origin:bottom}
+.bars{transform:scaleY(0)}
+.hero{min-height:100vh;justify-content:center;padding-top:clamp(96px,10vw,140px)}
+.hero::after{height:30%}
+.hero-in{will-change:transform,opacity,filter}
+.hero h1{text-shadow:0 2px 30px rgba(5,5,6,.45)}
+.hero-sub{color:#b4b8c2}

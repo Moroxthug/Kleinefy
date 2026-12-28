@@ -73,47 +73,67 @@ items.forEach((li,i)=>{li.tabIndex=0;li.setAttribute('role','button');
 /* case cards: a soft light follows the pointer */
 if(matchMedia('(hover: hover) and (pointer: fine)').matches)cases.forEach(c=>c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')}));
 
-/* hero sphere: points on a sphere, gently displaced so it breathes, turning slowly and leaning toward the pointer.
-   Drawn only while the hero is on screen and the tab is visible; still under reduced motion. */
+/* hero film: folding light drawn in a fragment shader. It plays like footage, the scroll scrubs it forward and
+   pushes the camera in, and the light swirls around the pointer. Runs only while the hero is visible. */
 {
-  const cv=document.getElementById('orb'),ctx=cv.getContext('2d');
-  if(ctx){
-    const small=innerWidth<700,N=small?2600:5200,pts=[];
-    const ga=Math.PI*(3-Math.sqrt(5));
-    for(let i=0;i<N;i++){const y=1-(i/(N-1))*2,r=Math.sqrt(1-y*y),a=ga*i;pts.push([Math.cos(a)*r,y,Math.sin(a)*r,Math.random()*6.283])}
-    let w=0,h=0,dpr=1,R=0,cx=0,cy=0,on=true,raf=0,t0=performance.now(),px=0,py=0,tx=0,ty=0;
-    const size=()=>{const b=cv.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);w=b.width;h=b.height;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
-      R=Math.max(Math.min(w*.36,h*.62),small?220:320);cx=w/2;cy=h+R*(small?-.12:.12)};
-    const draw=now=>{
-      const t=(now-t0)/1000,intro=motion?Math.min(1,t/1.6):1,ie=1-Math.pow(1-intro,3);
-      px+=(tx-px)*.05;py+=(ty-py)*.05;
-      const ry=t*.11+px*.35,rx=-.42+py*.12,sy=Math.sin(ry),cyw=Math.cos(ry),sx=Math.sin(rx),cxw=Math.cos(rx);
-      const f=1100,sc=.9+.1*ie;
-      ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
-      for(const p of pts){
-        const disp=1+.035*Math.sin(3*p[0]+t*.9)*Math.cos(2*p[1]+t*.7)+.018*Math.sin(5*p[2]-t*.6+p[3]*.2);
-        let x=p[0]*disp,y=p[1]*disp,z=p[2]*disp;
-        const x1=x*cyw-z*sy,z1=x*sy+z*cyw;const y2=y*cxw-z1*sx,z2=y*sx+z1*cxw;
-        const zz=z2*R*sc,k=f/(f+zz),X=cx+x1*R*sc*k,Y=cy+y2*R*sc*k;
-        if(Y<-4||Y>h+4||X<-4||X>w+4)continue;
-        const front=(1-z2)/2;
-        const light=Math.max(0,x1*-.5+y2*-.6+z2*-.62);
-        const a=(.05+.85*front*front)*ie*(small?1:Math.min(1,Math.max(.06,(Y-h*.42)/(h*.4))));
-        const s=(.32+.78*front)*k;
-        if(light>.8&&front>.6){ctx.fillStyle='rgba(168,180,255,'+Math.min(1,a*1.25).toFixed(3)+')'}else ctx.fillStyle='rgba(244,244,246,'+a.toFixed(3)+')';
-        ctx.beginPath();ctx.arc(X,Y,s,0,6.2832);ctx.fill();
-      }
-    };
-    const loop=now=>{raf=0;if(!on||document.hidden)return;draw(now);raf=requestAnimationFrame(loop)};
-    const start=()=>{if(!raf&&on&&!document.hidden)raf=requestAnimationFrame(loop)};
-    size();
-    if(motion){
-      new IntersectionObserver(e=>{on=e[0].isIntersecting;start()}).observe(cv);
-      document.addEventListener('visibilitychange',start);
-      if(matchMedia('(hover: hover) and (pointer: fine)').matches)addEventListener('pointermove',e=>{tx=e.clientX/innerWidth-.5;ty=e.clientY/innerHeight-.5},{passive:true});
-      start();
-    }else draw(t0+4000);
-    new ResizeObserver(()=>{size();if(!motion)draw(t0+4000)}).observe(cv);
+  const cv=document.getElementById('film'),hero=document.querySelector('.hero'),inner=document.querySelector('.hero-in');
+  const gl=cv&&cv.getContext('webgl',{antialias:false,premultipliedAlpha:false,alpha:false});
+  if(gl){
+    const vs='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+    const fs=`precision highp float;
+uniform vec2 uR;uniform float uT,uS,uH;uniform vec2 uM;
+float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float v=0.,a=.5;mat2 m=mat2(1.6,1.2,-1.2,1.6);for(int i=0;i<5;i++){v+=a*n(p);p=m*p;a*=.5;}return v;}
+void main(){
+  vec2 uv=gl_FragCoord.xy/uR;vec2 p=(gl_FragCoord.xy-.5*uR)/uR.y;
+  float t=uT*.045+uS*.9;
+  p*=.95-uS*.25;
+  vec2 m=(uM-.5)*vec2(uR.x/uR.y,1.);vec2 d=p-m;float r=length(d);
+  float sw=uH*.55*exp(-r*r*5.);p+=vec2(-d.y,d.x)*sw;
+  vec2 q=vec2(fbm(p*1.2+vec2(0.,t)),fbm(p*1.2+vec2(5.2,1.3)-t*.6));
+  vec2 w=vec2(fbm(p*1.1+3.2*q+vec2(1.7,9.2)+t*.4),fbm(p*1.1+3.2*q+vec2(8.3,2.8)-t*.3));
+  float f=fbm(p*1.05+3.6*w);
+  float folds=smoothstep(.28,.82,f)*.85+pow(abs(w.x-w.y),2.)*1.6;
+  float sweep=exp(-pow((p.x*.7+p.y-.9+sin(t*1.3)*.6),2.)*6.);
+  vec3 base=vec3(.016,.017,.022);
+  vec3 grey=vec3(.55,.57,.63);vec3 peri=vec3(.66,.71,1.);
+  vec3 col=base+grey*folds*.85+peri*pow(folds,1.8)*1.05*(.45+.75*sweep)+peri*sw*.35;
+  col*=1.-smoothstep(.55,1.45,length((uv-vec2(.5,.5))*vec2(1.,1.1)));
+  col*=1.-.45*exp(-pow(length((uv-vec2(.5,.6))*vec2(1.25,2.1)),2.)*2.2);
+  col*=1.-smoothstep(.0,1.,uS)*.92;
+  col+=(h(gl_FragCoord.xy+fract(uT*7.)*91.)-.5)*.035;
+  gl_FragColor=vec4(max(col,0.),1.);
+}`;
+    const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);return gl.getShaderParameter(o,gl.COMPILE_STATUS)?o:null};
+    const a=sh(gl.VERTEX_SHADER,vs),b=sh(gl.FRAGMENT_SHADER,fs);
+    if(a&&b){
+      const pr=gl.createProgram();gl.attachShader(pr,a);gl.attachShader(pr,b);gl.linkProgram(pr);gl.useProgram(pr);
+      const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+      const loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+      const U=k=>gl.getUniformLocation(pr,k),uR=U('uR'),uT=U('uT'),uS=U('uS'),uH=U('uH'),uM=U('uM');
+      let W=0,H=0,on=true,raf=0,t0=performance.now(),mx=.5,my=.5,tmx=.5,tmy=.5,hov=0,thov=0,scr=0;
+      const size=()=>{const r=cv.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,1.5)*.75;W=Math.max(1,Math.round(r.width*dpr));H=Math.max(1,Math.round(r.height*dpr));cv.width=W;cv.height=H;gl.viewport(0,0,W,H)};
+      const draw=now=>{const t=(now-t0)/1000;mx+=(tmx-mx)*.06;my+=(tmy-my)*.06;hov+=(thov-hov)*.05;
+        gl.uniform2f(uR,W,H);gl.uniform1f(uT,t+20.);gl.uniform1f(uS,scr);gl.uniform1f(uH,hov);gl.uniform2f(uM,mx,1.-my);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)};
+      const loop=now=>{raf=0;if(!on||document.hidden)return;draw(now);raf=requestAnimationFrame(loop)};
+      const start=()=>{if(!raf&&on&&!document.hidden)raf=requestAnimationFrame(loop)};
+      size();new ResizeObserver(()=>{size();if(!motion)draw(t0)}).observe(cv);
+      if(motion){
+        new IntersectionObserver(e=>{on=e[0].isIntersecting;start()}).observe(hero);
+        document.addEventListener('visibilitychange',start);
+        if(matchMedia('(hover: hover) and (pointer: fine)').matches){
+          hero.addEventListener('pointermove',e=>{const r=hero.getBoundingClientRect();tmx=(e.clientX-r.left)/r.width;tmy=(e.clientY-r.top)/r.height;thov=1});
+          hero.addEventListener('pointerleave',()=>{thov=0});
+        }
+        /* scroll scrubs the film and lifts the headline out of focus */
+        const onS=()=>{const r=hero.getBoundingClientRect();scr=Math.min(1,Math.max(0,-r.top/(r.height*.85)));
+          inner.style.transform='translateY('+(-scr*80).toFixed(1)+'px)';inner.style.opacity=(1-scr*1.25).toFixed(3);inner.style.filter=scr>.01?'blur('+(scr*10).toFixed(2)+'px)':'none'};
+        addEventListener('scroll',()=>requestAnimationFrame(onS),{passive:true});onS();
+        start();
+      }else draw(t0+30000);
+      hero.classList.add('has-film');
+    }
   }
 }
 
