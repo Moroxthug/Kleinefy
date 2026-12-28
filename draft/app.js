@@ -79,19 +79,20 @@ if(motion&&matchMedia('(hover: hover) and (pointer: fine)').matches){
   if(gl){
     const vs='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
     const fs=`precision highp float;
-uniform vec2 uR,uL;uniform float uT;uniform sampler2D uN;uniform vec3 uCam;uniform vec4 uK;
+uniform vec2 uR,uL;uniform float uT;uniform sampler2D uN;uniform vec3 uCam,uSky,uLit;uniform vec4 uK;
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 /* 3D value noise from one lookup in a 2D table whose second channel is the first shifted by (37,17) */
 float noise(vec3 x){vec3 p=floor(x),f=fract(x);f=f*f*(3.-2.*f);
   vec2 uv=p.xy+vec2(37.,17.)*p.z+f.xy;vec2 rg=texture2D(uN,(uv+.5)/256.).yx;return mix(rg.x,rg.y,f.z)*2.-1.;}
 float map(vec3 p){
-  vec3 q=p+vec3(uT*.012,0.,-uT*.03);
+  vec3 q=p+vec3(uT*.035,uT*.006,-uT*.07);
   float slab=smoothstep(-.1,.35,p.y)*smoothstep(1.45,.75,p.y);
-  float f=.5*noise(q*.55)+.25*noise(q*1.17)+.125*noise(q*2.41)+.0625*noise(q*5.03);
+  float f=.5*noise(q*.55)+.25*noise(q*1.17)+.125*noise(q*2.41)+.0625*noise(q*5.03)+.031*noise(q*10.3+uT*.05);
   return clamp(1.8*f+slab*1.25-.64,0.,1.);
 }
 void main(){
   vec2 p=(2.*gl_FragCoord.xy-uR)/uR.y;vec2 uv=gl_FragCoord.xy/uR;
+  float rl=sin(uT*.09)*.03+uL.x*.025;p=mat2(cos(rl),-sin(rl),sin(rl),cos(rl))*p;
   float yaw=uL.x*.09,pit=uCam.z+uL.y*.05;
   vec3 ro=vec3(sin(uT*.04)*.2,uCam.y+sin(uT*.07)*.03,uCam.x);
   vec3 fw=normalize(vec3(sin(yaw),sin(pit),cos(yaw)));
@@ -99,32 +100,32 @@ void main(){
   vec3 rd=normalize(p.x*rt+p.y*up+1.7*fw);
   vec3 sun=normalize(vec3(.62,uK.x,1.));
   float sd=clamp(dot(rd,sun),0.,1.);
-  vec3 sky=mix(vec3(.005,.0055,.01),vec3(.0002,.0002,.0004),smoothstep(0.,.45,rd.y));
-  sky+=vec3(.2,.23,.45)*.22*exp(-abs(rd.y-.01)*12.);
-  sky=mix(sky,vec3(.0008,.0009,.0014),smoothstep(-.02,-.35,rd.y));
-  sky+=vec3(1.,.98,1.04)*(pow(sd,3000.)*2.2+pow(sd,90.)*.1+pow(sd,8.)*.035);
+  vec3 sky=uSky*mix(.045,.0015,smoothstep(0.,.5,rd.y));
+  sky+=uSky*.8*exp(-abs(rd.y-.01)*10.)+vec3(.35,.3,.9)*.01*exp(-abs(rd.y-.16)*4.);
+  sky=mix(sky,uSky*.008,smoothstep(-.02,-.35,rd.y));
+  sky+=uLit*(pow(sd,3000.)*2.2+pow(sd,90.)*.1+pow(sd,8.)*.035);
   vec4 sum=vec4(0.);
   float t=.05,tmax=16.;bool go=true;
   if(ro.y>1.5){if(rd.y>=0.)go=false;else t=(1.5-ro.y)/rd.y;}
   else if(ro.y<-.15){if(rd.y<=0.)go=false;else t=(-.15-ro.y)/rd.y;}
   if(t>tmax)go=false;
   t+=.07*hash(gl_FragCoord.xy+fract(uT*3.1)*61.);
-  if(go)for(int i=0;i<64;i++){
+  if(go)for(int i=0;i<84;i++){
     vec3 pos=ro+t*rd;
     if(sum.a>.97||t>tmax||(pos.y>1.55&&rd.y>0.)||(pos.y<-.2&&rd.y<0.))break;
     float den=map(pos);
     if(den>.01){
       float dif=clamp((den-map(pos+.3*sun))/.5,0.,1.);
-      vec3 lin=vec3(.012,.014,.024)+vec3(1.,.97,1.03)*dif*1.3;
-      vec3 c=mix(vec3(1.),vec3(.1,.105,.14),den)*lin;
+      vec3 lin=uSky*.11+uLit*dif*(1.2+2.4*pow(sd,7.));
+      vec3 c=mix(vec3(1.),mix(vec3(.1,.105,.14),uSky*.6,.65),den)*lin;
       c=mix(c,sky,1.-exp(-uK.w*t*t));
       float a=den*.5;
       sum+=vec4(c*a,a)*(1.-sum.a);
     }
-    t+=max(.06,.055*t);
+    t+=max(.045,.042*t);
   }
   vec3 col=sky*(1.-sum.a)+sum.rgb;
-  col+=vec3(.9,.93,1.)*pow(sd,6.)*.04;
+  col+=uLit*pow(sd,6.)*.05;
   col*=uK.y;
   col=col/(1.+col);col=pow(col,vec3(.52));
   col*=1.-smoothstep(.55,1.5,length((uv-.5)*vec2(1.,1.15)));
@@ -145,29 +146,30 @@ void main(){
       const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,N,N,0,gl.RGBA,gl.UNSIGNED_BYTE,tex);
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);
-      const U=k=>gl.getUniformLocation(pr,k),uR=U('uR'),uT=U('uT'),uL=U('uL'),uCam=U('uCam'),uK=U('uK');gl.uniform1i(U('uN'),0);
+      const U=k=>gl.getUniformLocation(pr,k),uR=U('uR'),uT=U('uT'),uL=U('uL'),uCam=U('uCam'),uK=U('uK'),uSky=U('uSky'),uLit=U('uLit');gl.uniform1i(U('uN'),0);
       /* camera keys per section: height, pitch, sun elevation, exposure, darkening behind text, haze */
-      const KEYS=[[2.35,-.17,.05,.62,.45,.012],[1.6,-.08,.07,.5,.1,.016],[.72,-.02,.12,.26,0,.05],[-.55,.17,.18,.5,0,.02],[.38,.02,.2,.24,0,.06],[2.7,-.1,.035,.8,.32,.01]];
+      /* then the colour grade: sky tint, light tint */
+      const KEYS=[[2.35,-.17,.05,.62,.45,.012,.10,.12,.40,1,.95,1.08],[1.6,-.08,.07,.5,.1,.016,.09,.10,.34,.95,.95,1.1],[.72,-.02,.12,.28,0,.05,.03,.13,.24,.82,.96,1.1],[-.55,.17,.18,.5,0,.02,.17,.08,.36,1,.9,1.12],[.38,.02,.2,.26,0,.06,.05,.09,.24,.85,.92,1.1],[2.7,-.1,.035,.8,.32,.01,.22,.2,.58,1.05,1,1.12]];
       const scenes=$$('[data-scene]').map(el=>({el,k:+el.dataset.scene}));
-      const target=()=>{const mid=innerHeight/2,acc=[0,0,0,0,0,0];let sw=0;
+      const target=()=>{const mid=innerHeight/2,acc=new Array(12).fill(0);let sw=0;
         scenes.forEach(s=>{const r=s.el.getBoundingClientRect();const c=Math.max(r.top,Math.min(mid,r.bottom));const dist=Math.abs(c-mid)/innerHeight;const w=Math.exp(-dist*dist*14);sw+=w;KEYS[s.k].forEach((v,i)=>acc[i]+=v*w)});
         return sw>0?acc.map(x=>x/sw):KEYS[0].slice()};
-      let W=0,H=0,raf=0,t0=performance.now(),last=t0,lx=0,ly=0,tlx=0,tly=0,pose=target(),travel=0,scale=innerWidth<700?.4:.5,ema=16,acc=0;
+      let W=0,H=0,raf=0,t0=performance.now(),last=t0,lx=0,ly=0,tlx=0,tly=0,pose=target(),travel=0,scale=innerWidth<700?.46:.62,ema=16,acc=0;
       const size=()=>{W=Math.max(2,Math.round(innerWidth*scale));H=Math.max(2,Math.round(innerHeight*scale));cv.width=W;cv.height=H;gl.viewport(0,0,W,H)};
       const progress=()=>{const m=document.documentElement.scrollHeight-innerHeight;return m>0?scrollY/m:0};
       const heroFade=()=>{const r=hero.getBoundingClientRect(),s=clamp(-r.top/(r.height*.85),0,1);
         inner.style.transform='translate3d(0,'+(-s*80).toFixed(1)+'px,0)';inner.style.opacity=(1-s*1.25).toFixed(3);inner.style.filter=s>.01?'blur('+(s*10).toFixed(2)+'px)':'none'};
       const draw=(now,still)=>{const dt=Math.min(.1,Math.max(0,(now-last)/1000));last=now;
-        const tg=target(),k=still?1:1-Math.exp(-dt*2.2);for(let i=0;i<6;i++)pose[i]+=(tg[i]-pose[i])*k;
+        const tg=target(),k=still?1:1-Math.exp(-dt*2.2);for(let i=0;i<12;i++)pose[i]+=(tg[i]-pose[i])*k;
         const tt=progress()*20;travel+=still?tt-travel:(tt-travel)*(1-Math.exp(-dt*4));
         lx+=(tlx-lx)*(1-Math.exp(-dt*3));ly+=(tly-ly)*(1-Math.exp(-dt*3));
         const time=still?30:(now-t0)/1000+30;
         gl.uniform2f(uR,W,H);gl.uniform1f(uT,time);gl.uniform2f(uL,lx,ly);
-        gl.uniform3f(uCam,travel+time*.04,pose[0],pose[1]);gl.uniform4f(uK,pose[2],pose[3],pose[4],pose[5]);
+        gl.uniform3f(uCam,travel+time*.14,pose[0]+Math.sin(time*.13)*.04,pose[1]+Math.sin(time*.07)*.012);gl.uniform3f(uSky,pose[6],pose[7],pose[8]);gl.uniform3f(uLit,pose[9],pose[10],pose[11]);gl.uniform4f(uK,pose[2],pose[3],pose[4],pose[5]);
         gl.drawArrays(gl.TRIANGLE_STRIP,0,4)};
       /* keep the frame rate: drop or raise the internal resolution from the measured frame time */
       const adapt=dt=>{ema+=(dt-ema)*.08;acc+=dt;if(acc<1200)return;acc=0;
-        const ns=ema>24?Math.max(.36,scale-.05):ema<13?Math.min(innerWidth<700?.5:.62,scale+.04):scale;
+        const ns=ema>24?Math.max(.42,scale-.05):ema<13?Math.min(innerWidth<700?.58:.82,scale+.04):scale;
         if(Math.abs(ns-scale)>.01){scale=ns;size()}};
       let prev=t0;
       const loop=now=>{raf=0;if(document.hidden)return;adapt(now-prev);prev=now;heroFade();draw(now,false);raf=requestAnimationFrame(loop)};

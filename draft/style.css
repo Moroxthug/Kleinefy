@@ -317,3 +317,9 @@ html{scroll-behavior:auto}
 .film canvas{image-rendering:auto;filter:saturate(1.05)}
 .film{background:radial-gradient(120% 80% at 50% 70%,#10121a,#050506 70%)}
 .hero-in{will-change:transform,opacity,filter}
+
+/* at rest the laptops float, barely */
+.motion .reel .laptop{animation:float 7s ease-in-out infinite}
+.motion .reel-item:nth-child(2) .laptop{animation-delay:-1.8s}.motion .reel-item:nth-child(3) .laptop{animation-delay:-3.6s}.motion .reel-item:nth-child(4) .laptop{animation-delay:-5.2s}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.laptop::after{animation:inherit;animation-name:none}
