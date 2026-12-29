@@ -29,7 +29,9 @@ erosion, blending each frame with the reprojected last one) from Andrew Schneide
 clouds of Horizon Zero Dawn and Nubis (Guerrilla Games, SIGGRAPH 2015 and 2017); the energy-conserving scattering
 integration from Sebastien Hillaire (Frostbite, SIGGRAPH 2016); the octave approximation of multiple scattering from
 Wrenninge, Kulla and Lundqvist (SIGGRAPH 2013); interleaved gradient noise from Jorge Jimenez (SIGGRAPH 2014); and the
-tone curve from Krzysztof Narkowicz's fit of the ACES filmic curve. The two exceptions: the hash is "Hash without
+tone curve from Krzysztof Narkowicz's fit of the ACES filmic curve. Showing every frame by redrawing the last
+finished cloud picture for the camera's current position is the idea of asynchronous reprojection from virtual
+reality (John Carmack's asynchronous timewarp, Oculus, 2013), applied here with the picture's depth. The two exceptions: the hash is "Hash without
 Sine" by Dave Hoskins, MIT; and the history filter is the Catmull-Rom texture sampling published by Matt Pettineo
 (TheRealMJP), MIT, cut to five taps as Jorge Jimenez described (SIGGRAPH 2016).
 

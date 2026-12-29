@@ -14,4 +14,8 @@ The current draft/index.html replaced both with a new renderer, a flight over a 
 (commit 3e39205) traced a quarter of the rays each frame at a resolution tied to the screen and was too heavy on real
 hardware; the build after it traces every ray at a resolution it measures the device for, keeps the clouds fixed
 while the page scrolls, and flies a path the towers stay clear of. The first build is in the history at that commit.
+That second build (commit 44391d1) still drew the film only as fast as the clouds could be traced, so on a slower
+device the whole film stepped. The build after it traces the clouds into a picture of their own, over several frames
+where needed, and redraws that picture for the camera on every frame, so the camera stays smooth whatever the clouds
+cost.
 draft/real/index.html switches to filmed footage with data-sky="real" on the html element.
