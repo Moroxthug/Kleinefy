@@ -13,7 +13,8 @@ licences kept in NOTICE.md. Where an upstream rule contradicted the house rules,
 
 The navigation is locked: every Kleinefy page and project uses the one in `references/navigation.md`, copied as it is
 (logo alone at rest, growing into a centred pill with centred links on hover of the top band or the logo, back to the
-logo on leaving, a small fixed pill on touch). Do not redesign it, restyle it or swap it for another pattern unless the
+logo on leaving; on touch and narrow screens a small pill that draws back while the page scrolls down and grows back
+when the scroll turns up or rests). Do not redesign it, restyle it or swap it for another pattern unless the
 user asks for a change to the navigation itself; then update that file in the same commit.
 
 ## What a Kleinefy page is

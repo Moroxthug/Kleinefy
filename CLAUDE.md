@@ -16,17 +16,17 @@ products it built; product screens appear as screenshots inside Kleinefy's own f
 the manner of the best product companies: near-black ground, hairline structure, generous space, one quiet accent.
 Motion leads the page but stays elegant: long, soft, scroll-led reveals (blur to sharp, rise, draw), a product window
 that straightens and holds while the products pass, light that follows the pointer on cards, one short entrance on
-load under about 1.5 seconds, and one film behind the whole page: a continuous camera flight over a moonlit sea of clouds under stars, with
-physically lit volumetric clouds (shapes cut from baked cloud noise by a weather map, light absorbed and scattered,
-self-shadowed, edges glowing toward the light; the clouds are traced into a picture of their own, blended with the
+load under about 1.5 seconds, and one film behind the whole page: a continuous camera flight over a moonlit sea of clouds under stars and the real Moon (its near side from NASA's Lunar Reconnaissance Orbiter map, with a soft bloom and no lens streak), with
+physically lit volumetric clouds (rounded heaps cut from baked cloud noise by a weather map, light absorbed and scattered,
+shadowed by themselves and by each other, edges glowing toward the light, over dark gaps and under a dark sky, never a milky haze; the clouds are traced into a picture of their own, blended with the
 one before it, and on every frame a light pass redraws that picture for where the camera is now, with the sky, the
 stars and the light crisp behind it, so the camera moves at the display's full rate whatever the clouds cost; the
 picture's size, the number of frames it is traced over and the canvas size are set by timing the device at start,
-so the page never waits on the film), raymarched live, where the scroll is the throttle and each section sets the camera's height, pitch, light and exposure, so the page plays
-as one seamless shot that the pointer turns slightly. Scrolling glides with soft inertia on wheel and trackpad;
+so the page never waits on the film), raymarched live, where the scroll is the throttle (a hard flick is flown at a top speed and caught up with) and each section sets the camera's height, pitch, light and exposure, so the page plays
+as one seamless shot that the pointer turns slightly. On an upright screen the lens widens so the clouds keep their scale, and the film darkens a little behind the words. A footer stands on the page's dark ground, never straight on the film. Scrolling glides with soft inertia on wheel and trackpad;
 section titles arrive like title cards and lists wipe in like credits. The navigation is locked for every Kleinefy page and project: the logo alone at the top left (the word kleinefy in lower case, with no mark beside it), growing on hover of
 the logo or the top of the page into a centred pill with the links symmetrically centred, and shrinking back to the
-logo when the pointer leaves (touch screens keep a small pill with the logo and the call button). It moves by transform and opacity alone, never by layout or a changing blur, so it cannot lag. Its exact markup,
+logo when the pointer leaves (touch and narrow screens have a small pill with the logo and the call button, which draws back into the logo's place while the page scrolls down and grows out of it again when the scroll turns up or comes to rest). It moves by transform and opacity alone, never by layout or a changing blur, so it cannot lag. Its exact markup,
 styles, script and timing are in .claude/skills/kleinefy-design/references/navigation.md; reuse it as it is and change
 it only when the user asks for a change to the navigation. Products
 are shown on laptops in a reel that slides with the scroll.

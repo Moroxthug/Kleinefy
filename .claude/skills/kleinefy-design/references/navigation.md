@@ -15,10 +15,18 @@ centre of the screen), and the call button arrives at the right end a beat later
 links under the pointer. When the pointer leaves the band, after a short hold of about 0.2 seconds so passing over it
 does not flicker, the links fade, the pill narrows and returns to the left, and only the logo remains.
 
-Keyboard focus anywhere inside opens it the same way (`:focus-within`). Touch screens and narrow screens (no hover, or
-720px and below) never collapse it: they show a small full-width pill with the logo on the left and the call button on
-the right, without the links. The bar hides while scrolling down past the first screen and returns on scrolling up.
-Under reduced motion it still works, without transitions.
+Keyboard focus anywhere inside opens it the same way (`:focus-within`). With a pointer, the bar hides while scrolling
+down past the first screen and returns on scrolling up. Under reduced motion it still works, without transitions.
+
+## Touch and narrow screens
+
+Where there is no hover to open the pill (no hover, or 720px and below), the scroll opens it. The pill is small and
+full width: the logo on the left, the call button on the right, no links. While the page scrolls down it draws back
+into the logo's place: the glass slides left inside its rounded clip and fades, the logo and the button lift and
+fade. When the scroll turns up, or comes to rest for about a quarter of a second, or reaches the top of the page, it
+grows out of the logo's place again: glass first, then the logo, then the button a beat later. While it is drawn
+back nothing of it can be tapped, and what is under it can. Keyboard focus inside brings it back. Without script, or
+under reduced motion, it simply stays in place. It moves by transform and opacity alone, like the rest.
 
 ## How it moves, and why
 
@@ -97,21 +105,30 @@ reduced-motion rule must cover pseudo-elements too (`*,*::before,*::after`), bec
 .nav:hover .brand,.nav:focus-within .brand{transform:translate3d(22px,0,0);transition-delay:0s}
 .nav:hover .nav-links,.nav:focus-within .nav-links,.nav:hover .nav-in>.btn,.nav:focus-within .nav-in>.btn{opacity:1;visibility:visible;transform:translate3d(0,0,0);transition:opacity .5s var(--soft) .38s,transform .7s var(--ease) .38s,visibility 0s}
 .nav:hover .nav-in>.btn,.nav:focus-within .nav-in>.btn{transition:opacity .5s var(--soft) .48s,transform .7s var(--ease) .48s,visibility 0s,background-color .3s var(--soft)}
-/* touch screens have no hover: a small pill with the logo and the call button */
+/* touch and narrow screens have no hover to open the pill, so the scroll does it: a small pill with the logo and
+   the call button, which draws back into the logo's place while the page scrolls down and grows out of it again
+   when the scroll turns up or comes to rest. Without script it simply stays. */
 @media (hover:none),(max-width:720px){
-  .nav{height:auto}
-  .nav .nav-in,.nav:hover .nav-in,.nav:focus-within .nav-in{--nw:calc(100vw - 28px);left:14px;height:54px;transform:none}
-  .nav-pill::before,.nav:hover .nav-pill::before,.nav:focus-within .nav-pill::before{opacity:1;transform:none}
-  .nav .brand,.nav:hover .brand,.nav:focus-within .brand{transform:translate3d(20px,0,0)}
+  .nav{height:auto;pointer-events:none}
+  .nav.hide{transform:none}
+  .nav .nav-in,.nav:hover .nav-in,.nav:focus-within .nav-in{--nw:calc(100vw - 28px);--n0:116px;left:14px;height:54px;transform:none;pointer-events:auto}
+  .nav-pill::before,.nav:hover .nav-pill::before,.nav:focus-within .nav-pill::before{opacity:1;transform:translate3d(0,0,0);transition:transform .75s var(--ease),opacity .3s var(--soft)}
+  .nav .brand,.nav:hover .brand,.nav:focus-within .brand{opacity:1;transform:translate3d(20px,0,0);transition:opacity .4s var(--soft) .06s,transform .6s var(--ease);will-change:transform,opacity}
   .nav .nav-links{display:none}
-  .nav .nav-in>.btn,.nav:hover .nav-in>.btn,.nav:focus-within .nav-in>.btn{opacity:1;visibility:visible;transform:none;right:7px}
+  .nav .nav-in>.btn,.nav:hover .nav-in>.btn,.nav:focus-within .nav-in>.btn{right:7px;opacity:1;visibility:visible;transform:translate3d(0,0,0);
+    transition:opacity .45s var(--soft) .22s,transform .6s var(--ease) .22s,visibility 0s,background-color .3s var(--soft)}
+  .nav.shut .nav-in{pointer-events:none}
+  .nav.shut .nav-pill::before{opacity:0;transform:translate3d(calc(var(--n0) - var(--nw)),0,0);transition:transform .5s var(--ease),opacity .28s var(--soft) .14s}
+  .nav.shut .brand{opacity:0;transform:translate3d(20px,-6px,0);transition:opacity .22s var(--soft),transform .4s var(--ease)}
+  .nav.shut .nav-in>.btn{opacity:0;visibility:hidden;transform:translate3d(0,-6px,0);transition:opacity .2s var(--soft),transform .3s var(--ease),visibility 0s linear .3s}
 }
 ```
 
 ## Script
 
-The glide that follows the pointer between links, and the hide-on-scroll rule (add `.solid` past 20px and `.hide` when
-scrolling down past 0.8 of the viewport, unless focus is inside the nav):
+The glide that follows the pointer between links, and the scroll rules: add `.solid` past 20px; with a pointer, add
+`.hide` when scrolling down past 0.8 of the viewport, unless focus is inside the nav; on touch and narrow screens, add
+`.shut` while the page scrolls down and remove it when the scroll turns up, rests for 240ms or is at the top:
 
 ```js
 /* the pill navigation: a soft glide follows the pointer between links */
@@ -121,9 +138,21 @@ scrolling down past 0.8 of the viewport, unless focus is inside the nav):
   if(links)links.addEventListener('pointerleave',()=>links.classList.remove('gl'));
 }
 
-/* in the page's scroll handler */
-nav.classList.toggle('solid',scrollY>20);
-if(motion)nav.classList.toggle('hide',scrollY>lastY&&scrollY>innerHeight*.8&&!nav.contains(document.activeElement));
+/* where there is no hover to open the pill, the scroll does: it draws back while the page scrolls down and comes
+   out again when the scroll turns up or rests */
+const scrollNav=matchMedia('(hover:none),(max-width:720px)');
+let lastY=scrollY,navRest=0;
+nav.addEventListener('focusin',()=>nav.classList.remove('shut'));
+
+/* in the page's scroll handler, once a frame */
+const y=scrollY,dy=y-lastY;
+nav.classList.toggle('solid',y>20);
+if(motion){
+  if(scrollNav.matches){
+    if(y<12||dy<-1)nav.classList.remove('shut');else if(dy>1&&!nav.contains(document.activeElement))nav.classList.add('shut');
+    clearTimeout(navRest);navRest=setTimeout(()=>nav.classList.remove('shut'),240)}
+  else nav.classList.toggle('hide',y>lastY&&y>innerHeight*.8&&!nav.contains(document.activeElement))}
+lastY=y;
 ```
 
 Reference implementation: `draft/index.html`, `draft/style.css`, `draft/app.js` in the Kleinefy repository.
