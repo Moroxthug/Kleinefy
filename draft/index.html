@@ -15,6 +15,7 @@
 </head>
 <body>
 <div class="film" aria-hidden="true"><canvas id="film"></canvas><i class="bars bars-t"></i><i class="bars bars-b"></i></div>
+<div class="glow" id="glow" aria-hidden="true"></div>
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="nav" id="nav">
@@ -54,7 +55,7 @@
   </section>
 
   <section class="work-head" data-scene="2" id="work" aria-labelledby="work-h">
-    <div class="wrap sec-head">
+    <div class="wrap sec-head" data-par=".06">
       <h2 id="work-h" class="title-card">Products we designed, built and run</h2>
       <p class="rv">Each one is live, with paying users. Scroll, and they pass one by one.</p>
     </div>
@@ -123,11 +124,12 @@
 
   <section class="approach" data-scene="3" id="approach" aria-labelledby="approach-h">
     <div class="wrap">
-      <div class="sec-head">
+      <div class="sec-head" data-par=".06">
         <h2 id="approach-h" class="title-card">From an idea to something that earns</h2>
         <p class="rv">Whatever you bring, a brand, a process or an idea on a napkin, it goes the same way.</p>
       </div>
       <ol class="steps" id="steps">
+        <li class="comet-track" aria-hidden="true"><i class="comet"></i></li>
         <li><span class="node" aria-hidden="true"></span><h3>Design</h3><p>The brand, the product and every screen, shaped around how your customers and your team actually work.</p></li>
         <li><span class="node" aria-hidden="true"></span><h3>Build</h3><p>Hand-written, fast and connected to the systems you already run, from payments to accounting.</p></li>
         <li><span class="node" aria-hidden="true"></span><h3>Get found</h3><p>Pages that rank on Google and get cited when people ask ChatGPT, Perplexity or Gemini.</p></li>
@@ -138,7 +140,7 @@
 
   <section class="caps" data-scene="4" id="capabilities" aria-labelledby="caps-h">
     <div class="wrap caps-in">
-      <div class="caps-head">
+      <div class="caps-head" data-par=".08">
         <h2 id="caps-h" class="title-card">What we build</h2>
         <p class="rv">We work deepest with companies that quote, schedule, deliver and bill: construction, trades, schools
           and services.</p>
@@ -155,7 +157,7 @@
   </section>
 
   <section class="contact" data-scene="5" id="contact" aria-labelledby="contact-h">
-    <div class="wrap contact-in">
+    <div class="wrap contact-in" data-par=".05">
       <h2 id="contact-h" class="blur-words-scroll">Tell us what you want to build.</h2>
       <p class="rv">Thirty minutes. You describe the website you want, the process that eats your week or the product in
         your head. We tell you what we would build, how long it takes and what it costs.</p>

@@ -323,3 +323,79 @@ html{scroll-behavior:auto}
 .motion .reel-item:nth-child(2) .laptop{animation-delay:-1.8s}.motion .reel-item:nth-child(3) .laptop{animation-delay:-3.6s}.motion .reel-item:nth-child(4) .laptop{animation-delay:-5.2s}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
 .laptop::after{animation:inherit;animation-name:none}
+
+/* ============ navigation: the logo alone, growing into a centred pill on hover ============ */
+.nav{position:fixed;inset:0 0 auto;height:96px;padding:0;background:none;border:0;pointer-events:auto;z-index:60}
+.nav.solid{background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.nav.hide{transform:translateY(-110%)}
+.nav-in{--nl:max(20px,calc((100vw - 1240px) / 2 + 20px));--nw:150px;
+  position:absolute;top:max(18px,env(safe-area-inset-top,0px));left:var(--nl);width:var(--nw);height:58px;display:block;padding:0;margin:0;gap:0;
+  border-radius:999px;overflow:hidden;background:rgba(16,17,22,0);box-shadow:0 0 0 1px rgba(255,255,255,0),0 24px 60px -28px rgba(0,0,0,0);
+  -webkit-backdrop-filter:blur(0) saturate(1);backdrop-filter:blur(0) saturate(1);
+  transition:left .8s var(--ease) .22s,width .8s var(--ease) .22s,background-color .5s var(--soft) .22s,box-shadow .5s var(--soft) .22s,-webkit-backdrop-filter .5s var(--soft) .22s,backdrop-filter .5s var(--soft) .22s}
+@media(min-width:900px){.nav-in{--nl:max(40px,calc((100vw - 1240px) / 2 + 40px))}}
+.nav .brand{position:absolute;left:0;top:50%;transform:translateY(-50%);margin:0;white-space:nowrap;transition:left .8s var(--ease) .22s}
+.nav .nav-links{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;display:flex}
+.nav .nav-in>.btn{position:absolute;right:8px;top:50%;transform:translateY(-50%);white-space:nowrap}
+.nav .nav-links,.nav .nav-in>.btn{opacity:0;visibility:hidden;filter:blur(6px);transition:opacity .25s var(--soft),filter .25s var(--soft),visibility 0s linear .25s}
+/* open: on hover of the top of the page or the logo, or with keyboard focus inside */
+.nav:hover .nav-in,.nav:focus-within .nav-in{--nl:calc(50% - min(380px,(100vw - 40px) / 2));--nw:min(760px,calc(100vw - 40px));
+  background:rgba(16,17,22,.62);box-shadow:0 0 0 1px rgba(255,255,255,.1),inset 0 1px 0 rgba(255,255,255,.07),0 24px 60px -28px rgba(0,0,0,.95);
+  -webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);transition-delay:0s}
+.nav:hover .brand,.nav:focus-within .brand{left:22px;transition-delay:0s}
+.nav:hover .nav-links,.nav:focus-within .nav-links,.nav:hover .nav-in>.btn,.nav:focus-within .nav-in>.btn{opacity:1;visibility:visible;filter:none;transition:opacity .5s var(--soft) .38s,filter .6s var(--ease) .38s,visibility 0s}
+.nav:hover .nav-in>.btn,.nav:focus-within .nav-in>.btn{transition-delay:.48s}
+.nav:hover .brand-mark{transform:rotate(-8deg)}
+.brand-mark{transition:transform .6s var(--ease)}
+/* touch screens have no hover: a small pill with the logo and the call button */
+@media (hover:none),(max-width:720px){
+  .nav{height:auto}
+  .nav-in,.nav:hover .nav-in{--nl:14px;--nw:calc(100vw - 28px);background:rgba(16,17,22,.62);box-shadow:0 0 0 1px rgba(255,255,255,.1),inset 0 1px 0 rgba(255,255,255,.07);
+    -webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);height:54px}
+  .nav .brand,.nav:hover .brand{left:20px}
+  .nav .nav-links{display:none}
+  .nav .nav-in>.btn{opacity:1;visibility:visible;filter:none;right:7px}
+}
+
+/* ============ life below the hero ============ */
+/* a soft light that follows the pointer over everything */
+.glow{position:fixed;left:0;top:0;width:800px;height:800px;z-index:-1;pointer-events:none;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(168,180,255,.10),rgba(168,180,255,.035) 45%,transparent 70%);opacity:0;transition:opacity .8s var(--soft);will-change:transform}
+.glow.on{opacity:1}
+[data-par]{will-change:transform}
+/* the statement: words rise into place */
+.scrub .w{transition:opacity .15s linear,filter .15s linear,color .3s linear}
+/* approach: a comet runs along the drawn part of the line, the lit nodes breathe, each step rises in */
+.comet-track{position:absolute!important;padding:0!important;left:6px;top:5px;height:1px;width:calc((100% - 12px) * var(--sp,0));pointer-events:none;overflow:visible}
+@media(max-width:899px){.comet-track{left:5px;top:6px;width:1px;height:calc((100% - 12px) * var(--sp,0))}}
+.comet{position:absolute;top:-1px;left:0;width:70px;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,rgba(168,180,255,.9),#fff);filter:blur(.4px);box-shadow:0 0 14px 2px rgba(168,180,255,.55);opacity:0}
+.motion .comet{animation:comet 3.4s cubic-bezier(.45,0,.2,1) infinite}
+@keyframes comet{0%{left:0;opacity:0}12%{opacity:1}85%{opacity:1}100%{left:calc(100% - 70px);opacity:0}}
+@media(max-width:899px){.comet{width:3px;height:60px;left:-1px;top:0;background:linear-gradient(180deg,transparent,rgba(168,180,255,.9),#fff)}
+  @keyframes comet{0%{top:0;opacity:0}12%{opacity:1}85%{opacity:1}100%{top:calc(100% - 60px);opacity:0}}}
+.steps li.on .node::after{content:"";position:absolute;inset:-1px;border-radius:50%;border:1px solid var(--accent)}
+.motion .steps li.on .node::after{animation:breathe 2.8s var(--soft) infinite}
+@keyframes breathe{0%{transform:scale(1);opacity:.8}100%{transform:scale(3.2);opacity:0}}
+.motion .steps li h3,.motion .steps li p{transform:translateY(14px);filter:blur(4px);transition:transform 1s var(--ease),filter .9s var(--ease),opacity .5s var(--soft),color .5s var(--soft)}
+.motion .steps li.on h3,.motion .steps li.on p{transform:none;filter:none}
+.motion .steps li.on p{transition-delay:.12s}
+/* capabilities: a light passes down the titles in turn; rows lean in on hover */
+.cap-list h3{background:linear-gradient(100deg,var(--text) 0 42%,#cfd6ff 48%,#a8b4ff 50%,#cfd6ff 52%,var(--text) 58% 100%);background-size:300% 100%;background-position:100% 0;
+  -webkit-background-clip:text;background-clip:text;color:transparent;transition:transform .6s var(--ease)}
+.motion .cap-list h3{animation:pass 9s linear infinite;animation-delay:calc(var(--k,0) * .55s)}
+@keyframes pass{0%{background-position:100% 0}22%{background-position:0 0}100%{background-position:0 0}}
+.cap-list li:hover h3{transform:translateX(6px)}
+.cap-list li p{transition:color .4s var(--soft),transform .6s var(--ease)}
+.cap-list li:hover p{color:var(--text);transform:translateX(6px)}
+/* the call: a thin light circles the main button */
+@property --ang{syntax:"<angle>";inherits:false;initial-value:0deg}
+.contact .btn-light{isolation:isolate}
+.contact .btn-light::before{content:"";position:absolute;inset:-2px;border-radius:inherit;z-index:-1;padding:2px;
+  background:conic-gradient(from var(--ang),transparent 0 70%,rgba(168,180,255,.9) 85%,#fff 90%,transparent 95%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.motion .contact .btn-light::before{animation:orbit 4s linear infinite}
+@keyframes orbit{to{--ang:360deg}}
+.contact .btn-light{box-shadow:0 0 40px -6px rgba(168,180,255,.45),inset 0 -1px 0 rgba(0,0,0,.15)}
+/* hairlines draw in as their section arrives */
+.motion .cap-list{border-top-color:transparent;background:linear-gradient(var(--line),var(--line)) top left/0 1px no-repeat;transition:background-size 1.6s var(--ease)}
+.motion .cap-list:has(.credit.in){background-size:100% 1px}

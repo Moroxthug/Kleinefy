@@ -23,7 +23,7 @@ if(motion&&'IntersectionObserver' in window){
 }else targets.forEach(el=>el.classList.add('on','in'));
 
 /* scroll-driven pieces */
-const nav=document.getElementById('nav'),steps=document.getElementById('steps'),stepItems=$$('li',steps),cases=$$('.case');
+const nav=document.getElementById('nav'),steps=document.getElementById('steps'),stepItems=$$('li:not(.comet-track)',steps),cases=$$('.case');
 let lastY=scrollY,ticking=false;
 const frame=()=>{ticking=false;const y=scrollY,vh=innerHeight;
   nav.classList.toggle('solid',y>20);
@@ -32,7 +32,7 @@ const frame=()=>{ticking=false;const y=scrollY,vh=innerHeight;
   /* statement: each word comes out of the blur in turn */
   const cr=scrub.getBoundingClientRect();
   if(cr.bottom>0&&cr.top<vh){const a=vh*.85,b=vh*.3,p=clamp((a-cr.top)/((a-b)+cr.height*.6),0,1),n=scrubWords.length;
-    scrubWords.forEach((w,i)=>{const s=i/n-.06,e=i/n+.08,t=clamp((p-s)/(e-s),0,1);w.style.opacity=(.12+.88*t).toFixed(3);w.style.filter=t>=1?'none':'blur('+((1-t)*4).toFixed(2)+'px)'})}
+    scrubWords.forEach((w,i)=>{const s=i/n-.06,e=i/n+.08,t=clamp((p-s)/(e-s),0,1);w.style.opacity=(.12+.88*t).toFixed(3);w.style.filter=t>=1?'none':'blur('+((1-t)*4).toFixed(2)+'px)';w.style.transform=t>=1?'none':'translate3d(0,'+((1-t)*.22).toFixed(3)+'em,0)';w.style.color=t>.02&&t<1?'color-mix(in oklab,#a8b4ff '+Math.round(Math.sin(t*Math.PI)*100)+'%,#f4f4f6)':''})}
   /* approach: the line draws and each step lights as it passes */
   const tr=steps.getBoundingClientRect();
   if(tr.bottom>0&&tr.top<vh){const p=clamp((vh*.75-tr.top)/(tr.height+vh*.2),0,1);steps.style.setProperty('--sp',p.toFixed(4));
@@ -154,7 +154,7 @@ void main(){
       const target=()=>{const mid=innerHeight/2,acc=new Array(12).fill(0);let sw=0;
         scenes.forEach(s=>{const r=s.el.getBoundingClientRect();const c=Math.max(r.top,Math.min(mid,r.bottom));const dist=Math.abs(c-mid)/innerHeight;const w=Math.exp(-dist*dist*14);sw+=w;KEYS[s.k].forEach((v,i)=>acc[i]+=v*w)});
         return sw>0?acc.map(x=>x/sw):KEYS[0].slice()};
-      let W=0,H=0,raf=0,t0=performance.now(),last=t0,lx=0,ly=0,tlx=0,tly=0,pose=target(),travel=0,scale=innerWidth<700?.46:.62,ema=16,acc=0;
+      let W=0,H=0,raf=0,t0=performance.now(),last=t0,lx=0,ly=0,tlx=0,tly=0,pose=target(),travel=0,scale=innerWidth<700?.55:.75,ema=16,acc=0;
       const size=()=>{W=Math.max(2,Math.round(innerWidth*scale));H=Math.max(2,Math.round(innerHeight*scale));cv.width=W;cv.height=H;gl.viewport(0,0,W,H)};
       const progress=()=>{const m=document.documentElement.scrollHeight-innerHeight;return m>0?scrollY/m:0};
       const heroFade=()=>{const r=hero.getBoundingClientRect(),s=clamp(-r.top/(r.height*.85),0,1);
@@ -169,7 +169,7 @@ void main(){
         gl.drawArrays(gl.TRIANGLE_STRIP,0,4)};
       /* keep the frame rate: drop or raise the internal resolution from the measured frame time */
       const adapt=dt=>{ema+=(dt-ema)*.08;acc+=dt;if(acc<1200)return;acc=0;
-        const ns=ema>24?Math.max(.42,scale-.05):ema<13?Math.min(innerWidth<700?.58:.82,scale+.04):scale;
+        const ns=ema>24?Math.max(.45,scale-.05):ema<13?Math.min(innerWidth<700?.75:1,scale+.05):scale;
         if(Math.abs(ns-scale)>.01){scale=ns;size()}};
       let prev=t0;
       const loop=now=>{raf=0;if(document.hidden)return;adapt(now-prev);prev=now;heroFade();draw(now,false);raf=requestAnimationFrame(loop)};
@@ -238,6 +238,29 @@ if(motion&&'IntersectionObserver' in window){
   $$('.title-card,.credit').forEach(el=>tio.observe(el));
 }else $$('.title-card,.credit').forEach(el=>el.classList.add('in'));
 $$('.credit').forEach((el,i)=>el.style.setProperty('--k',i));
+
+/* depth: headings drift a little slower than the page; a soft light follows the pointer across every section */
+{
+  const par=$$('[data-par]').map(el=>({el,f:+el.dataset.par}));
+  const glow=document.getElementById('glow');
+  if(motion){
+    let q=0;const run=()=>{q=0;const vh=innerHeight;
+      par.forEach(p=>{const r=p.el.getBoundingClientRect();if(r.bottom<-200||r.top>vh+200)return;
+        const off=(r.top+r.height/2-vh/2)*p.f;p.el.style.transform='translate3d(0,'+off.toFixed(1)+'px,0)'})};
+    const req=()=>{if(!q)q=requestAnimationFrame(run)};
+    addEventListener('scroll',req,{passive:true});addEventListener('resize',req);run();
+    if(glow&&matchMedia('(hover: hover) and (pointer: fine)').matches){
+      let x=innerWidth/2,y=innerHeight/2,tx=x,ty=y,g=0;
+      const tick=()=>{x+=(tx-x)*.09;y+=(ty-y)*.09;glow.style.transform='translate3d('+(x-400).toFixed(1)+'px,'+(y-400).toFixed(1)+'px,0)';
+        g=Math.abs(tx-x)+Math.abs(ty-y)>.5?requestAnimationFrame(tick):0};
+      addEventListener('pointermove',e=>{tx=e.clientX;ty=e.clientY;glow.classList.add('on');if(!g)g=requestAnimationFrame(tick)},{passive:true});
+      document.addEventListener('pointerleave',()=>glow.classList.remove('on'));
+    }
+  }
+}
+
+/* capability titles: a light passes down the list, one after another */
+$$('.cap-list h3').forEach((el,i)=>el.style.setProperty('--k',i));
 
 /* copy the address */
 const copyBtn=document.getElementById('copyEmail'),copyLabel=document.getElementById('copyLabel');
