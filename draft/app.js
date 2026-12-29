@@ -68,18 +68,22 @@ if(motion&&matchMedia('(hover: hover) and (pointer: fine)').matches){
     e.preventDefault();glide.to(el.getBoundingClientRect().top+scrollY);history.replaceState(null,'',id)});
 }
 
-/* the film: one continuous flight over a moonlit sea of clouds, rendered live the way film and game skies are. The
-   cloud shapes are cut from a baked Perlin-Worley volume by a weather map: a rolling deck with towers, edges eroded
-   by fine Worley detail (after Andrew Schneider's talks on the clouds of Horizon Zero Dawn and Nubis, written from
-   scratch). Light is absorbed and scattered through the cloud in octaves with a dual-lobe phase, so edges glow
-   toward the light; every sample marches toward the light for self-shadowing; the sky lights the shadows from
-   above (integration after Sebastien Hillaire, octaves after Wrenninge, Kulla and Lundqvist). Each frame traces a
-   quarter of the rays, one pixel of every two by two block in turn, and a resolve pass rebuilds the full picture
-   from the last one, reprojected through the camera's own motion and held to what the new rays saw, so it stays
-   sharp and clean while it moves. A full-resolution pass draws the sky, the stars and the light's disc crisply
-   behind the clouds, adds light shafts, tone-maps (Krzysztof Narkowicz's ACES fit) and grains. The scroll is the
-   throttle; each section sets height, pitch, light, exposure and cloud cover. Hash by Dave Hoskins (MIT);
-   Catmull-Rom history filter after Matt Pettineo (MIT) and Jorge Jimenez; dither after Jorge Jimenez. */
+/* the film: one continuous flight over a moonlit sea of clouds, rendered live. The cloud shapes are cut from a baked
+   Perlin-Worley volume by a weather map: a rolling deck with towers, edges eroded by fine Worley detail (after Andrew
+   Schneider's talks on the clouds of Horizon Zero Dawn and Nubis, written from scratch). The flight path winds
+   through a valley between the towers, so the camera always has a view. Light is absorbed and scattered through the
+   cloud in octaves with a dual-lobe phase, so edges glow toward the light; two samples toward the light give each
+   point its shadow; the sky lights the shadows from above (integration after Sebastien Hillaire, octaves after
+   Wrenninge, Kulla and Lundqvist). Every frame traces every cloud pixel and blends it with the last frame,
+   reprojected through the camera's own motion and held inside the range of the new rays around it. A
+   full-resolution pass draws the sky, the stars and the light's disc crisply behind the clouds, adds light shafts,
+   tone-maps (Krzysztof Narkowicz's ACES fit) and grains. The cost is set by measurement: at start one cloud pass is
+   timed on this device and the cloud resolution chosen to fit a few milliseconds; it only steps down after that if
+   frames run long. Shaders compile off the main thread where the browser allows. The scroll is the throttle; each
+   section sets height, pitch, light and exposure. Hash by Dave Hoskins (MIT); Catmull-Rom history filter after Matt
+   Pettineo (MIT) and Jorge Jimenez; dither after Jorge Jimenez.
+   A rule for these shaders: nothing that is undefined on real drivers. No pow of a base that can be negative, no
+   smoothstep with its edges reversed, no normalize or division that can meet zero. */
 if(d.dataset.sky!=='real'){
   const cv=document.getElementById('film'),hero=document.querySelector('.hero'),inner=document.querySelector('.hero-in');
   const gl=cv&&cv.getContext('webgl2',{antialias:false,alpha:false,depth:false,stencil:false,premultipliedAlpha:false,powerPreference:'high-performance'});
@@ -100,7 +104,7 @@ float pfbm(vec3 p,float fr,int oct){float a=1.,n=0.;for(int k=0;k<oct;k++){n+=a*
 float wor(vec3 uv,float fr){vec3 id=floor(uv*fr),f=fract(uv*fr);float m=4.;
   for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)for(int z=-1;z<=1;z++){vec3 c=vec3(x,y,z),dd=c+h33(mod(id+c,fr))-f;m=min(m,dot(dd,dd));}
   return 1.-m;}
-float wfbm(vec3 p,float fr){return wor(p,fr)*.625+wor(p,fr*2.)*.25+wor(p,fr*4.)*.125;}
+float wfbm(vec3 p,float fr){float s=0.,a=.625;for(int k=0;k<3;k++){s+=wor(p,fr)*a;fr*=2.;a*=k==0?.4:.5;}return s;}
 void main(){
   vec3 p=vec3(gl_FragCoord.xy/uRes,uZ);
   if(uMode==0){
@@ -115,48 +119,48 @@ void main(){
     o=vec4(clamp(vec3(.5+cv*.75,(cl-.45)*2.13,.5+ty*.75),0.,1.),1.);
   }
 }`;
-    /* the sky: near black overhead, a band of light along the horizon, brighter toward the light */
+    /* the sky: near black overhead, a band of light along the horizon, brighter under the light */
     const SKY=`vec3 skyc(vec3 rd){
   float y=rd.y,hz=exp(-max(y,0.)*6.);
   vec3 s=uSky*(.022+.2*hz+.85*hz*hz*hz);
-  float az=max(dot(normalize(rd.xz+1e-5),normalize(uSun.xz)),0.);
-  s+=(uSky*.6+uLit*.4)*pow(az,5.)*hz*hz*.55;
-  return s*mix(1.,.4,smoothstep(-.03,-.3,y));
+  float az=max(dot(rd.xz/max(length(rd.xz),1e-4),uSunH),0.),a2=az*az;
+  s+=(uSky*.6+uLit*.4)*a2*a2*az*hz*hz*.55;
+  return s*mix(.4,1.,smoothstep(-.3,-.03,y));
 }`;
     const fsC=`#version 300 es
 precision highp float;precision highp sampler3D;
-uniform vec2 uR,uPh;uniform float uT,uFr;uniform vec3 uRo,uWind,uSun,uSky,uLit;uniform mat3 uM;uniform vec4 uK;
+uniform vec2 uR,uJ,uSunH;uniform float uT,uFr;uniform vec3 uRo,uWind,uSun,uSky,uLit;uniform mat3 uM;uniform vec4 uK;
 uniform sampler3D uS,uD;uniform sampler2D uW;
 layout(location=0) out vec4 o;layout(location=1) out vec4 o2;
 const float BOT=0.,TOP=2.4,F=1.7,FAR=26.,SIG=10.,SL=5.;
 float gH,gDl;
 ${SKY}
-float hg(float c,float g){float g2=g*g;return .0795775*(1.-g2)/pow(1.+g2-2.*g*c,1.5);}
-float rm(float v,float lo,float hi){return clamp((v-lo)/max(hi-lo,1e-4),0.,1.);}
-/* the weather map decides, column by column, how much sky is covered and how tall the clouds grow; the shape volume
-   is cut against that, tighter with height so tops round off; fine detail moves the surface near the camera */
-float dens(vec3 p,float lod,float det){
+float hg(float c,float g){float g2=g*g,q=max(1.+g2-2.*g*c,1e-4);return .0795775*(1.-g2)/(q*sqrt(q));}
+/* the flight path: a winding line the towers keep clear of */
+float path(float z){return 1.5*sin(z*.19)+.7*sin(z*.43+1.3);}
+/* the weather for a column: how much sky is covered, and how tall the clouds grow there */
+vec2 wx(vec3 p){
+  vec3 w=textureLod(uW,(p.xz+uWind.xz)*(1./52.),0.).rgb;
+  float open=smoothstep(.8,3.2,abs(p.x-path(p.z)));
+  return vec2(clamp(uK.x+(w.r-.5)*.9+(w.g-.5)*.5,0.,1.),mix(.3,mix(.3,1.,smoothstep(.36,.78,w.b)),open));
+}
+/* the shape volume is cut against the weather, tighter with height so tops round off; fine detail moves the surface */
+float dn(vec3 p,vec2 w,float lod,float det){
   float h=(p.y-BOT)/(TOP-BOT);
   if(h<=0.||h>=1.)return 0.;
-  vec3 q=p+uWind;
-  vec3 w=textureLod(uW,q.xz*(1./52.),0.).rgb;
-  float cov=clamp(uK.x+(w.r-.5)*.9+(w.g-.5)*.5,0.,1.);
-  float top=mix(.3,1.,smoothstep(.36,.78,w.b));
-  gH=h/top;
-  float c=cov*smoothstep(0.,.07,h)*pow(clamp(1.-gH,0.,1.),.42);
-  c=max(c,min(cov+.45,.97)*smoothstep(0.,.05,h)*(1.-smoothstep(.12,.34,h)));
-  /* the clouds part around the flight path, so the camera always has a view */
-  c*=1.-smoothstep(uRo.y-.9,uRo.y-.3,p.y)*(1.-smoothstep(.4,2.4,abs(p.x-uRo.x)))*(1.-smoothstep(3.,9.,abs(p.z-uRo.z)));
+  gH=h/w.y;
+  float c=w.x*smoothstep(0.,.07,h)*pow(max(1.-gH,1e-5),.42);
+  c=max(c,min(w.x+.45,.97)*smoothstep(0.,.05,h)*(1.-smoothstep(.12,.34,h)));
   if(c<.015)return 0.;
+  vec3 q=p+uWind;
   float b=textureLod(uS,q*vec3(.143,.111,.143),lod+1.5*smoothstep(.45,.85,gH)).r,thr=1.-c;
   if(b<=thr)return 0.;
   if(det>0.){float hf=textureLod(uD,q+vec3(0.,-uT*.025,0.),lod+gDl).r;b-=mix(hf,1.-hf,clamp(h*5.,0.,1.))*.27*det;}
-  return rm(b,thr,thr+mix(.08,.3,c));
+  return clamp((b-thr)/mix(.08,.3,c),0.,1.);
 }
 void main(){
-  /* this frame's pixel of the two by two block */
-  vec2 fc=floor(gl_FragCoord.xy)*2.+uPh+.5;
-  vec3 rd=normalize(uM*vec3((2.*fc-uR)/uR.y,F));
+  vec2 fc=gl_FragCoord.xy;
+  vec3 rd=normalize(uM*vec3((2.*(fc+uJ)-uR)/uR.y,F));
   float cosT=dot(rd,uSun);
   vec3 L=vec3(0.);float T=1.,ds=0.,ws=0.;
   float t0=0.,t1=FAR;
@@ -164,26 +168,27 @@ void main(){
   else if(uRo.y<BOT||uRo.y>TOP)t1=-1.;
   if(t1>t0){
     vec3 hz=skyc(normalize(vec3(rd.x,.035,rd.z)));
-    float n=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))+uFr*.61803399);
-    float t=t0+max(.075,t0*.034)*n;
+    float n=fract(52.9829189*fract(dot(fc,vec2(.06711056,.00583715)))+uFr*.61803399);
+    /* the phase terms of the scattering octaves, once for the ray */
+    float pA=hg(cosT,.94)*.1+mix(hg(cosT,.72),hg(cosT,-.22),.32),pB=.5*mix(hg(cosT,.36),hg(cosT,-.11),.32),pC=.25*mix(hg(cosT,.18),hg(cosT,-.055),.32);
+    float t=t0+max(.1,t0*.04)*n;
     /* long strides through clear air; on meeting cloud, one stride back and short steps through it */
     int gap=9;
-    for(int i=0;i<150;i++){
-      if(t>t1||T<.015)break;
-      float dc=max(.075,t*.034),dt=max(.045,t*.02);
+    for(int i=0;i<96;i++){
+      if(t>t1||T<.03)break;
+      float dc=max(.1,t*.04),dt=max(.06,t*.025);
       vec3 pos=uRo+rd*t;
-      float lod=clamp(log2(t*.2),0.,3.);
-      float det=clamp(2.2-t*.1,0.,1.);gDl=clamp(log2(dt*18.),0.,4.)-lod;
-      float d=dens(pos,lod,det);
-      if(d>.002){
-        if(gap>4){gap=0;t=max(t-dc,t0);continue;}
+      float lod=clamp(log2(max(t,.01)*.2),0.,3.),det=clamp(2.2-t*.1,0.,1.);
+      gDl=clamp(log2(dt*18.),0.,4.)-lod;
+      vec2 w=wx(pos);
+      float d=dn(pos,w,lod,det);
+      if(d>.002&&gap>4){gap=0;t=max(t-dc,t0);}
+      else if(d>.002){
         gap=0;
         float hr=clamp(gH,0.,1.);
-        float ld=0.,ls=.1;vec3 lp=pos;
-        for(int k=0;k<4;k++){lp+=uSun*ls*.5;ld+=(k<2?dens(lp,lod,det):dens(lp,lod+1.,0.))*ls;lp+=uSun*ls*.5;ls*=1.9;}
-        /* multiple scattering in octaves: each lets light reach deeper and scatters it more evenly */
-        float Ls=exp(-ld*SL)*hg(cosT,.94)*.1,oa=1.,ob=1.,oc=1.;
-        for(int k=0;k<3;k++){Ls+=oa*exp(-ld*SL*ob)*mix(hg(cosT,.72*oc),hg(cosT,-.22*oc),.32);oa*=.5;ob*=.36;oc*=.5;}
+        /* two samples toward the light: the near one for the relief, the far one for the cloud's own shadow */
+        float ld=dn(pos+uSun*.14,w,lod,0.)*.24+dn(pos+uSun*.55,w,lod+1.5,0.)*.62;
+        float Ls=exp(-ld*SL)*pA+exp(-ld*SL*.36)*pB+exp(-ld*SL*.13)*pC;
         vec3 lum=uLit*(Ls*12.)+uSky*(.12+.85*hr*hr)+vec3(.003);
         lum=mix(lum,hz,1.-exp(-uK.y*t*t));
         float Ts=exp(-d*SIG*dt),wg=T*(1.-Ts);
@@ -192,15 +197,16 @@ void main(){
       }else{gap++;t+=gap>4?dc:dt;}
     }
   }
-  o=vec4(sqrt(min(L,8.)/8.),T);
-  o2=vec4(sqrt(min(ws>1e-3?ds/ws:FAR,FAR)/FAR));
+  o=vec4(sqrt(min(max(L,0.),8.)/8.),clamp(T,0.,1.));
+  o2=vec4(sqrt(clamp((ws>1e-3?ds/ws:FAR)/FAR,0.,1.)));
+  if(any(isnan(o))||any(isnan(o2))){o=vec4(0.,0.,0.,1.);o2=vec4(1.);}
 }`;
-    /* the resolve: every pixel looks up where its piece of cloud was in the last picture and keeps it, held inside
-       the range of the rays traced around it this frame; the pixel traced this frame takes mostly the new ray */
+    /* the resolve: each pixel looks up where its piece of cloud was in the last frame and blends that with the new
+       ray, held inside the range of the new rays around it */
     const fsR=`#version 300 es
 precision highp float;
-uniform vec2 uR;uniform ivec2 uPh;uniform float uBlend;uniform vec3 uRo,uPRo,uWd;uniform mat3 uM,uPM;
-uniform sampler2D uLow,uDep,uPrev;out vec4 o;
+uniform vec2 uR;uniform float uBlend;uniform vec3 uRo,uPRo,uWd;uniform mat3 uM,uPM;
+uniform sampler2D uCur,uDep,uPrev;out vec4 o;
 const float F=1.7,FAR=26.;
 /* history, sampled with a Catmull-Rom kernel in five taps so repeated reprojection does not soften it */
 vec4 hist(vec2 uv){
@@ -209,32 +215,31 @@ vec4 hist(vec2 uv){
   vec2 w12=w1+w2,t0=(c-1.)/uR,t3=(c+2.)/uR,t12=(c+w2/w12)/uR;
   float a=w12.x*w0.y,b=w0.x*w12.y,m=w12.x*w12.y,e=w3.x*w12.y,g=w12.x*w3.y;
   vec4 s=textureLod(uPrev,vec2(t12.x,t0.y),0.)*a+textureLod(uPrev,vec2(t0.x,t12.y),0.)*b+textureLod(uPrev,t12,0.)*m+textureLod(uPrev,vec2(t3.x,t12.y),0.)*e+textureLod(uPrev,vec2(t12.x,t3.y),0.)*g;
-  return clamp(s/(a+b+m+e+g),0.,1.);
+  return s/(a+b+m+e+g);
 }
 void main(){
   vec2 fc=gl_FragCoord.xy;
-  ivec2 ip=ivec2(fc),lp=ip>>1,sz=textureSize(uLow,0);
-  vec4 c0=texelFetch(uLow,lp,0),mn=c0,mx=c0;
+  ivec2 ip=ivec2(fc),lm=textureSize(uCur,0)-1;
+  vec4 c0=texelFetch(uCur,ip,0),mn=c0,mx=c0;
   /* the range of the rays around this pixel, and the nearest cloud among them: edges move with the cloud in front */
-  float dp=texelFetch(uDep,lp,0).r;
-  for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){if(x==0&&y==0)continue;
-    ivec2 q=clamp(lp+ivec2(x,y),ivec2(0),sz-1);
-    vec4 s=texelFetch(uLow,q,0);mn=min(mn,s);mx=max(mx,s);dp=min(dp,texelFetch(uDep,q,0).r);}
-  bool mine=all(equal(ip&1,uPh));
-  vec4 cur=mine?c0:textureLod(uLow,((fc-vec2(uPh))*.5+.25)/vec2(sz),0.);
-  o=cur;
+  float dp=texelFetch(uDep,ip,0).r;
+  for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
+    ivec2 q=clamp(ip+ivec2(x,y),ivec2(0),lm);
+    vec4 s=texelFetch(uCur,q,0);mn=min(mn,s);mx=max(mx,s);dp=min(dp,texelFetch(uDep,q,0).r);}
+  o=c0;
   if(uBlend<1.){
     dp=dp*dp*FAR;
     vec3 rc=normalize(uM*vec3((2.*fc-uR)/uR.y,F)),cp=transpose(uPM)*(uRo+rc*dp+uWd-uPRo);
     if(cp.z>.01){
       vec2 nd=cp.xy/cp.z*F,pu=vec2(nd.x*uR.y/uR.x,nd.y)*.5+.5;
-      if(pu.x>0.&&pu.x<1.&&pu.y>0.&&pu.y<1.){vec4 hi=clamp(hist(pu),mn-.02,mx+.02);o=mix(hi,cur,mine?mix(.3,.14,smoothstep(.08,.4,length(hi-cur))):.04);}
+      if(pu.x>0.&&pu.x<1.&&pu.y>0.&&pu.y<1.){vec4 hi=hist(pu);if(!any(isnan(hi)))o=mix(clamp(hi,mn,mx),c0,uBlend);}
     }
   }
+  o=clamp(o,0.,1.);
 }`;
     const fsB=`#version 300 es
 precision highp float;
-uniform vec2 uR,uSz,uSunUV;uniform float uT,uFlare,uPocket,uSpd,uExpo;uniform mat3 uM;uniform vec3 uSun,uSky,uLit;uniform sampler2D uC;out vec4 o;
+uniform vec2 uR,uSz,uSunUV,uSunH;uniform float uT,uFlare,uPocket,uSpd,uExpo,uUp;uniform mat3 uM;uniform vec3 uSky,uLit;uniform sampler2D uC;out vec4 o;
 ${H33}
 ${SKY}
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -244,45 +249,53 @@ void main(){
   vec3 rd=normalize(uM*vec3((2.*fc-uR)/uR.y,1.7));
   vec4 c=cl(uv);
   vec3 nb=cl(uv+vec2(tx.x,0.)).rgb+cl(uv-vec2(tx.x,0.)).rgb+cl(uv+vec2(0.,tx.y)).rgb+cl(uv-vec2(0.,tx.y)).rgb;
-  c.rgb=max(c.rgb+(c.rgb-nb*.25)*.4,0.);
+  c.rgb=max(c.rgb+(c.rgb-nb*.25)*.5,0.);
   /* speed: the clouds streak toward the horizon when the scroll pushes the camera fast; the sky holds still */
-  if(uSpd>.004){vec2 dir=(uv-vec2(.5,.46))*uSpd*.07;vec4 a=c;for(int i=1;i<6;i++)a+=cl(uv-dir*float(i)/5.);c=a/6.;}
+  if(uSpd>.004){vec2 dir=(uv-vec2(.5,.46))*uSpd*.07;vec4 a=c;for(int i=1;i<5;i++)a+=cl(uv-dir*float(i)*.25);c=a*.2;}
   float T=clamp(c.a,0.,1.);
   vec3 s=skyc(rd);
   float hzn=exp(-max(rd.y,0.)*6.);
   /* stars: one per cell of a grid on the sky sphere, at least a pixel wide, fading into the glow */
   vec3 sp=rd*150.,sh=h33(floor(sp));
   float sr=max(.08,1.15/(uR.y*.85/150.));
-  float mg=fract(sh.x*7.31+sh.y),st=smoothstep(sr,0.,length(fract(sp)-.5-(sh-.5)*.7))*step(.93,mg);
-  s+=vec3(.75,.82,1.)*st*st*(.7+.3*sin(uT*1.7+sh.z*60.))*smoothstep(.04,.4,rd.y)*(1.-hzn)*(.25+pow((mg-.93)/.07,3.)*3.);
+  float mg=fract(sh.x*7.31+sh.y),m3=max(mg-.93,0.)/.07,st=(1.-smoothstep(0.,sr,length(fract(sp)-.5-(sh-.5)*.7)))*step(.93,mg);
+  s+=vec3(.75,.82,1.)*st*st*(.7+.3*sin(uT*1.7+sh.z*60.))*smoothstep(.04,.4,rd.y)*(1.-hzn)*(.25+m3*m3*m3*3.);
   /* the light itself: a crisp disc and a soft halo */
   vec2 dd=(uv-uSunUV)*vec2(uR.x/uR.y,1.);float rr=length(dd),aa=1.2/uR.y;
-  s+=uLit*(smoothstep(.0105+aa,.0105-aa,rr)*30.+exp(-rr*70.)*1.6+exp(-rr*16.)*.16)*step(0.,dot(rd,uSun));
+  s+=uLit*((1.-smoothstep(.0105-aa,.0105+aa,rr))*30.+exp(-rr*70.)*1.6+exp(-rr*16.)*.16)*uUp;
   vec3 col=c.rgb+T*s;
   if(uFlare>.002){
     /* shafts: how open the path toward the light is, gathered along it */
-    vec2 dl=(uSunUV-uv)/10.,q=uv+dl*h21(fc+fract(uT)*17.);float acc=0.,w=1.,wsum=0.;
-    for(int i=0;i<10;i++){acc+=textureLod(uC,q,0.).a*w;wsum+=w;q+=dl;w*=.9;}
+    vec2 dl=(uSunUV-uv)*.125,q=uv+dl*h21(fc+fract(uT)*17.);float acc=0.,w=1.,wsum=0.;
+    for(int i=0;i<8;i++){acc+=textureLod(uC,q,0.).a*w;wsum+=w;q+=dl;w*=.88;}
     acc/=wsum;
     col+=(uLit*.6+uSky)*acc*acc*acc*exp(-rr*2.4)*.5*uFlare;
     col+=vec3(.55,.63,1.)*exp(-abs(dd.y)*130.)*exp(-abs(dd.x)*5.)*.4*uFlare*textureLod(uC,clamp(uSunUV,0.,1.),0.).a;
   }
   /* a darker pocket behind the words, taken off the exposure so the light itself stays white */
-  col*=uExpo*pow(1.-uPocket*exp(-pow(length((uv-vec2(.5,.35))*vec2(1.,2.8)),2.)*2.),2.2);
+  float pk=1.-uPocket*exp(-dot((uv-vec2(.5,.35))*vec2(1.,2.8),(uv-vec2(.5,.35))*vec2(1.,2.8))*2.);
+  col=max(col,0.)*uExpo*pow(max(pk,.01),2.2);
   col=(col*(2.51*col+.03))/(col*(2.43*col+.59)+.14);
   col=pow(clamp(col,0.,1.),vec3(.4545));
+  col=mix(vec3(dot(col,vec3(.2126,.7152,.0722))),col,1.05);
   col*=1.-smoothstep(.55,1.5,length((uv-.5)*vec2(1.,1.15)));
   col+=(h21(fc+fract(uT*7.)*91.)-.5)*.018;
-  o=vec4(max(col,0.),1.);
+  if(any(isnan(col)))col=vec3(0.);
+  o=vec4(clamp(col,0.,1.),1.);
 }`;
-    const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)){console.warn(gl.getShaderInfoLog(o));return null}return o};
-    const mk=fs=>{const a=sh(gl.VERTEX_SHADER,vs),b=sh(gl.FRAGMENT_SHADER,fs);if(!a||!b)return null;const pr=gl.createProgram();gl.attachShader(pr,a);gl.attachShader(pr,b);gl.bindAttribLocation(pr,0,'p');gl.linkProgram(pr);return gl.getProgramParameter(pr,gl.LINK_STATUS)?pr:null};
-    const PG=mk(fsG),PC=mk(fsC),PR=mk(fsR),PB=mk(fsB);
-    if(PG&&PC&&PR&&PB){
+    /* compile without stalling the page where the browser can: nothing is asked of a program until it is done */
+    const par=gl.getExtension('KHR_parallel_shader_compile');
+    const mk=fs=>{const pr=gl.createProgram();[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]].forEach(([t,src])=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);gl.attachShader(pr,s)});
+      gl.bindAttribLocation(pr,0,'p');gl.linkProgram(pr);return pr};
+    const PG=mk(fsG),PC=mk(fsC),PR=mk(fsR),PB=mk(fsB),progs=[PG,PC,PR,PB];
+    const compiled=()=>!par||progs.every(p=>gl.getProgramParameter(p,par.COMPLETION_STATUS_KHR));
+    const linked=()=>progs.every(p=>{const ok=gl.getProgramParameter(p,gl.LINK_STATUS);
+      if(!ok)console.warn(gl.getProgramInfoLog(p),...(gl.getAttachedShaders(p)||[]).map(s=>gl.getShaderInfoLog(s)));return ok});
+    const boot=()=>{
       const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
       gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
       const U=(P,s)=>{const o={};s.split(' ').forEach(n=>o[n]=gl.getUniformLocation(P,'u'+n));return o};
-      const g=U(PG,'Z Res Mode'),c=U(PC,'R Ph T Fr Ro Wind Sun Sky Lit M K S D W'),r=U(PR,'R Ph Blend Ro PRo Wd M PM Low Dep Prev'),bU=U(PB,'R Sz SunUV T Flare Pocket Spd Expo M Sun Sky Lit C');
+      const g=U(PG,'Z Res Mode'),c=U(PC,'R J SunH T Fr Ro Wind Sun Sky Lit M K S D W'),r=U(PR,'R Blend Ro PRo Wd M PM Cur Dep Prev'),bU=U(PB,'R Sz SunUV SunH T Flare Pocket Spd Expo Up M Sky Lit C');
       /* the noise volumes and the weather map, baked a few slices a frame so the page never stalls */
       const vol=n=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_3D,t);gl.texStorage3D(gl.TEXTURE_3D,Math.log2(n)+1,gl.R8,n,n,n);
         gl.texParameteri(gl.TEXTURE_3D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_3D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
@@ -299,7 +312,7 @@ void main(){
           if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE){dead=true;break}
           gl.viewport(0,0,n,n);gl.uniform1i(g.Mode,m);gl.uniform1f(g.Z,z<0?0:(z+.5)/n);gl.uniform1f(g.Res,n);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
         gl.bindFramebuffer(gl.FRAMEBUFFER,null);
-        if(!jobs.length&&!dead){[shapeT,detT].forEach(t=>{gl.bindTexture(gl.TEXTURE_3D,t);gl.generateMipmap(gl.TEXTURE_3D)});ready=true}};
+        if(!jobs.length&&!dead){[shapeT,detT].forEach(t=>{gl.bindTexture(gl.TEXTURE_3D,t);gl.generateMipmap(gl.TEXTURE_3D)});return true}return false};
       /* render targets: half float where the device can render it, bytes otherwise */
       const fl=gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float');
       const mkT=(w,h,f)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
@@ -308,24 +321,26 @@ void main(){
         gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t};
       const fbo=ts=>{const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);
         ts.forEach((t,i)=>gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0+i,gl.TEXTURE_2D,t,0));gl.drawBuffers(ts.map((t,i)=>gl.COLOR_ATTACHMENT0+i));return f};
-      let tgts=[],low=null;
+      let tgts=[],A=null;
       /* camera keys per section: height, pitch, light elevation, exposure, darkening behind text, haze, sky tint,
-         light tint, cloud cover */
-      const KEYS=[[2.1,0,.32,.29,.6,.004,.13,.175,.46,1,.97,1.06,.56],[1.7,-.1,.36,.22,.2,.008,.11,.145,.36,.97,.96,1.08,.52],[1.15,-.03,.4,.13,0,.02,.07,.1,.26,.85,.95,1.08,.46],[1.2,.14,.45,.16,.3,.012,.1,.135,.36,1,.93,1.1,.52],[1.0,.04,.45,.12,.25,.03,.07,.1,.25,.85,.92,1.1,.48],[2.5,-.12,.3,.26,.5,.004,.15,.2,.5,1.03,1,1.1,.6]],NK=13;
+         light tint */
+      const KEYS=[[2.1,0,.32,.29,.6,.004,.13,.175,.46,1,.97,1.06],[1.7,-.1,.36,.22,.2,.008,.11,.145,.36,.97,.96,1.08],[1.15,-.03,.4,.13,0,.02,.07,.1,.26,.85,.95,1.08],[1.2,.14,.45,.16,.3,.012,.1,.135,.36,1,.93,1.1],[1.0,.04,.45,.12,.25,.03,.07,.1,.25,.85,.92,1.1],[2.5,-.12,.3,.26,.5,.004,.15,.2,.5,1.03,1,1.1]],NK=12;
       const scenes=$$('[data-scene]').map(el=>({el,k:+el.dataset.scene}));
       const target=()=>{const mid=innerHeight/2,acc=new Array(NK).fill(0);let sw=0;
         scenes.forEach(s=>{const b=s.el.getBoundingClientRect();const cc=Math.max(b.top,Math.min(mid,b.bottom));const dist=Math.abs(cc-mid)/innerHeight;const w=Math.exp(-dist*dist*14);sw+=w;KEYS[s.k].forEach((v,i)=>acc[i]+=v*w)});
         return sw>0?acc.map(x=>x/sw):KEYS[0].slice()};
-      let W=0,H=0,CW=0,CH=0,raf=0,t0=performance.now(),last=t0,lx=0,ly=0,tlx=0,tly=0,pose=target(),travel=0,scale=.7,ema=16,accT=-2500,cur=0,fresh=true,frame=0,spd=0,pRo=[0,0,0],pM=null,pTime=0;
-      if(matchMedia('(pointer: coarse)').matches)scale=.6;
-      const size=()=>{const dpr=Math.min(devicePixelRatio||1,2,Math.sqrt(2.6e6/Math.max(1,innerWidth*innerHeight))),cw=Math.round(innerWidth*dpr),ch=Math.round(innerHeight*dpr),same=cw===CW&&ch===CH;
+      /* the cloud picture holds about this many rays; the measurement at start replaces the guess */
+      const MINR=4e4,MAXR=9e5;
+      let rays=matchMedia('(pointer: coarse)').matches?1e5:16e4,calR=rays,capPx=2.1e6,skip=1,tick=0;
+      let W=0,H=0,CW=0,CH=0,raf=0,t0=performance.now(),last=t0,lx=0,ly=0,tlx=0,tly=0,pose=target(),travel=0,warm=1200,accT=0,accN=0,good=0,cur=0,fresh=true,frame=0,spd=0,pRo=[0,0,0],pM=null,pTime=0;
+      const size=()=>{const dpr=Math.min(devicePixelRatio||1,2,Math.sqrt(capPx/Math.max(1,innerWidth*innerHeight))),cw=Math.round(innerWidth*dpr),ch=Math.round(innerHeight*dpr),same=cw===CW&&ch===CH;
         CW=cw;CH=ch;if(cv.width!==CW||cv.height!==CH){cv.width=CW;cv.height=CH}
-        const w=Math.max(4,Math.round(CW*scale/2)*2),h=Math.max(4,Math.round(CH*scale/2)*2);if(same&&w===W&&h===H)return;
+        const a=CW/CH,h=Math.max(64,Math.min(CH,Math.round(Math.sqrt(rays/a)))),w=Math.max(64,Math.min(CW,Math.round(h*a)));if(same&&w===W&&h===H)return;
         const old=tgts,ow=W,oh=H;W=w;H=h;
         tgts=[0,1].map(()=>{const t=mkT(W,H,gl.LINEAR);return{t,f:fbo([t])}});
-        if(low){gl.deleteTexture(low.c);gl.deleteTexture(low.z);gl.deleteFramebuffer(low.f)}
-        low={c:mkT(W/2,H/2,gl.LINEAR),z:mkT(W/2,H/2,gl.NEAREST)};low.f=fbo([low.c,low.z]);
-        /* a change of internal resolution alone carries the picture over, so nothing pops */
+        if(A){gl.deleteTexture(A.c);gl.deleteTexture(A.z);gl.deleteFramebuffer(A.f)}
+        A={c:mkT(W,H,gl.NEAREST),z:mkT(W,H,gl.NEAREST)};A.f=fbo([A.c,A.z]);
+        /* a change of cloud resolution alone carries the picture over, so nothing pops */
         if(same&&old.length&&!fresh){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,old[cur].f);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,tgts[0].f);
           gl.blitFramebuffer(0,0,ow,oh,0,0,W,H,gl.COLOR_BUFFER_BIT,gl.LINEAR);cur=0}else fresh=true;
         old.forEach(x=>{gl.deleteTexture(x.t);gl.deleteFramebuffer(x.f)});
@@ -333,13 +348,35 @@ void main(){
       const progress=()=>{const m=document.documentElement.scrollHeight-innerHeight;return m>0?scrollY/m:0};
       const heroFade=()=>{const b=hero.getBoundingClientRect(),s=clamp(-b.top/(b.height*.85),0,1);
         inner.style.transform='translate3d(0,'+(-s*80).toFixed(1)+'px,0)';inner.style.opacity=(1-s*1.25).toFixed(3);inner.style.filter=s>.01?'blur('+(s*10).toFixed(2)+'px)':'none'};
-      const PH=[[0,0],[1,1],[1,0],[0,1]];
+      const HAL=[[.5,.333],[.25,.667],[.75,.111],[.125,.444],[.625,.778],[.375,.222],[.875,.556],[.0625,.889]];
       const unit=v=>{const l=Math.hypot(v[0],v[1],v[2])||1;return[v[0]/l,v[1]/l,v[2]/l]};
+      /* the flight path, the same line the shader keeps clear, with its slope and its bend */
+      const path=z=>1.5*Math.sin(z*.19)+.7*Math.sin(z*.43+1.3),slope=z=>.285*Math.cos(z*.19)+.301*Math.cos(z*.43+1.3),bend=z=>-.05415*Math.sin(z*.19)-.12943*Math.sin(z*.43+1.3);
       /* the camera as three columns: right, up, forward, with the roll turned in */
       const basis=(yaw,pit,roll)=>{const fw=unit([Math.sin(yaw),Math.sin(pit),Math.cos(yaw)]),rt=unit([fw[2],0,-fw[0]]);
         const up=[fw[1]*rt[2]-fw[2]*rt[1],fw[2]*rt[0]-fw[0]*rt[2],fw[0]*rt[1]-fw[1]*rt[0]],cr=Math.cos(roll),sr=Math.sin(roll);
         return[...rt.map((v,i)=>cr*v-sr*up[i]),...rt.map((v,i)=>sr*v+cr*up[i]),...fw]};
-      const draw=(now,still)=>{const dt=clamp((now-last)/1000,0,.1);last=now;
+      /* one cloud pass: every ray of the cloud picture, into the colour and depth targets */
+      const trace=(ro,M,time,sn,j)=>{const hl=Math.hypot(sn[0],sn[2])||1;
+        gl.useProgram(PC);gl.bindFramebuffer(gl.FRAMEBUFFER,A.f);gl.viewport(0,0,W,H);
+        gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_3D,shapeT);gl.uniform1i(c.S,0);
+        gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_3D,detT);gl.uniform1i(c.D,1);
+        gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,wT);gl.uniform1i(c.W,2);
+        gl.uniform2f(c.R,W,H);gl.uniform2f(c.J,j[0]-.5,j[1]-.5);gl.uniform2f(c.SunH,sn[0]/hl,sn[2]/hl);gl.uniform1f(c.T,time);gl.uniform1f(c.Fr,frame%64);
+        gl.uniform3fv(c.Ro,ro);gl.uniformMatrix3fv(c.M,false,M);gl.uniform3f(c.Wind,time*.03,0,-time*.06);
+        gl.uniform3fv(c.Sun,sn);gl.uniform3f(c.Sky,pose[6],pose[7],pose[8]);gl.uniform3f(c.Lit,pose[9],pose[10],pose[11]);gl.uniform4f(c.K,.55,pose[5],0,0);
+        gl.drawArrays(gl.TRIANGLE_STRIP,0,4)};
+      /* the last pass, at full resolution: sky, stars and the light's disc behind the clouds, shafts, tone map, grain */
+      const comp=(M,sn,time,expo,flare,su,up,sp)=>{const hl=Math.hypot(sn[0],sn[2])||1;
+        gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,CW,CH);gl.useProgram(PB);
+        gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,tgts[cur].t);gl.uniform1i(bU.C,3);
+        gl.uniform2f(bU.R,CW,CH);gl.uniform2f(bU.Sz,W,H);gl.uniform2f(bU.SunUV,su[0],su[1]);gl.uniform2f(bU.SunH,sn[0]/hl,sn[2]/hl);gl.uniform1f(bU.T,time);gl.uniform1f(bU.Flare,flare);
+        gl.uniform1f(bU.Pocket,pose[4]);gl.uniform1f(bU.Spd,sp);gl.uniform1f(bU.Expo,expo);gl.uniform1f(bU.Up,up);gl.uniformMatrix3fv(bU.M,false,M);
+        gl.uniform3f(bU.Sky,pose[6],pose[7],pose[8]);gl.uniform3f(bU.Lit,pose[9],pose[10],pose[11]);
+        gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+        gl.bindTexture(gl.TEXTURE_2D,null)};
+      /* mode 0 is the running film; 1 a single still frame; 2 refines that still with more passes */
+      const draw=(now,mode)=>{const still=mode>0,dt=clamp((now-last)/1000,0,.1);last=now;
         const tg=target(),k=still?1:1-Math.exp(-dt*2.2);for(let i=0;i<NK;i++)pose[i]+=(tg[i]-pose[i])*k;
         const tt=progress()*20,pt=travel;travel+=still?tt-travel:(tt-travel)*(1-Math.exp(-dt*4));
         lx+=(tlx-lx)*(1-Math.exp(-dt*3));ly+=(tly-ly)*(1-Math.exp(-dt*3));
@@ -347,57 +384,82 @@ void main(){
         /* the opening shot: the camera starts tilted up into the dark sky and tilts down onto the cloud sea as the light comes up */
         const io=still?1:ease(clamp((now-t0)/3200,0,1));
         const camY=pose[0]+(1-io)*.5+(still?0:Math.sin(time*.13)*.04),pitch=pose[1]+(1-io)*.42+(still?0:Math.sin(time*.07)*.012),expo=pose[3]*(.15+.85*io);
-        const roll=(still?0:Math.sin(time*.09)*.03)+lx*.025;
-        const ro=[Math.sin(time*.04)*.2,camY,travel+time*.14],M=basis(lx*.09,pitch+ly*.05,roll),sn=unit([.62*clamp(CW/CH/1.6,.25,1),pose[2],1]);
+        /* the camera rides the path, turns a little with it and banks into its bends; the light keeps its place
+           right of the heading, closer in on a narrow screen so it stays in the picture */
+        const z=travel+time*.14,ro=[path(z)+(still?0:Math.sin(time*.04)*.12),camY,z];
+        const yw=Math.atan(slope(z))*.35,az=Math.atan(.62*clamp(CW/CH/1.6,.25,1))+yw,M=basis(yw+lx*.09,pitch+ly*.05,(still?0:Math.sin(time*.09)*.03)+lx*.025+bend(z)*.25),sn=unit([Math.sin(az),pose[2],Math.cos(az)]),hl=Math.hypot(sn[0],sn[2]);
         spd+=((still||dt<=0?0:clamp(Math.abs(travel-pt)/dt/7,0,1))-spd)*(1-Math.exp(-dt*6));
         const keep=!fresh&&!still&&pM,wd=keep?time-pTime:0;
-        for(let n=0,N=still?8:1;n<N;n++){const ph=PH[frame&3];
-          /* pass one: a quarter of the cloud rays */
-          gl.useProgram(PC);gl.bindFramebuffer(gl.FRAMEBUFFER,low.f);gl.viewport(0,0,W/2,H/2);
-          gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_3D,shapeT);gl.uniform1i(c.S,0);
-          gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_3D,detT);gl.uniform1i(c.D,1);
-          gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,wT);gl.uniform1i(c.W,2);
-          gl.uniform2f(c.R,W,H);gl.uniform2f(c.Ph,ph[0],ph[1]);gl.uniform1f(c.T,time);gl.uniform1f(c.Fr,frame%64);
-          gl.uniform3fv(c.Ro,ro);gl.uniformMatrix3fv(c.M,false,M);gl.uniform3f(c.Wind,time*.03,0,-time*.06);
-          gl.uniform3fv(c.Sun,sn);gl.uniform3f(c.Sky,pose[6],pose[7],pose[8]);gl.uniform3f(c.Lit,pose[9],pose[10],pose[11]);gl.uniform4f(c.K,pose[12],pose[5],0,0);
-          gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
-          /* pass two: the full picture, from the new rays and the reprojected last frame */
+        for(let n=0,N=mode===2?5:1;n<N;n++){
+          trace(ro,M,time,sn,HAL[frame%8]);
           gl.useProgram(PR);gl.bindFramebuffer(gl.FRAMEBUFFER,tgts[1-cur].f);gl.viewport(0,0,W,H);
           gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,tgts[cur].t);gl.uniform1i(r.Prev,3);
-          gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,low.c);gl.uniform1i(r.Low,4);
-          gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,low.z);gl.uniform1i(r.Dep,5);
-          gl.uniform2f(r.R,W,H);gl.uniform2i(r.Ph,ph[0],ph[1]);gl.uniform1f(r.Blend,(still?n:keep)?0:1);
+          gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,A.c);gl.uniform1i(r.Cur,4);
+          gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,A.z);gl.uniform1i(r.Dep,5);
+          gl.uniform2f(r.R,W,H);gl.uniform1f(r.Blend,mode===2?1/(n+2):keep?clamp(1-Math.exp(-dt*12),.16,.6):1);
           gl.uniform3fv(r.Ro,ro);gl.uniformMatrix3fv(r.M,false,M);gl.uniform3fv(r.PRo,keep?pRo:ro);gl.uniformMatrix3fv(r.PM,false,keep?pM:M);gl.uniform3f(r.Wd,wd*.03,0,-wd*.06);
-          gl.drawArrays(gl.TRIANGLE_STRIP,0,4);cur=1-cur;frame++}
+          gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+          /* the targets leave their texture units before they are drawn into again */
+          gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,null);
+          cur=1-cur;frame++}
         fresh=false;pRo=ro;pM=M;pTime=time;
         /* where the light lands on screen, for the disc, the shafts and the streak */
         const cz=sn[0]*M[6]+sn[1]*M[7]+sn[2]*M[8];let flare=0,su=[.5,.5];
         if(cz>.05){const nx=(sn[0]*M[0]+sn[1]*M[1]+sn[2]*M[2])/cz*1.7,ny=(sn[0]*M[3]+sn[1]*M[4]+sn[2]*M[5])/cz*1.7;
           su=[(nx*(CH/CW)+1)/2,(ny+1)/2];flare=clamp(1.4-Math.max(Math.abs(su[0]-.5),Math.abs(su[1]-.5))*2,0,1)*io}
-        /* pass three: full resolution. Sky, stars and the light's disc behind the clouds, shafts, tone map, grain */
-        gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,CW,CH);gl.useProgram(PB);
-        gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,tgts[cur].t);gl.uniform1i(bU.C,3);
-        gl.uniform2f(bU.R,CW,CH);gl.uniform2f(bU.Sz,W,H);gl.uniform2f(bU.SunUV,su[0],su[1]);gl.uniform1f(bU.T,time);gl.uniform1f(bU.Flare,flare);
-        gl.uniform1f(bU.Pocket,pose[4]);gl.uniform1f(bU.Spd,spd);gl.uniform1f(bU.Expo,expo);gl.uniformMatrix3fv(bU.M,false,M);
-        gl.uniform3fv(bU.Sun,sn);gl.uniform3f(bU.Sky,pose[6],pose[7],pose[8]);gl.uniform3f(bU.Lit,pose[9],pose[10],pose[11]);
-        gl.drawArrays(gl.TRIANGLE_STRIP,0,4)};
-      /* keep the frame rate: the internal resolution steps down when frames run long, and climbs back while they
-         hold; a level that proved too slow is tried again only after a wait that doubles each time */
-      let cap=1,wait=20000,good=0;
-      const adapt=dt=>{ema+=(Math.min(dt,80)-ema)*.08;accT+=dt;if(accT<1500)return;
-        let ns=scale;
-        if(ema>20.5){ns=Math.max(.4,scale-.1);cap=ns;good=0}
-        else if(ema<17.6){if(scale<cap-.01)ns=Math.min(cap,scale+.1);else if(cap<.99&&(good+=accT)>wait){cap=Math.min(1,cap+.1);wait*=2;good=0}}
-        accT=0;if(ns!==scale){scale=ns;size()}};
+        comp(M,sn,time,expo,flare,su,cz>.05?1:0,spd)};
+      /* measure this device before the first frame. One cloud pass is timed on a demanding view (reading a pixel
+         back waits for the GPU to finish) and the cloud picture sized so a pass takes about four milliseconds; then
+         the full-screen pass is timed the same way and the canvas made smaller if that pass alone takes too long.
+         Never more than three times the guess, in case a browser does not really wait. */
+      const calibrate=()=>{
+        try{const z=3,ro=[path(z),1.2,z],M=basis(0,0,0),sn=unit([.62,.36,1]),one=new Uint8Array(4);
+          gl.bindFramebuffer(gl.FRAMEBUFFER,A.f);gl.readBuffer(gl.COLOR_ATTACHMENT0);
+          const ty=gl.getParameter(gl.IMPLEMENTATION_COLOR_READ_TYPE),fm=gl.getParameter(gl.IMPLEMENTATION_COLOR_READ_FORMAT);
+          const px=ty===gl.FLOAT?new Float32Array(4):ty===gl.UNSIGNED_BYTE?new Uint8Array(4):new Uint16Array(4);
+          const rdA=()=>{gl.bindFramebuffer(gl.FRAMEBUFFER,A.f);gl.readBuffer(gl.COLOR_ATTACHMENT0);gl.readPixels(0,0,1,1,fm,ty,px)};
+          const rdS=()=>{gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,one)};
+          const timed=(run,read)=>{run();read();let best=1e9;for(let i=0;i<3;i++){const a=performance.now();run();read();best=Math.min(best,performance.now()-a)}
+            const a=performance.now();read();return Math.max(best-(performance.now()-a),.2)};
+          while(gl.getError()!==gl.NO_ERROR);
+          const ms=timed(()=>trace(ro,M,30,sn,[.5,.5]),rdA);
+          if(gl.getError()===gl.NO_ERROR&&ms<1e4){rays=clamp(rays*4/ms,MINR,Math.min(MAXR,rays*3));size()}
+          const cs=timed(()=>comp(M,sn,30,0,1,[.7,.7],1,.01),rdS);
+          if(gl.getError()===gl.NO_ERROR&&cs>4.5&&cs<1e4){capPx=Math.max(8e5,capPx*4.5/cs);size()}
+          gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.clearColor(.02,.02,.024,1);gl.clear(gl.COLOR_BUFFER_BIT);
+        }catch(e){}
+        calR=rays;fresh=true;gl.bindFramebuffer(gl.FRAMEBUFFER,null)};
+      /* a safety net after the measurement. When frames run long, the film first tests whether it is the cause: for
+         a moment it draws on every other page frame, and if the page gets no faster the pace is set elsewhere (a
+         display or a power mode running at half rate, or the page itself), so the film is left alone for a while.
+         If it is the cause it gets cheaper a step at a time: fewer rays, then a smaller canvas, then a film frame
+         every second or third page frame while the page keeps its own pace. It climbs back slowly, only as far as
+         the measured size, and a climb that brings long frames back is undone at once. */
+      let probe=null,cause=false,hold=0,holdLen=12e4,upWait=3e4,upFrom=null;
+      const cheaper=k=>{if(rays>MINR*1.01){rays=Math.max(MINR,rays*k);size()}else if(capPx>1e6){capPx=Math.max(8e5,capPx*.7);size()}else if(skip<3)skip++;else hold=holdLen};
+      const adapt=dt=>{if(warm>0){warm-=dt;return}accT+=dt;accN++;if(accT<1500)return;
+        const avg=accT/accN,t=accT;accT=accN=0;
+        if(probe){const was=probe;probe=null;skip=was.skip;
+          if(avg>was.avg*.9){hold=holdLen;holdLen*=2;return}
+          cause=true;cheaper(clamp(17/was.avg,.3,.8));return}
+        if(hold>0){hold-=t;return}
+        if(avg>21){good=0;
+          if(upFrom){rays=upFrom.rays;skip=upFrom.skip;upFrom=null;upWait*=2;size()}
+          else if(cause)cheaper(clamp(17/avg,.3,.8));
+          else if(skip<3){probe={avg,skip};skip++}
+          else hold=holdLen}
+        else{cause=false;upFrom=null;
+          if(avg<17.6&&(skip>1||rays<calR*.99)&&(good+=t)>upWait){good=0;upFrom={rays,skip};if(skip>1)skip--;else{rays=Math.min(calR,rays*1.25);size()}}}};
       let prev=t0;
       const loop=now=>{raf=0;if(document.hidden||dead)return;heroFade();
-        if(!ready){bake(12);if(ready){t0=last=prev=now;d.classList.add('has-film')}}
-        else{adapt(now-prev);prev=now;draw(now,false)}
+        if(!ready){if(bake(12)){calibrate();ready=true;t0=last=prev=now;d.classList.add('has-film')}}
+        else{adapt(now-prev);prev=now;if(++tick%skip===0)draw(now,0)}
         raf=requestAnimationFrame(loop)};
       const start=()=>{if(!raf&&!document.hidden&&!dead){prev=last=performance.now();raf=requestAnimationFrame(loop)}};
       cv.addEventListener('webglcontextlost',e=>{e.preventDefault();dead=true;d.classList.remove('has-film')});
-      size();addEventListener('resize',()=>{size();if(!motion&&ready)draw(performance.now(),true)});
+      size();
       if(motion){
+        addEventListener('resize',size);
         document.addEventListener('visibilitychange',start);
         if(matchMedia('(hover: hover) and (pointer: fine)').matches){
           addEventListener('pointermove',e=>{tlx=e.clientX/innerWidth*2-1;tly=-(e.clientY/innerHeight*2-1)},{passive:true});
@@ -405,12 +467,16 @@ void main(){
         }
         heroFade();start();
       }else{
-        bake(1e4);
-        if(ready){d.classList.add('has-film');
-          let q=0;const still=()=>{q=0;draw(performance.now(),true)};
-          addEventListener('scroll',()=>{if(!q)q=requestAnimationFrame(still)},{passive:true});still()}
+        /* reduced motion: a still frame for wherever the page rests, one pass while it moves and more once it stops */
+        while(!bake(64)&&!dead);
+        if(!dead){calibrate();ready=true;d.classList.add('has-film');
+          let q=0,rf=0;const still=()=>{q=0;draw(performance.now(),1);clearTimeout(rf);rf=setTimeout(()=>{if(!dead)draw(performance.now(),2)},160)};
+          addEventListener('scroll',()=>{if(!q)q=requestAnimationFrame(still)},{passive:true});
+          addEventListener('resize',()=>{size();still()});still()}
       }
-    }
+    };
+    const wait=()=>{if(!compiled()){requestAnimationFrame(wait);return}if(linked())boot()};
+    wait();
   }
 }
 

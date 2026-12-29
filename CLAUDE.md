@@ -18,9 +18,9 @@ Motion leads the page but stays elegant: long, soft, scroll-led reveals (blur to
 that straightens and holds while the products pass, light that follows the pointer on cards, one short entrance on
 load under about 1.5 seconds, and one film behind the whole page: a continuous camera flight over a moonlit sea of clouds under stars, with
 physically lit volumetric clouds (shapes cut from baked cloud noise by a weather map, light absorbed and scattered,
-self-shadowed, edges glowing toward the light, a quarter of the rays traced each frame and the picture rebuilt from the
-last one so it stays sharp while it moves), raymarched live, where the scroll is the throttle and each section sets the
-camera's height, pitch, light, exposure and cloud cover, so the page plays
+self-shadowed, edges glowing toward the light, each frame blended with the last one so it stays clean while it moves,
+and the cloud resolution set by timing the device at start so the page never waits on the film), raymarched live,
+where the scroll is the throttle and each section sets the camera's height, pitch, light and exposure, so the page plays
 as one seamless shot that the pointer turns slightly. Scrolling glides with soft inertia on wheel and trackpad;
 section titles arrive like title cards and lists wipe in like credits. The navigation is locked for every Kleinefy page and project: the logo alone at the top left, growing on hover of
 the logo or the top of the page into a centred pill with the links symmetrically centred, and shrinking back to the

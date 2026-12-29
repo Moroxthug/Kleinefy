@@ -25,7 +25,7 @@ Three.js (https://threejs.org), Copyright 2010-2024 three.js authors, MIT, is ke
 
 The film in `draft/app.js` (the live cloud flight) is written from scratch and copies no code, with two exceptions
 named below. It follows published techniques: the cloud modelling (a Perlin-Worley shape volume, a weather map, detail
-erosion, tracing a quarter of the rays each frame and reprojecting the rest) from Andrew Schneider's talks on the
+erosion, blending each frame with the reprojected last one) from Andrew Schneider's talks on the
 clouds of Horizon Zero Dawn and Nubis (Guerrilla Games, SIGGRAPH 2015 and 2017); the energy-conserving scattering
 integration from Sebastien Hillaire (Frostbite, SIGGRAPH 2016); the octave approximation of multiple scattering from
 Wrenninge, Kulla and Lundqvist (SIGGRAPH 2013); interleaved gradient noise from Jorge Jimenez (SIGGRAPH 2014); and the
