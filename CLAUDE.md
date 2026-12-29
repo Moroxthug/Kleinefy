@@ -17,8 +17,8 @@ the manner of the best product companies: near-black ground, hairline structure,
 Motion leads the page but stays elegant: long, soft, scroll-led reveals (blur to sharp, rise, draw), a product window
 that straightens and holds while the products pass, light that follows the pointer on cards, one short entrance on
 load under about 1.5 seconds, and one film behind the whole page: a continuous camera flight over a moonlit sea of clouds under stars and the real Moon (its near side from NASA's Lunar Reconnaissance Orbiter map, with a soft bloom and no lens streak), with
-physically lit volumetric clouds (rounded heaps cut from baked cloud noise by a weather map, light absorbed and scattered,
-shadowed by themselves and by each other, edges glowing toward the light, over dark gaps and under a dark sky, never a milky haze; the clouds are traced into a picture of their own, blended with the
+physically lit volumetric clouds (one closed sea, as real cloud tops are: heaps and towers with billows at every scale, standing on a bed of cloud that fills the hollows, cut from baked cloud noise by a weather map, light absorbed and scattered,
+shadowed by themselves and by each other, edges glowing toward the light, shadowed cloud in the hollows and never empty gaps or smooth blobs, under a dark sky, never a milky haze, exposed like a night photograph so the words over it stay readable; the clouds are traced into a picture of their own, blended with the
 one before it, and on every frame a light pass redraws that picture for where the camera is now, with the sky, the
 stars and the light crisp behind it, so the camera moves at the display's full rate whatever the clouds cost; the
 picture's size, the number of frames it is traced over and the canvas size are set by timing the device at start,

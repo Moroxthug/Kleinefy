@@ -19,5 +19,8 @@ device the whole film stepped. The build after it traces the clouds into a pictu
 where needed, and redraws that picture for the camera on every frame, so the camera stays smooth whatever the clouds
 cost. That third build (commit 6b3753f) had soft lumps under a milky sky and a flat disc with a lens streak for a
 light; the build after it keeps the same machinery and changes the look: rounded heaps with shadows and dark gaps, a
-dark sky, the real Moon, and a wider lens on upright screens.
+dark sky, the real Moon, and a wider lens on upright screens. That fourth build (commit 36b827d) still read as
+separate smooth blobs over empty gaps; the build after it models the clouds on real footage of cloud tops: one
+closed sea, heaps and towers on a bed of cloud, billows carved at two scales, fine steps where a ray meets the
+surface, and night exposures per section.
 draft/real/index.html switches to filmed footage with data-sky="real" on the html element.

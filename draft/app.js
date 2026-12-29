@@ -78,12 +78,14 @@ if(motion&&matchMedia('(hover: hover) and (pointer: fine)').matches){
 }
 
 /* the film: one continuous flight over a moonlit sea of clouds, rendered live. The cloud shapes are cut from a baked
-   Perlin-Worley volume by a weather map: a deck of rounded heaps with towers, whose tops rise with the weather, edges
-   eroded by fine Worley detail and the finest billows shaded onto the surface (after Andrew Schneider's talks on
-   the clouds of Horizon Zero Dawn and Nubis, written from scratch). The flight path winds
+   Perlin-Worley volume by a weather map into one closed sea: heaps and towers whose tops rise with the weather,
+   standing on a bed of cloud that fills the hollows between them, their surface carved into billows by fine Worley
+   detail read at two scales, the finer one near the camera (after Andrew Schneider's talks on the clouds of
+   Horizon Zero Dawn and Nubis, written from scratch). The flight path winds
    through a valley between the towers, so the camera always has a view. Light is absorbed and scattered through the
-   cloud in octaves with a dual-lobe phase, so edges glow toward the light; four samples toward the light, the far
-   ones read with their own weather, give each point its shadow and let clouds shade each other; the sky lights the shadows from above (integration after Sebastien Hillaire, octaves after
+   cloud in octaves with a dual-lobe phase, so edges glow toward the light; four looks toward the light give each
+   point its shadow, the two near ones with the fine detail in them so billows shade themselves, the two far ones
+   read with their own weather so clouds shade each other, and two looks upward tell how much sky reaches a hollow; the sky lights the shadows from above (integration after Sebastien Hillaire, octaves after
    Wrenninge, Kulla and Lundqvist).
    The clouds are traced into a picture of their own, with their depth, and blended with the picture before it. What
    reaches the screen every frame is a cheap pass that looks each pixel up in that picture through the camera's
@@ -146,8 +148,8 @@ precision highp float;precision highp sampler3D;
 uniform vec2 uR,uJ,uSunH;uniform float uT,uFr,uF;uniform vec3 uRo,uWind,uSun,uSky,uLit;uniform mat3 uM;uniform vec4 uK;
 uniform sampler3D uS,uD;uniform sampler2D uW;
 layout(location=0) out vec4 o;layout(location=1) out vec4 o2;
-const float BOT=0.,TOP=2.4,FAR=26.,SIG=22.,SL=7.;
-float gH,gDl;
+const float BOT=0.,TOP=2.4,FAR=26.,SIG=24.,SL=7.;
+float gH;
 ${SKY}
 float hg(float c,float g){float g2=g*g,q=max(1.+g2-2.*g*c,1e-4);return .0795775*(1.-g2)/(q*sqrt(q));}
 /* the flight path: a winding line the towers keep clear of */
@@ -158,20 +160,32 @@ vec2 wx(vec3 p){
   float open=smoothstep(.8,3.2,abs(p.x-path(p.z)));
   return vec2(clamp(uK.x+(w.r-.5)*.9+(w.g-.5)*.5,0.,1.),mix(.3,mix(.3,1.,smoothstep(.36,.78,w.b)),open));
 }
-/* the shape volume is cut against the weather, tighter with height so tops round off; fine detail moves the surface */
-float dn(vec3 p,vec2 w,float lod,float det){
+/* the body of the clouds, before any fine detail: how far the shape volume stands above the weather's threshold at
+   this height. Heaps thin out toward their local top, and under them lies a bed that closes the sea everywhere, so
+   the hollows between heaps show cloud in shadow and never empty air. The fine detail only ever takes away, so
+   where this is not positive there is no cloud, and the march strides on it alone */
+float base(vec3 p,vec2 w,float lod){
   float h=(p.y-BOT)/(TOP-BOT);
-  if(h<=0.||h>=1.)return 0.;
   gH=h/w.y;
-  float c=w.x*smoothstep(0.,.07,h)*pow(max(1.-gH,1e-5),.42);
-  c=max(c,min(w.x+.45,.97)*smoothstep(0.,.03,h)*(1.-clamp((h-.02)/(mix(.3,.6,smoothstep(.3,.75,w.y))-.02),0.,1.)));
-  if(c<.015)return 0.;
-  vec3 q=p+uWind;
-  float b=textureLod(uS,q*vec3(.23,.18,.23),lod+1.5*smoothstep(.45,.85,gH)).r,thr=1.-c;
-  if(b<=thr)return 0.;
-  if(det>0.){float hf=textureLod(uD,q*1.3+vec3(b*.55,-uT*.025-b*.4,b*.3),lod+gDl).r;b-=mix(hf,1.-hf,clamp(h*5.,0.,1.))*.32*det;}
-  return clamp((b-thr)/mix(.1,.2,c),0.,1.);
+  if(h<=0.||gH>=1.)return -1.;
+  float c=max(min(w.x+.32,1.)*pow(1.-gH,.45),1.3*(1.-smoothstep(.04,.17,h)))*smoothstep(0.,.03,h);
+  if(c<.02)return -1.;
+  return textureLod(uS,(p+uWind)*vec3(.23,.13,.23),lod+.8*smoothstep(.6,.95,gH)).r-1.+c;
 }
+/* the surface: the fine volume carves billows into the body, puffed outward above and wispy at the foot, and near
+   the camera a second, finer reading carves smaller billows into those. Tops are crisp, feet are soft */
+float dens(vec3 p,float e,float t,float fz){
+  vec3 q=p+uWind;float k=clamp((p.y-BOT)*(7./(TOP-BOT)),0.,1.);
+  float hf=textureLod(uD,q*1.25+vec3(0.,-uT*.02,0.),clamp(log2(t*.17),0.,4.)).r;
+  e-=mix(hf,1.-hf,k)*.34*(.5+.5*k);
+  if(e<=0.)return 0.;
+  float fa=fz*clamp(1.7-t*.35,0.,1.),h2=.42;
+  if(fa>0.)h2=mix(h2,1.-textureLod(uD,q*4.3+vec3(.37,-uT*.035,.61),clamp(log2(t*.52),0.,4.)).r,fa);
+  e-=h2*.1;
+  return clamp(e/(mix(.13,.05,smoothstep(.15,.6,gH))+.09*smoothstep(.8,1.,gH)),0.,1.);
+}
+/* the body's density without its fine detail, for looks too far off to need it */
+float soft(float e){return clamp((e-.19)/.14,0.,1.);}
 void main(){
   vec2 fc=gl_FragCoord.xy;
   vec3 rd=normalize(uM*vec3((2.*(fc+uJ)-uR)/uR.y,uF));
@@ -186,38 +200,62 @@ void main(){
     /* the phase terms of the scattering octaves, once for the ray */
     float pA=hg(cosT,.94)*.1+mix(hg(cosT,.72),hg(cosT,-.22),.32),pB=.5*mix(hg(cosT,.36),hg(cosT,-.11),.32),pC=.25*mix(hg(cosT,.18),hg(cosT,-.055),.32);
     float t=t0+max(.1,t0*.05)*n;
-    /* long strides through clear air; on meeting cloud, one stride back and short steps through it. Where a
-       short step crosses into cloud the crossing is closed in on, so the first sample sits on the surface and not
-       wherever the dither put it: the surface then holds still from frame to frame and keeps its fine shading */
-    int gap=9;float back=0.;
-    for(int i=0;i<96;i++){
-      if(t>t1||T<.04)break;
-      float dc=max(.09,t*.05),dt=max(.045,t*.03);
+    /* long strides through clear air, longer still well above the tops. When a stride lands inside a body the
+       place it went in is searched for; from there the steps are fine, through whatever the detail has carved
+       away, until the first cloud, and that crossing is closed in on, so the first sample sits on the surface
+       and not wherever the dither put it. Through the cloud the steps start as fine as the picture can show and
+       lengthen as the light of the ray is used up: the samples sit where the picture is made */
+    int gap=9;float last=0.,st=0.,lf=-1.,am=1.,emp=0.;
+    for(int i=0;i<110;i++){
+      if(t>t1||T<.03)break;
       vec3 pos=uRo+rd*t;
-      float lod=clamp(log2(max(t,.01)*.2),0.,3.),det=clamp(1.7-t*.17,0.,1.);
-      gDl=clamp(log2(dt*24.),0.,4.)-lod;
+      float tt=max(t,.05),lod=clamp(log2(tt*.14),0.,3.),sf=max(.022,t*.009);
       vec2 w=wx(pos);
-      float d=dn(pos,w,lod,det);
-      if(d>.002&&gap>4){gap=0;back=0.;t=max(t-dc,t0);}
-      else if(d>.002){
-        if(back>0.){float a=t-back;for(int k=0;k<3;k++){float m=.5*(a+t);if(dn(uRo+rd*m,w,lod,det)>.002)t=m;else a=m;}
-          pos=uRo+rd*t;d=max(dn(pos,w,lod,det),.004);}
-        gap=0;back=0.;
-        float hr=clamp(gH,0.,1.);
-        /* four samples toward the light, each further than the last: the near ones give the surface its relief,
-           the far ones, read with their own weather, the shadows that clouds lay on each other */
-        vec3 p3=pos+uSun*.45,p4=pos+uSun*1.05;
-        float ld=dn(pos+uSun*.06,w,lod,0.)*.11+dn(pos+uSun*.19,w,lod+.5,0.)*.18+dn(p3,wx(p3),lod+1.,0.)*.36+dn(p4,wx(p4),lod+2.,0.)*.75;
-        /* the finest billows are too small to march through: they are read once more, finer, and only shade the
-           surface, the way a bump shades a wall */
-        if(t<9.){vec3 qf=(pos+uWind)*3.3;ld=max(ld+(textureLod(uD,qf+vec3(d*.3,-uT*.02,0.),clamp(log2(t*.9),0.,3.)).r-.56)*.3*clamp(1.5-t*.17,0.,1.),0.);}
-        float Ls=exp(-ld*SL)*pA+exp(-ld*SL*.36)*pB+exp(-ld*SL*.13)*pC;
-        vec3 lum=uLit*(Ls*15.)+uSky*(.05+.4*hr*hr)+vec3(.002);
-        lum=mix(lum,hz,1.-exp(-uK.y*t*t));
-        float Ts=exp(-d*SIG*dt),wg=T*(1.-Ts);
-        L+=wg*lum;ds+=wg*t;ws+=wg;T*=Ts;
-        t+=dt;
-      }else{gap++;back=gap>4?dc:dt;t+=back;}
+      float e=base(pos,w,lod);
+      if(e<=0.){
+        st=0.;emp=0.;
+        float s=sf*1.6;
+        if(++gap>3){
+          s=max(.1,t*.05);
+          float cl=pos.y-BOT-(TOP-BOT)*w.y-.05;
+          if(cl>0.)s=max(s,min(rd.y<0.?cl*.6/max(-rd.y,.1):.6,.6));
+        }
+        last=s;t+=s;continue;
+      }
+      if(gap>3){
+        float a=t-last,bq=t;
+        for(int k=0;k<4;k++){float m=.5*(a+bq);vec3 pm=uRo+rd*m;if(base(pm,wx(pm),lod)>0.)bq=m;else a=m;}
+        t=max(a,t0);gap=0;last=0.;st=0.;emp=0.;continue;
+      }
+      gap=0;
+      float d=dens(pos,e,tt,1.);
+      if(d<=.002){st=0.;last=sf*(1.+.35*emp);emp=min(emp+1.,8.);t+=last;continue;}
+      if(st==0.){
+        if(last>0.){float a=t-last,bq=t;
+          for(int k=0;k<2;k++){float m=.5*(a+bq);vec3 pm=uRo+rd*m;float em=base(pm,w,lod);if(em>0.&&dens(pm,em,tt,1.)>.002)bq=m;else a=m;}
+          t=bq;}
+        st=sf*.7;t+=.5*st;last=0.;emp=0.;lf=-1.;continue;
+      }
+      float hr=clamp(gH,0.,1.);
+      if(lf<0.){
+        /* once for this stretch of cloud: two looks far toward the light, each read with its own weather, for
+           the shadows that clouds lay on each other, and two looks straight up for how much sky reaches here */
+        vec3 p3=pos+uSun*.42,p4=pos+uSun;
+        lf=soft(base(p3,wx(p3),lod+1.))*.45+soft(base(p4,wx(p4),lod+2.))*.75;
+        am=exp(-(soft(base(pos+vec3(0.,.2,0.),w,lod+1.))*.3+soft(base(pos+vec3(0.,.55,0.),w,lod+2.))*.5)*3.2);
+      }
+      /* at every step, two looks close toward the light with the fine detail in them: the billows shade themselves */
+      vec3 p1=pos+uSun*.05,p2=pos+uSun*.15;
+      float e1=base(p1,w,lod),e2=base(p2,w,lod);
+      float ld=lf+(e1>0.?dens(p1,e1,tt,1.):0.)*.09+(e2>0.?dens(p2,e2,tt,0.):0.)*.13;
+      float Ls=exp(-ld*SL)*pA+exp(-ld*SL*.36)*pB+exp(-ld*SL*.13)*pC;
+      /* the moon's light through the cloud, the light the lit clouds all around throw back into the shadows, and
+         the sky's own blue from above */
+      vec3 lum=uLit*(Ls*6.5+.16*mix(.55,1.,am))+uSky*(am*(.25+.8*hr))+vec3(.002);
+      lum=mix(lum,hz,1.-exp(-uK.y*t*t));
+      float Ts=exp(-d*SIG*st),wg=T*(1.-Ts);
+      L+=wg*lum;ds+=wg*t;ws+=wg;T*=Ts;
+      float sn=min(st*1.35,max(.08,t*.04));t+=.5*(st+sn);st=sn;
     }
   }
   o=vec4(sqrt(min(max(L,0.),8.)/8.),clamp(T,0.,1.));
@@ -386,7 +424,7 @@ void main(){
       let tgts=[],A=null;
       /* camera keys per section: height, pitch, light elevation, exposure, darkening behind text, haze, sky tint,
          light tint */
-      const KEYS=[[2.1,0,.32,.29,.6,.004,.13,.175,.46,1,.97,1.06],[1.7,-.1,.36,.22,.2,.008,.11,.145,.36,.97,.96,1.08],[1.15,-.03,.4,.13,0,.02,.07,.1,.26,.85,.95,1.08],[1.2,.14,.45,.16,.3,.012,.1,.135,.36,1,.93,1.1],[1.0,.04,.45,.12,.25,.03,.07,.1,.25,.85,.92,1.1],[2.5,-.12,.3,.26,.5,.004,.15,.2,.5,1.03,1,1.1]],NK=12;
+      const KEYS=[[2.1,0,.32,.2,.6,.004,.13,.175,.46,1,.97,1.06],[1.7,-.1,.36,.13,.35,.008,.11,.145,.36,.97,.96,1.08],[1.15,-.03,.4,.09,.3,.02,.07,.1,.26,.85,.95,1.08],[1.2,.14,.45,.1,.35,.012,.1,.135,.36,1,.93,1.1],[1.0,.04,.45,.09,.35,.03,.07,.1,.25,.85,.92,1.1],[2.5,-.12,.3,.18,.5,.004,.15,.2,.5,1.03,1,1.1]],NK=12;
       const scenes=$$('[data-scene]').map(el=>({el,k:+el.dataset.scene}));
       const target=()=>{const mid=innerHeight/2,acc=new Array(NK).fill(0);let sw=0;
         scenes.forEach(s=>{const b=s.el.getBoundingClientRect();const cc=Math.max(b.top,Math.min(mid,b.bottom));const dist=Math.abs(cc-mid)/innerHeight;const w=Math.exp(-dist*dist*14);sw+=w;KEYS[s.k].forEach((v,i)=>acc[i]+=v*w)});
