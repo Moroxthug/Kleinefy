@@ -68,108 +68,199 @@ if(motion&&matchMedia('(hover: hover) and (pointer: fine)').matches){
     e.preventDefault();glide.to(el.getBoundingClientRect().top+scrollY);history.replaceState(null,'',id)});
 }
 
-/* the film: one continuous flight through a volumetric cloudscape, raymarched live behind the page. The scroll is
-   the camera's throttle: it carries it forward and, section by section, sets its height, its pitch, where the sun
-   sits and how bright the frame is. It opens above a sea of clouds at a low sun, skims the tops, sinks into fog for
-   the products, drops below the deck for the approach and rises into first light for the call. The pointer turns
-   the camera a little. Resolution adapts to keep the frame rate; it pauses in a hidden tab. */
+/* the film: one continuous flight through volumetric clouds, rendered the way film and game skies are. Light is
+   absorbed and scattered through the cloud (Beer-Lambert transmittance, a two-lobe Henyey-Greenstein phase so edges
+   glow toward the sun, a powder term for dark cores), each sample marches toward the sun for self-shadowing, and the
+   sky lights the shadows from above. Every frame jitters its rays and blends into the last, so the picture settles
+   clean and moves fluidly; a full-resolution pass adds light shafts and a lens streak when the sun shows through, and
+   fine grain. The scroll is the throttle; each section sets height, pitch, sun, exposure and colour. */
 {
   const cv=document.getElementById('film'),hero=document.querySelector('.hero'),inner=document.querySelector('.hero-in');
   const gl=cv&&cv.getContext('webgl',{antialias:false,premultipliedAlpha:false,alpha:false,powerPreference:'high-performance'});
   if(gl){
     const vs='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
-    const fs=`precision highp float;
-uniform vec2 uR,uL;uniform float uT;uniform sampler2D uN;uniform vec3 uCam,uSky,uLit;uniform vec4 uK;
+    const fsC=`precision highp float;
+uniform vec2 uR,uL,uJ;uniform float uT,uBlend,uRoll;uniform sampler2D uN,uPrev;uniform vec3 uCam,uSky,uLit;uniform vec4 uK;
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
-/* 3D value noise from one lookup in a 2D table whose second channel is the first shifted by (37,17) */
 float noise(vec3 x){vec3 p=floor(x),f=fract(x);f=f*f*(3.-2.*f);
-  vec2 uv=p.xy+vec2(37.,17.)*p.z+f.xy;vec2 rg=texture2D(uN,(uv+.5)/256.).yx;return mix(rg.x,rg.y,f.z)*2.-1.;}
-float map(vec3 p){
-  vec3 q=p+vec3(uT*.035,uT*.006,-uT*.07);
-  float slab=smoothstep(-.1,.35,p.y)*smoothstep(1.45,.75,p.y);
-  float f=.5*noise(q*.55)+.25*noise(q*1.17)+.125*noise(q*2.41)+.0625*noise(q*5.03)+.031*noise(q*10.3+uT*.05);
-  return clamp(1.8*f+slab*1.25-.64,0.,1.);
+  vec2 uv=p.xy+vec2(37.,17.)*p.z+f.xy;vec2 rg=texture2D(uN,(uv+.5)/256.).yx;return mix(rg.x,rg.y,f.z);}
+float hg(float c,float g){float g2=g*g;return .0795775*(1.-g2)/pow(1.+g2-2.*g*c,1.5);}
+const float BOT=0.,TOP=1.4;
+vec3 wind(vec3 p){return p+vec3(uT*.03,0.,-uT*.06);}
+/* cumulus: flat bases, rounded billowing tops, edges eroded by fine detail near the camera */
+float dens(vec3 p,float detail){
+  float hh=clamp((p.y-BOT)/(TOP-BOT),0.,1.);
+  vec3 q=wind(p);
+  float shape=.53*noise(q*.38)+.29*noise(q*.81)+.18*noise(q*1.73);
+  float grad=smoothstep(0.,.1,hh)*smoothstep(1.,.35,hh);
+  float d=(shape*grad-.26)/.74;
+  if(d<=0.)return 0.;
+  if(detail>0.){float de=.62*noise(q*4.1+vec3(0.,uT*.02,0.))+.38*noise(q*8.7);d-=(1.-de)*.32*detail*(1.-d);}
+  return clamp(d*1.6,0.,1.);
+}
+vec3 skyb(vec3 rd){
+  vec3 s=uSky*mix(.05,.0018,smoothstep(0.,.5,rd.y));
+  s+=uSky*.8*exp(-abs(rd.y-.01)*10.);
+  return mix(s,uSky*.01,smoothstep(-.02,-.35,rd.y));
+}
+vec3 skyc(vec3 rd,vec3 sun){
+  float sd=clamp(dot(rd,sun),0.,1.);
+  vec3 s=uSky*mix(.05,.0018,smoothstep(0.,.5,rd.y));
+  s+=uSky*.8*exp(-abs(rd.y-.01)*10.)+vec3(.35,.3,.9)*.01*exp(-abs(rd.y-.16)*4.);
+  s=mix(s,uSky*.01,smoothstep(-.02,-.35,rd.y));
+  s+=uLit*(pow(sd,2600.)*2.6+hg(dot(rd,sun),.8)*.012+pow(sd,7.)*.03);
+  return s;
 }
 void main(){
-  vec2 p=(2.*gl_FragCoord.xy-uR)/uR.y;vec2 uv=gl_FragCoord.xy/uR;
-  float rl=sin(uT*.09)*.03+uL.x*.025;p=mat2(cos(rl),-sin(rl),sin(rl),cos(rl))*p;
+  vec2 fc=gl_FragCoord.xy+uJ;
+  vec2 p=(2.*fc-uR)/uR.y;vec2 uv=gl_FragCoord.xy/uR;
+  float rl=uRoll;p=mat2(cos(rl),-sin(rl),sin(rl),cos(rl))*p;
   float yaw=uL.x*.09,pit=uCam.z+uL.y*.05;
-  vec3 ro=vec3(sin(uT*.04)*.2,uCam.y+sin(uT*.07)*.03,uCam.x);
+  vec3 ro=vec3(sin(uT*.04)*.2,uCam.y,uCam.x);
   vec3 fw=normalize(vec3(sin(yaw),sin(pit),cos(yaw)));
   vec3 rt=normalize(cross(vec3(0.,1.,0.),fw)),up=cross(fw,rt);
   vec3 rd=normalize(p.x*rt+p.y*up+1.7*fw);
   vec3 sun=normalize(vec3(.62,uK.x,1.));
-  float sd=clamp(dot(rd,sun),0.,1.);
-  vec3 sky=uSky*mix(.045,.0015,smoothstep(0.,.5,rd.y));
-  sky+=uSky*.8*exp(-abs(rd.y-.01)*10.)+vec3(.35,.3,.9)*.01*exp(-abs(rd.y-.16)*4.);
-  sky=mix(sky,uSky*.008,smoothstep(-.02,-.35,rd.y));
-  sky+=uLit*(pow(sd,3000.)*2.2+pow(sd,90.)*.1+pow(sd,8.)*.035);
-  vec4 sum=vec4(0.);
-  float t=.05,tmax=16.;bool go=true;
-  if(ro.y>1.5){if(rd.y>=0.)go=false;else t=(1.5-ro.y)/rd.y;}
-  else if(ro.y<-.15){if(rd.y<=0.)go=false;else t=(-.15-ro.y)/rd.y;}
-  if(t>tmax)go=false;
-  t+=.07*hash(gl_FragCoord.xy+fract(uT*3.1)*61.);
-  if(go)for(int i=0;i<84;i++){
-    vec3 pos=ro+t*rd;
-    if(sum.a>.97||t>tmax||(pos.y>1.55&&rd.y>0.)||(pos.y<-.2&&rd.y<0.))break;
-    float den=map(pos);
-    if(den>.01){
-      float dif=clamp((den-map(pos+.3*sun))/.5,0.,1.);
-      vec3 lin=uSky*.11+uLit*dif*(1.2+2.4*pow(sd,7.));
-      vec3 c=mix(vec3(1.),mix(vec3(.1,.105,.14),uSky*.6,.65),den)*lin;
-      c=mix(c,sky,1.-exp(-uK.w*t*t));
-      float a=den*.5;
-      sum+=vec4(c*a,a)*(1.-sum.a);
+  float cosT=dot(rd,sun);
+  vec3 sky=skyc(rd,sun);
+  vec3 L=vec3(0.);float T=1.,dsum=0.,wsum=0.;
+  float t0=0.,t1=16.;
+  if(abs(rd.y)>1e-4){float ta=(BOT-ro.y)/rd.y,tb=(TOP-ro.y)/rd.y;t0=max(min(ta,tb),0.);t1=min(max(ta,tb),16.);}
+  else if(ro.y<BOT||ro.y>TOP)t1=-1.;
+  if(t1>t0){
+    float dt=clamp((t1-t0)/44.,.035,.4);
+    float t=t0+dt*hash(fc*1.37+fract(uT*1.7)*53.);
+    float ph=mix(hg(cosT,.62),hg(cosT,-.25),.3);
+    for(int i=0;i<60;i++){
+      if(t>t1||T<.015)break;
+      vec3 pos=ro+rd*t;
+      float d=dens(pos,t<5.?1.:0.);
+      if(d>.002){
+        float ld=0.,ls=.1;vec3 lp=pos;
+        for(int k=0;k<5;k++){lp+=sun*ls;ld+=dens(lp,0.)*ls;ls*=1.7;}
+        float lT=exp(-ld*6.)*.85+exp(-ld*1.5)*.15;
+        float powder=1.-exp(-d*10.);
+        float hh=clamp((pos.y-BOT)/(TOP-BOT),0.,1.);
+        vec3 amb=uSky*mix(.5,2.4,hh)*1.25+vec3(.012);
+        vec3 S=(uLit*lT*(ph*20.+.35)*mix(.5,1.,powder)+amb)*d;
+        float ext=d*6.;
+        float Ts=exp(-ext*dt);
+        vec3 Si=(S-S*Ts)/max(ext,1e-4);
+        L+=T*Si;dsum+=t*T*(1.-Ts);wsum+=T*(1.-Ts);T*=Ts;
+      }
+      t+=dt;
     }
-    t+=max(.045,.042*t);
   }
-  vec3 col=sky*(1.-sum.a)+sum.rgb;
-  col+=uLit*pow(sd,6.)*.05;
+  float depth=wsum>0.?dsum/wsum:16.;
+  vec3 col=L+T*sky;
+  vec3 haze=skyb(normalize(vec3(rd.x,max(rd.y,.0)*.3,rd.z)))+uLit*pow(clamp(cosT,0.,1.),7.)*.03;
+  col=mix(col,haze,(1.-exp(-uK.w*depth*depth))*(1.-T*.6));
   col*=uK.y;
-  col=col/(1.+col);col=pow(col,vec3(.52));
-  col*=1.-smoothstep(.55,1.5,length((uv-.5)*vec2(1.,1.15)));
-  col*=1.-uK.z*exp(-pow(length((uv-vec2(.5,.56))*vec2(1.3,2.2)),2.)*2.);
-  col+=(hash(gl_FragCoord.xy+fract(uT*7.)*91.)-.5)*.022;
-  gl_FragColor=vec4(max(col,0.),1.);
+  col=(col*(2.51*col+.03))/(col*(2.43*col+.59)+.14);
+  col=pow(clamp(col,0.,1.),vec3(.4545));
+  vec3 prev=clamp(texture2D(uPrev,uv).rgb,col-.045,col+.045);
+  gl_FragColor=vec4(mix(prev,col,uBlend),1.);
+}`;
+    const fsB=`precision highp float;
+uniform vec2 uR,uSun;uniform float uT,uFlare,uPocket;uniform sampler2D uC;
+float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+void main(){
+  vec2 uv=gl_FragCoord.xy/uR;
+  vec3 c=texture2D(uC,uv).rgb;
+  if(uFlare>.002){
+    float vis=smoothstep(.25,.75,dot(texture2D(uC,clamp(uSun,0.,1.)).rgb,vec3(.333)));
+    float f=uFlare*vis;
+    if(f>.002){
+      vec2 dl=(uv-uSun)/18.;vec2 s=uv-dl*hash(gl_FragCoord.xy+fract(uT)*13.);float dec=1.;vec3 acc=vec3(0.);
+      for(int i=0;i<18;i++){s-=dl;acc+=max(texture2D(uC,s).rgb-.55,0.)*dec;dec*=.9;}
+      c+=acc*.05*f*vec3(.92,.94,1.);
+      vec2 d=uv-uSun;d.x*=uR.x/uR.y;
+      c+=vec3(.55,.63,1.)*exp(-abs(d.y)*110.)*exp(-abs(d.x)*1.6)*.1*f;
+      c+=vec3(.6,.66,1.)*exp(-length(d+d*1.6)*18.)*.05*f+vec3(.5,.55,1.)*exp(-length(d*-1.+vec2(0.,0.)+d*2.2)*30.)*.03*f;
+    }
+  }
+  c*=1.-smoothstep(.55,1.5,length((uv-.5)*vec2(1.,1.15)));
+  c*=1.-uPocket*exp(-pow(length((uv-vec2(.5,.56))*vec2(1.3,2.2)),2.)*2.);
+  c+=(hash(gl_FragCoord.xy+fract(uT*7.)*91.)-.5)*.02;
+  gl_FragColor=vec4(max(c,0.),1.);
 }`;
     const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)){console.warn(gl.getShaderInfoLog(o));return null}return o};
-    const a=sh(gl.VERTEX_SHADER,vs),b=sh(gl.FRAGMENT_SHADER,fs);
-    if(a&&b){
-      const pr=gl.createProgram();gl.attachShader(pr,a);gl.attachShader(pr,b);gl.linkProgram(pr);gl.useProgram(pr);
+    const mk=fs=>{const a=sh(gl.VERTEX_SHADER,vs),b=sh(gl.FRAGMENT_SHADER,fs);if(!a||!b)return null;const pr=gl.createProgram();gl.attachShader(pr,a);gl.attachShader(pr,b);gl.bindAttribLocation(pr,0,'p');gl.linkProgram(pr);return gl.getProgramParameter(pr,gl.LINK_STATUS)?pr:null};
+    const PC=mk(fsC),PB=mk(fsB);
+    if(PC&&PB){
       const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
-      const loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
-      /* the noise table: random red, green is red shifted by (37,17) so one bilinear lookup gives two z-slices */
+      gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+      /* noise table: random red, green is red shifted by (37,17): one bilinear lookup gives two z-slices */
       const N=256,R=new Uint8Array(N*N),tex=new Uint8Array(N*N*4);let sd=1337;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
       for(let i=0;i<N*N;i++)R[i]=rnd()*256|0;
-      for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=(y*N+x)*4;tex[i]=R[y*N+x];tex[i+1]=R[((y-17)&255)*N+((x-37)&255)];tex[i+2]=0;tex[i+3]=255}
-      const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,N,N,0,gl.RGBA,gl.UNSIGNED_BYTE,tex);
-      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);
-      const U=k=>gl.getUniformLocation(pr,k),uR=U('uR'),uT=U('uT'),uL=U('uL'),uCam=U('uCam'),uK=U('uK'),uSky=U('uSky'),uLit=U('uLit');gl.uniform1i(U('uN'),0);
-      /* camera keys per section: height, pitch, sun elevation, exposure, darkening behind text, haze */
-      /* then the colour grade: sky tint, light tint */
-      const KEYS=[[2.35,-.17,.05,.62,.45,.012,.10,.12,.40,1,.95,1.08],[1.6,-.08,.07,.5,.1,.016,.09,.10,.34,.95,.95,1.1],[.72,-.02,.12,.28,0,.05,.03,.13,.24,.82,.96,1.1],[-.55,.17,.18,.5,0,.02,.17,.08,.36,1,.9,1.12],[.38,.02,.2,.26,0,.06,.05,.09,.24,.85,.92,1.1],[2.7,-.1,.035,.8,.32,.01,.22,.2,.58,1.05,1,1.12]];
+      for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=(y*N+x)*4;tex[i]=R[y*N+x];tex[i+1]=R[((y-17)&255)*N+((x-37)&255)];tex[i+3]=255}
+      const mkTex=(w,h,type,data)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,type,data||null);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+        const wrap=data?gl.REPEAT:gl.CLAMP_TO_EDGE;gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,wrap);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,wrap);return t};
+      const noiseTex=mkTex(N,N,gl.UNSIGNED_BYTE,tex);
+      /* accumulation targets: half float where the device can render and filter it, bytes otherwise */
+      const hf=gl.getExtension('OES_texture_half_float'),hfl=gl.getExtension('OES_texture_half_float_linear');
+      let accType=gl.UNSIGNED_BYTE;
+      if(hf&&hfl){const t=mkTex(4,4,hf.HALF_FLOAT_OES),f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);
+        if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE)accType=hf.HALF_FLOAT_OES;gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.deleteTexture(t);gl.deleteFramebuffer(f)}
+      let tgts=[];
+      const UC=k=>gl.getUniformLocation(PC,k),UB=k=>gl.getUniformLocation(PB,k);
+      const c={R:UC('uR'),L:UC('uL'),J:UC('uJ'),T:UC('uT'),Bl:UC('uBlend'),Ro:UC('uRoll'),N:UC('uN'),P:UC('uPrev'),Cam:UC('uCam'),Sky:UC('uSky'),Lit:UC('uLit'),K:UC('uK')};
+      const bU={R:UB('uR'),Sun:UB('uSun'),T:UB('uT'),F:UB('uFlare'),Po:UB('uPocket'),C:UB('uC')};
+      /* camera keys per section: height, pitch, sun elevation, exposure, darkening behind text, haze, sky tint, light tint */
+      const KEYS=[[2.2,-.13,.035,.36,.42,.0045,.10,.12,.40,1,.95,1.08],[1.75,-.08,.08,.28,.1,.014,.09,.10,.34,.95,.95,1.1],[.75,-.02,.13,.15,0,.04,.03,.13,.24,.82,.96,1.1],[-.6,.17,.2,.3,0,.016,.17,.08,.36,1,.9,1.12],[.4,.02,.22,.14,0,.05,.05,.09,.24,.85,.92,1.1],[2.75,-.1,.04,.42,.3,.0045,.22,.2,.58,1.05,1,1.12]];
       const scenes=$$('[data-scene]').map(el=>({el,k:+el.dataset.scene}));
       const target=()=>{const mid=innerHeight/2,acc=new Array(12).fill(0);let sw=0;
-        scenes.forEach(s=>{const r=s.el.getBoundingClientRect();const c=Math.max(r.top,Math.min(mid,r.bottom));const dist=Math.abs(c-mid)/innerHeight;const w=Math.exp(-dist*dist*14);sw+=w;KEYS[s.k].forEach((v,i)=>acc[i]+=v*w)});
+        scenes.forEach(s=>{const r=s.el.getBoundingClientRect();const cc=Math.max(r.top,Math.min(mid,r.bottom));const dist=Math.abs(cc-mid)/innerHeight;const w=Math.exp(-dist*dist*14);sw+=w;KEYS[s.k].forEach((v,i)=>acc[i]+=v*w)});
         return sw>0?acc.map(x=>x/sw):KEYS[0].slice()};
-      let W=0,H=0,raf=0,t0=performance.now(),last=t0,lx=0,ly=0,tlx=0,tly=0,pose=target(),travel=0,scale=innerWidth<700?.55:.75,ema=16,acc=0;
-      const size=()=>{W=Math.max(2,Math.round(innerWidth*scale));H=Math.max(2,Math.round(innerHeight*scale));cv.width=W;cv.height=H;gl.viewport(0,0,W,H)};
+      let W=0,H=0,CW=0,CH=0,raf=0,t0=performance.now(),last=t0,lx=0,ly=0,tlx=0,tly=0,pose=target(),travel=0,scale=innerWidth<700?.5:.6,ema=16,accT=0,cur=0,fresh=true,frame=0;
+      const size=()=>{const dpr=Math.min(devicePixelRatio||1,2);CW=Math.round(innerWidth*dpr);CH=Math.round(innerHeight*dpr);cv.width=CW;cv.height=CH;
+        W=Math.max(2,Math.round(innerWidth*scale));H=Math.max(2,Math.round(innerHeight*scale));
+        tgts.forEach(g=>{gl.deleteTexture(g.t);gl.deleteFramebuffer(g.f)});
+        tgts=[0,1].map(()=>{const t=mkTex(W,H,accType),f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);return{t,f}});
+        gl.bindFramebuffer(gl.FRAMEBUFFER,null);fresh=true};
       const progress=()=>{const m=document.documentElement.scrollHeight-innerHeight;return m>0?scrollY/m:0};
       const heroFade=()=>{const r=hero.getBoundingClientRect(),s=clamp(-r.top/(r.height*.85),0,1);
         inner.style.transform='translate3d(0,'+(-s*80).toFixed(1)+'px,0)';inner.style.opacity=(1-s*1.25).toFixed(3);inner.style.filter=s>.01?'blur('+(s*10).toFixed(2)+'px)':'none'};
+      const HAL=[[.5,.333],[.25,.667],[.75,.111],[.125,.444],[.625,.778],[.375,.222],[.875,.556],[.0625,.889]];
       const draw=(now,still)=>{const dt=Math.min(.1,Math.max(0,(now-last)/1000));last=now;
-        const tg=target(),k=still?1:1-Math.exp(-dt*2.2);for(let i=0;i<12;i++)pose[i]+=(tg[i]-pose[i])*k;
-        const tt=progress()*20;travel+=still?tt-travel:(tt-travel)*(1-Math.exp(-dt*4));
+        const tg=target(),k=still?1:1-Math.exp(-dt*2.2),before=pose.slice(0,3);for(let i=0;i<12;i++)pose[i]+=(tg[i]-pose[i])*k;
+        const tt=progress()*20,pt=travel;travel+=still?tt-travel:(tt-travel)*(1-Math.exp(-dt*4));
         lx+=(tlx-lx)*(1-Math.exp(-dt*3));ly+=(tly-ly)*(1-Math.exp(-dt*3));
         const time=still?30:(now-t0)/1000+30;
-        gl.uniform2f(uR,W,H);gl.uniform1f(uT,time);gl.uniform2f(uL,lx,ly);
-        gl.uniform3f(uCam,travel+time*.14,pose[0]+Math.sin(time*.13)*.04,pose[1]+Math.sin(time*.07)*.012);gl.uniform3f(uSky,pose[6],pose[7],pose[8]);gl.uniform3f(uLit,pose[9],pose[10],pose[11]);gl.uniform4f(uK,pose[2],pose[3],pose[4],pose[5]);
+        /* the opening shot: the camera starts tilted up into the dark sky and tilts down onto the cloud sea as the light comes up */
+        const io=still?1:ease(clamp((now-t0)/3200,0,1));
+        const camY=pose[0]+(1-io)*.5+(still?0:Math.sin(time*.13)*.04),pitch=pose[1]+(1-io)*.42+(still?0:Math.sin(time*.07)*.012),expo=pose[3]*(.15+.85*io);
+        const roll=(still?0:Math.sin(time*.09)*.03)+lx*.025;
+        const motionAmt=Math.abs(travel-pt)*3+Math.abs(pose[0]-before[0])*6+Math.abs(pose[1]-before[1])*20+(1-io)*.3;
+        const blend=fresh||still?1:clamp(.2+motionAmt*2.5,.2,.85);fresh=false;
+        const j=HAL[frame++%8];
+        /* pass one: clouds into the accumulation target, blended with the previous frame */
+        const src=tgts[cur],dst=tgts[1-cur];
+        gl.bindFramebuffer(gl.FRAMEBUFFER,dst.f);gl.viewport(0,0,W,H);gl.useProgram(PC);
+        gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,noiseTex);gl.uniform1i(c.N,0);
+        gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,src.t);gl.uniform1i(c.P,1);
+        gl.uniform2f(c.R,W,H);gl.uniform2f(c.L,lx,ly);gl.uniform2f(c.J,still?0:j[0]-.5,still?0:j[1]-.5);gl.uniform1f(c.T,time);gl.uniform1f(c.Bl,blend);gl.uniform1f(c.Ro,roll);
+        gl.uniform3f(c.Cam,travel+time*.14,camY,pitch);gl.uniform3f(c.Sky,pose[6],pose[7],pose[8]);gl.uniform3f(c.Lit,pose[9],pose[10],pose[11]);
+        gl.uniform4f(c.K,pose[2],expo,pose[4],pose[5]);
+        gl.drawArrays(gl.TRIANGLE_STRIP,0,4);cur=1-cur;
+        /* where the sun lands on screen, for the shafts and the streak */
+        const yaw=lx*.09,pit=pitch+ly*.05,fw=[Math.sin(yaw),Math.sin(pit),Math.cos(yaw)],fl=Math.hypot(...fw);fw.forEach((v,i)=>fw[i]=v/fl);
+        const rt=[fw[2],0,-fw[0]],rl=Math.hypot(...rt);rt.forEach((v,i)=>rt[i]=v/rl);
+        const upv=[fw[1]*rt[2]-fw[2]*rt[1],fw[2]*rt[0]-fw[0]*rt[2],fw[0]*rt[1]-fw[1]*rt[0]];
+        const sn=[.62,pose[2],1],sl=Math.hypot(...sn);sn.forEach((v,i)=>sn[i]=v/sl);
+        const dz=sn[0]*fw[0]+sn[1]*fw[1]+sn[2]*fw[2];let flare=0,su=[.5,.5];
+        if(dz>.05){const qx=(sn[0]*rt[0]+sn[1]*rt[1]+sn[2]*rt[2])/dz*1.7,qy=(sn[0]*upv[0]+sn[1]*upv[1]+sn[2]*upv[2])/dz*1.7;
+          const cr=Math.cos(roll),sr=Math.sin(roll),px=cr*qx-sr*qy,py=sr*qx+cr*qy;
+          su=[(px*(H/W)+1)/2,(py+1)/2];flare=clamp(1.4-Math.max(Math.abs(su[0]-.5),Math.abs(su[1]-.5))*2,0,1)*io}
+        /* pass two: full resolution, light shafts, streak, vignette, grain */
+        gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,CW,CH);gl.useProgram(PB);
+        gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tgts[cur].t);gl.uniform1i(bU.C,0);
+        gl.uniform2f(bU.R,CW,CH);gl.uniform2f(bU.Sun,su[0],su[1]);gl.uniform1f(bU.T,time);gl.uniform1f(bU.F,flare);gl.uniform1f(bU.Po,pose[4]);
         gl.drawArrays(gl.TRIANGLE_STRIP,0,4)};
-      /* keep the frame rate: drop or raise the internal resolution from the measured frame time */
-      const adapt=dt=>{ema+=(dt-ema)*.08;acc+=dt;if(acc<1200)return;acc=0;
-        const ns=ema>24?Math.max(.45,scale-.05):ema<13?Math.min(innerWidth<700?.75:1,scale+.05):scale;
+      /* keep the frame rate: the internal resolution follows the measured frame time */
+      const adapt=dt=>{ema+=(dt-ema)*.08;accT+=dt;if(accT<1200)return;accT=0;
+        const ns=ema>24?Math.max(.4,scale-.06):ema<13?Math.min(innerWidth<700?.7:.9,scale+.05):scale;
         if(Math.abs(ns-scale)>.01){scale=ns;size()}};
       let prev=t0;
       const loop=now=>{raf=0;if(document.hidden)return;adapt(now-prev);prev=now;heroFade();draw(now,false);raf=requestAnimationFrame(loop)};

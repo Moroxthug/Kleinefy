@@ -9,6 +9,13 @@ This skill makes CLAUDE.md usable while building. CLAUDE.md wins over everything
 current request win over both. The references in this folder were adapted from published skills, with their authors'
 licences kept in NOTICE.md. Where an upstream rule contradicted the house rules, it was cut, not softened.
 
+## Locked components
+
+The navigation is locked: every Kleinefy page and project uses the one in `references/navigation.md`, copied as it is
+(logo alone at rest, growing into a centred pill with centred links on hover of the top band or the logo, back to the
+logo on leaving, a small fixed pill on touch). Do not redesign it, restyle it or swap it for another pattern unless the
+user asks for a change to the navigation itself; then update that file in the same commit.
+
 ## What a Kleinefy page is
 
 The current house style is colour-led: see CLAUDE.md. Where this file describes a quieter, one-accent look, CLAUDE.md wins.

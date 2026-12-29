@@ -16,12 +16,15 @@ products it built; product screens appear as screenshots inside Kleinefy's own f
 the manner of the best product companies: near-black ground, hairline structure, generous space, one quiet accent.
 Motion leads the page but stays elegant: long, soft, scroll-led reveals (blur to sharp, rise, draw), a product window
 that straightens and holds while the products pass, light that follows the pointer on cards, one short entrance on
-load under about 1.5 seconds, and one film behind the whole page: a continuous camera flight through volumetric clouds, raymarched live, where
+load under about 1.5 seconds, and one film behind the whole page: a continuous camera flight through physically lit volumetric clouds (light absorbed
+and scattered, self-shadowed, edges glowing toward the sun, frames blended for a clean, fluid picture), raymarched live, where
 the scroll is the throttle and each section sets the camera's height, pitch, light and exposure, so the page plays
 as one seamless shot that the pointer turns slightly. Scrolling glides with soft inertia on wheel and trackpad;
-section titles arrive like title cards and lists wipe in like credits. The navigation is the logo alone at the top left; hovering the logo or the top of the page grows it into a
-centred pill with the links symmetrically centred, and it shrinks back to the logo when the pointer leaves (touch
-screens keep a small pill with the logo and the call button). Products
+section titles arrive like title cards and lists wipe in like credits. The navigation is locked for every Kleinefy page and project: the logo alone at the top left, growing on hover of
+the logo or the top of the page into a centred pill with the links symmetrically centred, and shrinking back to the
+logo when the pointer leaves (touch screens keep a small pill with the logo and the call button). Its exact markup,
+styles, script and timing are in .claude/skills/kleinefy-design/references/navigation.md; reuse it as it is and change
+it only when the user asks for a change to the navigation. Products
 are shown on laptops in a reel that slides with the scroll.
 Product screenshots appear once on a page, never repeated in a second section. Everything pauses off screen and respects reduced motion.
 

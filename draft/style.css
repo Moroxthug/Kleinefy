@@ -399,3 +399,12 @@ html{scroll-behavior:auto}
 /* hairlines draw in as their section arrives */
 .motion .cap-list{border-top-color:transparent;background:linear-gradient(var(--line),var(--line)) top left/0 1px no-repeat;transition:background-size 1.6s var(--ease)}
 .motion .cap-list:has(.credit.in){background-size:100% 1px}
+
+/* hero: a quiet scroll cue, a thin line with light falling through it */
+.cue{position:absolute;left:50%;bottom:34px;width:1px;height:56px;margin-left:-.5px;background:rgba(255,255,255,.12);overflow:hidden;z-index:1}
+.cue i{position:absolute;left:0;top:-40%;width:1px;height:40%;background:linear-gradient(transparent,#fff)}
+.motion .cue{opacity:0;animation:unblur 1s var(--ease) 1.4s forwards}
+.motion .cue i{animation:fall 2.4s cubic-bezier(.6,0,.3,1) infinite}
+@keyframes fall{0%{top:-40%}70%,100%{top:110%}}
+.hero{position:relative}
+.hero h1{text-shadow:0 2px 40px rgba(5,5,6,.55),0 0 1px rgba(5,5,6,.3)}
