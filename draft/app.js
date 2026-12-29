@@ -85,29 +85,39 @@ float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract
 float noise(vec3 x){vec3 p=floor(x),f=fract(x);f=f*f*(3.-2.*f);
   vec2 uv=p.xy+vec2(37.,17.)*p.z+f.xy;vec2 rg=texture2D(uN,(uv+.5)/256.).yx;return mix(rg.x,rg.y,f.z);}
 float hg(float c,float g){float g2=g*g;return .0795775*(1.-g2)/pow(1.+g2-2.*g*c,1.5);}
-const float BOT=0.,TOP=1.4;
+const float BOT=0.,TOP=2.4;
 vec3 wind(vec3 p){return p+vec3(uT*.03,0.,-uT*.06);}
-/* cumulus: flat bases, rounded billowing tops, edges eroded by fine detail near the camera */
+float remap(float v,float lo,float hi){return clamp((v-lo)/max(hi-lo,1e-3),0.,1.);}
+/* a weather map decides, column by column, how much sky is covered and how tall the clouds grow: open gaps, a
+   rolling sea, and towering cumulus where coverage is high. The shape is carved from it and the edges are eroded by
+   fine, swirling detail near the camera. */
 float dens(vec3 p,float detail){
   float hh=clamp((p.y-BOT)/(TOP-BOT),0.,1.);
   vec3 q=wind(p);
-  float shape=.53*noise(q*.38)+.29*noise(q*.81)+.18*noise(q*1.73);
-  float grad=smoothstep(0.,.1,hh)*smoothstep(1.,.35,hh);
-  float d=(shape*grad-.26)/.74;
+  float wc=.65*noise(vec3(q.xz*.085,1.7))+.35*noise(vec3(q.xz*.21,4.1));
+  float cov=smoothstep(.3,.72,wc);
+  float ctop=mix(.42,1.,smoothstep(.45,.8,wc));
+  float grad=smoothstep(0.,.06,hh)*smoothstep(ctop,ctop*.45,hh);
+  if(grad<=0.)return 0.;
+  float shape=.5*noise(q*.42)+.3*noise(q*.93)+.2*noise(q*1.9);
+  /* billows: rounded cauliflower lobes over the whole cloud, strongest on the tops */
+  float bl=1.-abs(noise(q*2.6+vec3(0.,uT*.015,0.))*2.-1.);shape+=(bl-.55)*.16*(.4+hh);
+  float d=remap(shape*grad,.6-cov*.48,1.);
   if(d<=0.)return 0.;
-  if(detail>0.){float de=.62*noise(q*4.1+vec3(0.,uT*.02,0.))+.38*noise(q*8.7);d-=(1.-de)*.32*detail*(1.-d);}
-  return clamp(d*1.6,0.,1.);
+  if(detail>0.){vec3 w=q*4.+vec3(noise(q*2.1),0.,noise(q*2.1+7.))*1.4;
+    float de=.62*noise(w+vec3(0.,uT*.03,0.))+.38*noise(w*2.2);d=remap(d,(1.-de)*.38*detail,1.);}
+  return clamp(d*2.,0.,1.);
 }
 vec3 skyb(vec3 rd){
   vec3 s=uSky*mix(.05,.0018,smoothstep(0.,.5,rd.y));
   s+=uSky*.8*exp(-abs(rd.y-.01)*10.);
-  return mix(s,uSky*.01,smoothstep(-.02,-.35,rd.y));
+  return mix(s,uSky*.09+uLit*.006,smoothstep(-.02,-.35,rd.y));
 }
 vec3 skyc(vec3 rd,vec3 sun){
   float sd=clamp(dot(rd,sun),0.,1.);
   vec3 s=uSky*mix(.05,.0018,smoothstep(0.,.5,rd.y));
   s+=uSky*.8*exp(-abs(rd.y-.01)*10.)+vec3(.35,.3,.9)*.01*exp(-abs(rd.y-.16)*4.);
-  s=mix(s,uSky*.01,smoothstep(-.02,-.35,rd.y));
+  s=mix(s,uSky*.09+uLit*.006,smoothstep(-.02,-.35,rd.y));
   s+=uLit*(pow(sd,2600.)*2.6+hg(dot(rd,sun),.8)*.012+pow(sd,7.)*.03);
   return s;
 }
@@ -130,19 +140,21 @@ void main(){
   if(t1>t0){
     float dt=clamp((t1-t0)/44.,.035,.4);
     float t=t0+dt*hash(fc*1.37+fract(uT*1.7)*53.);
-    float ph=mix(hg(cosT,.62),hg(cosT,-.25),.3);
     for(int i=0;i<60;i++){
       if(t>t1||T<.015)break;
       vec3 pos=ro+rd*t;
       float d=dens(pos,t<5.?1.:0.);
       if(d>.002){
-        float ld=0.,ls=.1;vec3 lp=pos;
+        float ld=0.,ls=.12;vec3 lp=pos;
         for(int k=0;k<5;k++){lp+=sun*ls;ld+=dens(lp,0.)*ls;ls*=1.7;}
-        float lT=exp(-ld*6.)*.85+exp(-ld*1.5)*.15;
+        /* multiple scattering, approximated in octaves: each one lets light reach deeper and scatters it more evenly;
+           the first carries a sharp forward lobe, the silver rim on edges facing the sun */
+        vec3 Ls=vec3(0.);float oa=1.,ob=1.,oc=1.;
+        for(int o=0;o<3;o++){float ph=mix(hg(cosT,.68*oc),hg(cosT,-.22*oc),.3)+(o==0?.18*hg(cosT,.93):0.);Ls+=vec3(oa*exp(-ld*6.*ob)*ph);oa*=.5;ob*=.4;oc*=.5;}
         float powder=1.-exp(-d*10.);
         float hh=clamp((pos.y-BOT)/(TOP-BOT),0.,1.);
         vec3 amb=uSky*mix(.5,2.4,hh)*1.25+vec3(.012);
-        vec3 S=(uLit*lT*(ph*20.+.35)*mix(.5,1.,powder)+amb)*d;
+        vec3 S=(uLit*(Ls*20.+.25*exp(-ld*3.))*mix(.5,1.,powder)+amb)*d;
         float ext=d*6.;
         float Ts=exp(-ext*dt);
         vec3 Si=(S-S*Ts)/max(ext,1e-4);
@@ -162,11 +174,17 @@ void main(){
   gl_FragColor=vec4(mix(prev,col,uBlend),1.);
 }`;
     const fsB=`precision highp float;
-uniform vec2 uR,uSun;uniform float uT,uFlare,uPocket;uniform sampler2D uC;
+uniform vec2 uR,uSun,uSz;uniform float uT,uFlare,uPocket,uSpd;uniform sampler2D uC;
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 void main(){
   vec2 uv=gl_FragCoord.xy/uR;
   vec3 c=texture2D(uC,uv).rgb;
+  /* recover crispness lost to the lower internal resolution */
+  vec2 tx=1./uSz;vec3 nb=texture2D(uC,uv+vec2(tx.x,0.)).rgb+texture2D(uC,uv-vec2(tx.x,0.)).rgb+texture2D(uC,uv+vec2(0.,tx.y)).rgb+texture2D(uC,uv-vec2(0.,tx.y)).rgb;
+  c=max(c+(c-nb*.25)*.3,0.);
+  /* speed: a zoom blur toward the horizon when the scroll pushes the camera forward fast */
+  if(uSpd>.004){vec2 dir=(uv-vec2(.5,.46))*uSpd*.075;vec3 a=c;
+    for(int i=1;i<7;i++)a+=texture2D(uC,uv-dir*float(i)/6.).rgb;c=a/7.;}
   if(uFlare>.002){
     float vis=smoothstep(.25,.75,dot(texture2D(uC,clamp(uSun,0.,1.)).rgb,vec3(.333)));
     float f=uFlare*vis;
@@ -206,14 +224,14 @@ void main(){
       let tgts=[];
       const UC=k=>gl.getUniformLocation(PC,k),UB=k=>gl.getUniformLocation(PB,k);
       const c={R:UC('uR'),L:UC('uL'),J:UC('uJ'),T:UC('uT'),Bl:UC('uBlend'),Ro:UC('uRoll'),N:UC('uN'),P:UC('uPrev'),Cam:UC('uCam'),Sky:UC('uSky'),Lit:UC('uLit'),K:UC('uK')};
-      const bU={R:UB('uR'),Sun:UB('uSun'),T:UB('uT'),F:UB('uFlare'),Po:UB('uPocket'),C:UB('uC')};
+      const bU={R:UB('uR'),Sun:UB('uSun'),T:UB('uT'),F:UB('uFlare'),Po:UB('uPocket'),C:UB('uC'),Sz:UB('uSz'),Spd:UB('uSpd')};
       /* camera keys per section: height, pitch, sun elevation, exposure, darkening behind text, haze, sky tint, light tint */
-      const KEYS=[[2.2,-.13,.035,.36,.42,.0045,.10,.12,.40,1,.95,1.08],[1.75,-.08,.08,.28,.1,.014,.09,.10,.34,.95,.95,1.1],[.75,-.02,.13,.15,0,.04,.03,.13,.24,.82,.96,1.1],[-.6,.17,.2,.3,0,.016,.17,.08,.36,1,.9,1.12],[.4,.02,.22,.14,0,.05,.05,.09,.24,.85,.92,1.1],[2.75,-.1,.04,.42,.3,.0045,.22,.2,.58,1.05,1,1.12]];
+      const KEYS=[[2.0,-.2,.035,.36,.42,.0045,.10,.12,.40,1,.95,1.08],[1.3,-.04,.08,.28,.1,.014,.09,.10,.34,.95,.95,1.1],[.85,-.02,.13,.15,0,.04,.03,.13,.24,.82,.96,1.1],[-.6,.17,.2,.3,0,.016,.17,.08,.36,1,.9,1.12],[.5,.02,.22,.14,0,.05,.05,.09,.24,.85,.92,1.1],[2.3,-.1,.04,.42,.3,.0045,.22,.2,.58,1.05,1,1.12]];
       const scenes=$$('[data-scene]').map(el=>({el,k:+el.dataset.scene}));
       const target=()=>{const mid=innerHeight/2,acc=new Array(12).fill(0);let sw=0;
         scenes.forEach(s=>{const r=s.el.getBoundingClientRect();const cc=Math.max(r.top,Math.min(mid,r.bottom));const dist=Math.abs(cc-mid)/innerHeight;const w=Math.exp(-dist*dist*14);sw+=w;KEYS[s.k].forEach((v,i)=>acc[i]+=v*w)});
         return sw>0?acc.map(x=>x/sw):KEYS[0].slice()};
-      let W=0,H=0,CW=0,CH=0,raf=0,t0=performance.now(),last=t0,lx=0,ly=0,tlx=0,tly=0,pose=target(),travel=0,scale=innerWidth<700?.5:.6,ema=16,accT=0,cur=0,fresh=true,frame=0;
+      let W=0,H=0,CW=0,CH=0,raf=0,t0=performance.now(),last=t0,lx=0,ly=0,tlx=0,tly=0,pose=target(),travel=0,scale=innerWidth<700?.55:.72,ema=16,accT=0,cur=0,fresh=true,frame=0,spd=0;
       const size=()=>{const dpr=Math.min(devicePixelRatio||1,2);CW=Math.round(innerWidth*dpr);CH=Math.round(innerHeight*dpr);cv.width=CW;cv.height=CH;
         W=Math.max(2,Math.round(innerWidth*scale));H=Math.max(2,Math.round(innerHeight*scale));
         tgts.forEach(g=>{gl.deleteTexture(g.t);gl.deleteFramebuffer(g.f)});
@@ -234,6 +252,7 @@ void main(){
         const roll=(still?0:Math.sin(time*.09)*.03)+lx*.025;
         const motionAmt=Math.abs(travel-pt)*3+Math.abs(pose[0]-before[0])*6+Math.abs(pose[1]-before[1])*20+(1-io)*.3;
         const blend=fresh||still?1:clamp(.2+motionAmt*2.5,.2,.85);fresh=false;
+        spd+=((still||dt<=0?0:clamp(Math.abs(travel-pt)/dt/7,0,1))-spd)*(1-Math.exp(-dt*6));
         const j=HAL[frame++%8];
         /* pass one: clouds into the accumulation target, blended with the previous frame */
         const src=tgts[cur],dst=tgts[1-cur];
@@ -256,7 +275,7 @@ void main(){
         /* pass two: full resolution, light shafts, streak, vignette, grain */
         gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,CW,CH);gl.useProgram(PB);
         gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tgts[cur].t);gl.uniform1i(bU.C,0);
-        gl.uniform2f(bU.R,CW,CH);gl.uniform2f(bU.Sun,su[0],su[1]);gl.uniform1f(bU.T,time);gl.uniform1f(bU.F,flare);gl.uniform1f(bU.Po,pose[4]);
+        gl.uniform2f(bU.R,CW,CH);gl.uniform2f(bU.Sun,su[0],su[1]);gl.uniform1f(bU.T,time);gl.uniform1f(bU.F,flare);gl.uniform1f(bU.Po,pose[4]);gl.uniform2f(bU.Sz,W,H);gl.uniform1f(bU.Spd,spd);
         gl.drawArrays(gl.TRIANGLE_STRIP,0,4)};
       /* keep the frame rate: the internal resolution follows the measured frame time */
       const adapt=dt=>{ema+=(dt-ema)*.08;accT+=dt;if(accT<1200)return;accT=0;
