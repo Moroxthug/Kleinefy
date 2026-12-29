@@ -41,7 +41,8 @@ always with a plain HTML fallback for reduced motion or no WebGL. When borrowing
 another library, re-implement it in our tokens and keep the author's licence notice.
 
 Film versions are kept so any of them can come back. The rendered cloud flight is the current homepage
-(draft/index.html) and is also archived whole in draft/archive/cloud-flight/ (commit 908ae1b). A filmed alternative,
-a real timelapse of a cloud sea from dusk into night scrubbed by the scroll and graded to the palette, is on
-draft/real/index.html, switched on by data-sky="real"; its footage and licence are in assets/sky/. Do not delete a
+(draft/index.html) and is also archived whole in draft/archive/cloud-flight/ (commit 908ae1b). A filmed alternative
+is on draft/real/index.html, switched on by data-sky="real": real footage scrubbed by the scroll and graded to the
+palette, either "flight" (the default, a flight low over cloud tops graded day for night) or "dusk" (a timelapse over a
+cloud sea from dusk into night), picked with data-sky-clip. The footage and its licences are in assets/sky/. Do not delete a
 version without the user asking.
