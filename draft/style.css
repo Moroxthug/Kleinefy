@@ -47,7 +47,6 @@ p{text-wrap:pretty}
 .nav-in{display:flex;align-items:center;gap:24px;width:min(1240px,100%);height:64px;margin-inline:auto;padding-inline:20px}
 @media(min-width:900px){.nav-in{padding-inline:40px}}
 .brand{display:inline-flex;align-items:center;gap:10px;font-size:18px;font-weight:600;letter-spacing:-.04em;margin-right:auto}
-.brand-mark{width:20px;height:20px;fill:currentColor}
 .nav-links{display:flex;gap:4px}
 .nav-links a{padding:8px 12px;border-radius:8px;font-size:14px;color:var(--mute);transition:color .25s var(--soft)}
 .nav-links a:hover{color:var(--text)}
@@ -180,7 +179,7 @@ p{text-wrap:pretty}
 @keyframes rise{from{opacity:0;transform:translateY(60px)}to{opacity:1;transform:none}}
 .motion .rv{opacity:0;filter:blur(8px);transform:translateY(28px);transition:opacity 1s var(--ease),filter 1s var(--ease),transform 1.2s var(--ease);transition-delay:calc(var(--d,0) * 90ms)}
 .motion .rv.on{opacity:1;filter:none;transform:none}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* stage, centred: the window under the headline, the four products as a row of tabs beneath it */
 .hero{padding:clamp(120px,14vw,168px) 0 clamp(28px,3.5vw,44px)}
@@ -325,36 +324,44 @@ html{scroll-behavior:auto}
 .laptop::after{animation:inherit;animation-name:none}
 
 /* ============ navigation: the logo alone, growing into a centred pill on hover ============ */
+/* Nothing here animates layout or a changing blur. The bar is laid out once, where the open pill sits, and shifted
+   left by a transform to the logo's resting place. The glass is a full-width pill slid left inside a rounded clip,
+   so what shows is a pill growing out of the logo; its blur keeps one strength and only fades. Every moving part
+   moves by transform or opacity, which the browser animates without laying out or repainting. */
 .nav{position:fixed;inset:0 0 auto;height:96px;padding:0;background:none;border:0;pointer-events:auto;z-index:60}
 .nav.solid{background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 .nav.hide{transform:translateY(-110%)}
-.nav-in{--nl:max(20px,calc((100vw - 1240px) / 2 + 20px));--nw:150px;
-  position:absolute;top:max(18px,env(safe-area-inset-top,0px));left:var(--nl);width:var(--nw);height:58px;display:block;padding:0;margin:0;gap:0;
-  border-radius:999px;overflow:hidden;background:rgba(16,17,22,0);box-shadow:0 0 0 1px rgba(255,255,255,0),0 24px 60px -28px rgba(0,0,0,0);
-  -webkit-backdrop-filter:blur(0) saturate(1);backdrop-filter:blur(0) saturate(1);
-  transition:left .8s var(--ease) .22s,width .8s var(--ease) .22s,background-color .5s var(--soft) .22s,box-shadow .5s var(--soft) .22s,-webkit-backdrop-filter .5s var(--soft) .22s,backdrop-filter .5s var(--soft) .22s}
-@media(min-width:900px){.nav-in{--nl:max(40px,calc((100vw - 1240px) / 2 + 40px))}}
-.nav .brand{position:absolute;left:0;top:50%;transform:translateY(-50%);margin:0;white-space:nowrap;transition:left .8s var(--ease) .22s}
-.nav .nav-links{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;display:flex}
-.nav .nav-in>.btn{position:absolute;right:8px;top:50%;transform:translateY(-50%);white-space:nowrap}
-.nav .nav-links,.nav .nav-in>.btn{opacity:0;visibility:hidden;filter:blur(6px);transition:opacity .25s var(--soft),filter .25s var(--soft),visibility 0s linear .25s}
+.nav .nav-in{--nw:min(760px,calc(100vw - 40px));--n0:124px;--np:20px;
+  --dx:calc(max(var(--np),(100vw - 1240px) / 2 + var(--np)) - 50vw + var(--nw) / 2);
+  position:absolute;top:max(18px,env(safe-area-inset-top,0px));left:calc(50% - var(--nw) / 2);width:var(--nw);height:58px;display:block;padding:0;margin:0;gap:0;
+  border-radius:0;overflow:visible;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;
+  transform:translate3d(var(--dx),0,0);transition:transform .8s var(--ease) .22s;will-change:transform}
+@media(min-width:900px){.nav .nav-in{--np:40px}}
+.nav.solid .nav-in{background:none}
+.nav-pill{position:absolute;inset:0;border-radius:999px;overflow:hidden;pointer-events:none;transform:translateZ(0)}
+.nav-pill::before{content:"";position:absolute;inset:0;border-radius:999px;background:rgba(16,17,22,.62);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),inset 0 1px 0 rgba(255,255,255,.07);
+  -webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);
+  opacity:0;transform:translate3d(calc(var(--n0) - var(--nw)),0,0);
+  transition:transform .8s var(--ease) .22s,opacity .35s var(--soft) .22s;will-change:transform,opacity}
+.nav .brand{position:absolute;left:0;top:0;height:100%;margin:0;white-space:nowrap;transform:translate3d(0,0,0);transition:transform .8s var(--ease) .22s;will-change:transform}
+.nav .nav-links{position:absolute;inset:0;width:max-content;height:max-content;margin:auto;display:flex}
+.nav .nav-in>.btn{position:absolute;right:8px;top:calc(50% - 21px);height:42px;white-space:nowrap}
+.nav .nav-links,.nav .nav-in>.btn{opacity:0;visibility:hidden;transform:translate3d(0,6px,0);transition:opacity .25s var(--soft),transform .25s var(--soft),visibility 0s linear .25s;will-change:transform,opacity}
 /* open: on hover of the top of the page or the logo, or with keyboard focus inside */
-.nav:hover .nav-in,.nav:focus-within .nav-in{--nl:calc(50% - min(380px,(100vw - 40px) / 2));--nw:min(760px,calc(100vw - 40px));
-  background:rgba(16,17,22,.62);box-shadow:0 0 0 1px rgba(255,255,255,.1),inset 0 1px 0 rgba(255,255,255,.07),0 24px 60px -28px rgba(0,0,0,.95);
-  -webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);transition-delay:0s}
-.nav:hover .brand,.nav:focus-within .brand{left:22px;transition-delay:0s}
-.nav:hover .nav-links,.nav:focus-within .nav-links,.nav:hover .nav-in>.btn,.nav:focus-within .nav-in>.btn{opacity:1;visibility:visible;filter:none;transition:opacity .5s var(--soft) .38s,filter .6s var(--ease) .38s,visibility 0s}
-.nav:hover .nav-in>.btn,.nav:focus-within .nav-in>.btn{transition-delay:.48s}
-.nav:hover .brand-mark{transform:rotate(-8deg)}
-.brand-mark{transition:transform .6s var(--ease)}
+.nav:hover .nav-in,.nav:focus-within .nav-in{transform:translate3d(0,0,0);transition-delay:0s}
+.nav:hover .nav-pill::before,.nav:focus-within .nav-pill::before{opacity:1;transform:translate3d(0,0,0);transition:transform .8s var(--ease),opacity .3s var(--soft)}
+.nav:hover .brand,.nav:focus-within .brand{transform:translate3d(22px,0,0);transition-delay:0s}
+.nav:hover .nav-links,.nav:focus-within .nav-links,.nav:hover .nav-in>.btn,.nav:focus-within .nav-in>.btn{opacity:1;visibility:visible;transform:translate3d(0,0,0);transition:opacity .5s var(--soft) .38s,transform .7s var(--ease) .38s,visibility 0s}
+.nav:hover .nav-in>.btn,.nav:focus-within .nav-in>.btn{transition:opacity .5s var(--soft) .48s,transform .7s var(--ease) .48s,visibility 0s,background-color .3s var(--soft)}
 /* touch screens have no hover: a small pill with the logo and the call button */
 @media (hover:none),(max-width:720px){
   .nav{height:auto}
-  .nav-in,.nav:hover .nav-in{--nl:14px;--nw:calc(100vw - 28px);background:rgba(16,17,22,.62);box-shadow:0 0 0 1px rgba(255,255,255,.1),inset 0 1px 0 rgba(255,255,255,.07);
-    -webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);height:54px}
-  .nav .brand,.nav:hover .brand{left:20px}
+  .nav .nav-in,.nav:hover .nav-in,.nav:focus-within .nav-in{--nw:calc(100vw - 28px);left:14px;height:54px;transform:none}
+  .nav-pill::before,.nav:hover .nav-pill::before,.nav:focus-within .nav-pill::before{opacity:1;transform:none}
+  .nav .brand,.nav:hover .brand,.nav:focus-within .brand{transform:translate3d(20px,0,0)}
   .nav .nav-links{display:none}
-  .nav .nav-in>.btn{opacity:1;visibility:visible;filter:none;right:7px}
+  .nav .nav-in>.btn,.nav:hover .nav-in>.btn,.nav:focus-within .nav-in>.btn{opacity:1;visibility:visible;transform:none;right:7px}
 }
 
 /* ============ life below the hero ============ */

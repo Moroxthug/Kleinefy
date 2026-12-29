@@ -408,8 +408,13 @@ void main(){
         if(cz>.05){const nx=(sn[0]*M[0]+sn[1]*M[1]+sn[2]*M[2])/cz*1.7,ny=(sn[0]*M[3]+sn[1]*M[4]+sn[2]*M[5])/cz*1.7;
           su=[(nx*(CH/CW)+1)/2,(ny+1)/2];flare=clamp(1.4-Math.max(Math.abs(su[0]-.5),Math.abs(su[1]-.5))*2,0,1)*io}
         comp(M,sn,time,expo,flare,su,cz>.05?1:0,spd)};
+      /* the display's own pace: the time between page frames, taken while the noise bakes and refined while the
+         film runs. On a display faster than about 100 frames a second the film draws on every second page frame
+         (every third from about 200), so the page keeps the display's full rate for its own motion. */
+      let vs=16.7,base=1;const pre=[];
+      const pace=v=>{vs=clamp(v,4,16.7);base=Math.max(1,Math.round(14/vs));if(skip<base)skip=base};
       /* measure this device before the first frame. One cloud pass is timed on a demanding view (reading a pixel
-         back waits for the GPU to finish) and the cloud picture sized so a pass takes about four milliseconds; then
+         back waits for the GPU to finish) and the cloud picture sized so a pass takes about a quarter of a page frame, four milliseconds at most; then
          the full-screen pass is timed the same way and the canvas made smaller if that pass alone takes too long.
          Never more than three times the guess, in case a browser does not really wait. */
       const calibrate=()=>{
@@ -423,9 +428,9 @@ void main(){
             const a=performance.now();read();return Math.max(best-(performance.now()-a),.2)};
           while(gl.getError()!==gl.NO_ERROR);
           const ms=timed(()=>trace(ro,M,30,sn,[.5,.5]),rdA);
-          if(gl.getError()===gl.NO_ERROR&&ms<1e4){rays=clamp(rays*4/ms,MINR,Math.min(MAXR,rays*3));size()}
+          if(gl.getError()===gl.NO_ERROR&&ms<1e4){rays=clamp(rays*clamp(vs*.28,1.5,4)/ms,MINR,Math.min(MAXR,rays*3));size()}
           const cs=timed(()=>comp(M,sn,30,0,1,[.7,.7],1,.01),rdS);
-          if(gl.getError()===gl.NO_ERROR&&cs>4.5&&cs<1e4){capPx=Math.max(8e5,capPx*4.5/cs);size()}
+          const ct=clamp(vs*.28,1.5,4.5);if(gl.getError()===gl.NO_ERROR&&cs>ct&&cs<1e4){capPx=Math.max(8e5,capPx*ct/cs);size()}
           gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.clearColor(.02,.02,.024,1);gl.clear(gl.COLOR_BUFFER_BIT);
         }catch(e){}
         calR=rays;fresh=true;gl.bindFramebuffer(gl.FRAMEBUFFER,null)};
@@ -436,23 +441,24 @@ void main(){
          every second or third page frame while the page keeps its own pace. It climbs back slowly, only as far as
          the measured size, and a climb that brings long frames back is undone at once. */
       let probe=null,cause=false,hold=0,holdLen=12e4,upWait=3e4,upFrom=null;
-      const cheaper=k=>{if(rays>MINR*1.01){rays=Math.max(MINR,rays*k);size()}else if(capPx>1e6){capPx=Math.max(8e5,capPx*.7);size()}else if(skip<3)skip++;else hold=holdLen};
+      const cheaper=k=>{if(rays>MINR*1.01){rays=Math.max(MINR,rays*k);size()}else if(capPx>1e6){capPx=Math.max(8e5,capPx*.7);size()}else if(skip<base+2)skip++;else hold=holdLen};
       const adapt=dt=>{if(warm>0){warm-=dt;return}accT+=dt;accN++;if(accT<1500)return;
         const avg=accT/accN,t=accT;accT=accN=0;
+        if(!probe&&avg<vs*.97)pace(avg);
         if(probe){const was=probe;probe=null;skip=was.skip;
           if(avg>was.avg*.9){hold=holdLen;holdLen*=2;return}
-          cause=true;cheaper(clamp(17/was.avg,.3,.8));return}
+          cause=true;cheaper(clamp(vs/was.avg,.3,.8));return}
         if(hold>0){hold-=t;return}
-        if(avg>21){good=0;
+        if(avg>vs*1.26){good=0;
           if(upFrom){rays=upFrom.rays;skip=upFrom.skip;upFrom=null;upWait*=2;size()}
-          else if(cause)cheaper(clamp(17/avg,.3,.8));
-          else if(skip<3){probe={avg,skip};skip++}
+          else if(cause)cheaper(clamp(vs/avg,.3,.8));
+          else if(skip<base+2){probe={avg,skip};skip++}
           else hold=holdLen}
         else{cause=false;upFrom=null;
-          if(avg<17.6&&(skip>1||rays<calR*.99)&&(good+=t)>upWait){good=0;upFrom={rays,skip};if(skip>1)skip--;else{rays=Math.min(calR,rays*1.25);size()}}}};
+          if(avg<vs*1.06&&(skip>base||rays<calR*.99)&&(good+=t)>upWait){good=0;upFrom={rays,skip};if(skip>base)skip--;else{rays=Math.min(calR,rays*1.25);size()}}}};
       let prev=t0;
       const loop=now=>{raf=0;if(document.hidden||dead)return;heroFade();
-        if(!ready){if(bake(12)){calibrate();ready=true;t0=last=prev=now;d.classList.add('has-film')}}
+        if(!ready){pre.push(now-prev);prev=now;if(bake(12)){pre.sort((a,b)=>a-b);if(pre.length>5)pace(pre[pre.length>>1]);calibrate();ready=true;t0=last=prev=now;d.classList.add('has-film')}}
         else{adapt(now-prev);prev=now;if(++tick%skip===0)draw(now,0)}
         raf=requestAnimationFrame(loop)};
       const start=()=>{if(!raf&&!document.hidden&&!dead){prev=last=performance.now();raf=requestAnimationFrame(loop)}};

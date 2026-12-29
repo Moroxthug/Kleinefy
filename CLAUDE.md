@@ -22,9 +22,9 @@ self-shadowed, edges glowing toward the light, each frame blended with the last 
 and the cloud resolution set by timing the device at start so the page never waits on the film), raymarched live,
 where the scroll is the throttle and each section sets the camera's height, pitch, light and exposure, so the page plays
 as one seamless shot that the pointer turns slightly. Scrolling glides with soft inertia on wheel and trackpad;
-section titles arrive like title cards and lists wipe in like credits. The navigation is locked for every Kleinefy page and project: the logo alone at the top left, growing on hover of
+section titles arrive like title cards and lists wipe in like credits. The navigation is locked for every Kleinefy page and project: the logo alone at the top left (the word kleinefy in lower case, with no mark beside it), growing on hover of
 the logo or the top of the page into a centred pill with the links symmetrically centred, and shrinking back to the
-logo when the pointer leaves (touch screens keep a small pill with the logo and the call button). Its exact markup,
+logo when the pointer leaves (touch screens keep a small pill with the logo and the call button). It moves by transform and opacity alone, never by layout or a changing blur, so it cannot lag. Its exact markup,
 styles, script and timing are in .claude/skills/kleinefy-design/references/navigation.md; reuse it as it is and change
 it only when the user asks for a change to the navigation. Products
 are shown on laptops in a reel that slides with the scroll.
