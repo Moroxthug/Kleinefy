@@ -16,9 +16,11 @@ products it built; product screens appear as screenshots inside Kleinefy's own f
 the manner of the best product companies: near-black ground, hairline structure, generous space, one quiet accent.
 Motion leads the page but stays elegant: long, soft, scroll-led reveals (blur to sharp, rise, draw), a product window
 that straightens and holds while the products pass, light that follows the pointer on cards, one short entrance on
-load under about 1.5 seconds, and one film behind the whole page: a continuous camera flight through physically lit volumetric clouds (light absorbed
-and scattered, self-shadowed, edges glowing toward the sun, frames blended for a clean, fluid picture), raymarched live, where
-the scroll is the throttle and each section sets the camera's height, pitch, light and exposure, so the page plays
+load under about 1.5 seconds, and one film behind the whole page: a continuous camera flight over a moonlit sea of clouds under stars, with
+physically lit volumetric clouds (shapes cut from baked cloud noise by a weather map, light absorbed and scattered,
+self-shadowed, edges glowing toward the light, a quarter of the rays traced each frame and the picture rebuilt from the
+last one so it stays sharp while it moves), raymarched live, where the scroll is the throttle and each section sets the
+camera's height, pitch, light, exposure and cloud cover, so the page plays
 as one seamless shot that the pointer turns slightly. Scrolling glides with soft inertia on wheel and trackpad;
 section titles arrive like title cards and lists wipe in like credits. The navigation is locked for every Kleinefy page and project: the logo alone at the top left, growing on hover of
 the logo or the top of the page into a centred pill with the links symmetrically centred, and shrinking back to the
@@ -40,8 +42,9 @@ WebGL scenes, kept at a pinned version in assets/vendor/three with its licence, 
 always with a plain HTML fallback for reduced motion or no WebGL. When borrowing a pattern from
 another library, re-implement it in our tokens and keep the author's licence notice.
 
-Film versions are kept so any of them can come back. The rendered cloud flight is the current homepage
-(draft/index.html) and is also archived whole in draft/archive/cloud-flight/ (commit 908ae1b). A filmed alternative
+Film versions are kept so any of them can come back. The current homepage (draft/index.html) is the moonlit
+cloud sea. The two rendered flights before it are archived whole: draft/archive/cloud-flight/ (commit 908ae1b, the first
+physically lit flight) and draft/archive/cloud-flight-2/ (commit adf9595, the same with weather and billows). A filmed alternative
 is on draft/real/index.html, switched on by data-sky="real": real footage scrubbed by the scroll and graded to the
 palette, either "flight" (the default, a flight low over cloud tops graded day for night) or "dusk" (a timelapse over a
 cloud sea from dusk into night), picked with data-sky-clip. The footage and its licences are in assets/sky/. Do not delete a

@@ -23,6 +23,16 @@ reference file names its source at the top and says what was changed. Keep this 
 Three.js (https://threejs.org), Copyright 2010-2024 three.js authors, MIT, is kept unmodified at
 `assets/vendor/three` with its own LICENSE file.
 
+The film in `draft/app.js` (the live cloud flight) is written from scratch and copies no code, with two exceptions
+named below. It follows published techniques: the cloud modelling (a Perlin-Worley shape volume, a weather map, detail
+erosion, tracing a quarter of the rays each frame and reprojecting the rest) from Andrew Schneider's talks on the
+clouds of Horizon Zero Dawn and Nubis (Guerrilla Games, SIGGRAPH 2015 and 2017); the energy-conserving scattering
+integration from Sebastien Hillaire (Frostbite, SIGGRAPH 2016); the octave approximation of multiple scattering from
+Wrenninge, Kulla and Lundqvist (SIGGRAPH 2013); interleaved gradient noise from Jorge Jimenez (SIGGRAPH 2014); and the
+tone curve from Krzysztof Narkowicz's fit of the ACES filmic curve. The two exceptions: the hash is "Hash without
+Sine" by Dave Hoskins, MIT; and the history filter is the Catmull-Rom texture sampling published by Matt Pettineo
+(TheRealMJP), MIT, cut to five taps as Jorge Jimenez described (SIGGRAPH 2016).
+
 `references/motion.md` also takes one idea, frame-rate-independent following, from motion-web by feitangyuan, which is
 CC BY-NC 4.0. No text or code from it is copied, only the published formula.
 
@@ -35,7 +45,8 @@ The MIT-licensed works above are used under the following terms, each with its o
 Copyright (c) 2026 Dembrandt; Copyright (c) 2026 Mustafa; Copyright (c) 2026 Hallmark contributors;
 Copyright (c) 2025 Addy Osmani; Copyright (c) 2026 Emil Kowalski; Copyright (c) 2026 Julio (juliobsz);
 Copyright (c) 2026 MotionSites; Copyright (c) 2026 agiwhitelist; Copyright (c) 2026 Adrien Thevon;
-Copyright (c) 2026 Lin Zhihuang; Copyright (c) 2026 GreenSock.
+Copyright (c) 2026 Lin Zhihuang; Copyright (c) 2026 GreenSock; Copyright (c) 2014 David Hoskins;
+Copyright (c) Matt Pettineo.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 documentation files (the "Software"), to deal in the Software without restriction, including without limitation the
