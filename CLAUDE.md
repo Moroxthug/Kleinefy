@@ -39,3 +39,9 @@ Hand-written HTML, CSS and JavaScript. No frameworks, no UI kits, no effect libr
 WebGL scenes, kept at a pinned version in assets/vendor/three with its licence, loaded only on pages with a scene, and
 always with a plain HTML fallback for reduced motion or no WebGL. When borrowing a pattern from
 another library, re-implement it in our tokens and keep the author's licence notice.
+
+Film versions are kept so any of them can come back. The rendered cloud flight is the current homepage
+(draft/index.html) and is also archived whole in draft/archive/cloud-flight/ (commit 908ae1b). A filmed alternative,
+a real timelapse of a cloud sea from dusk into night scrubbed by the scroll and graded to the palette, is on
+draft/real/index.html, switched on by data-sky="real"; its footage and licence are in assets/sky/. Do not delete a
+version without the user asking.

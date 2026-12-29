@@ -74,7 +74,7 @@ if(motion&&matchMedia('(hover: hover) and (pointer: fine)').matches){
    sky lights the shadows from above. Every frame jitters its rays and blends into the last, so the picture settles
    clean and moves fluidly; a full-resolution pass adds light shafts and a lens streak when the sun shows through, and
    fine grain. The scroll is the throttle; each section sets height, pitch, sun, exposure and colour. */
-{
+if(d.dataset.sky!=='real'){
   const cv=document.getElementById('film'),hero=document.querySelector('.hero'),inner=document.querySelector('.hero-in');
   const gl=cv&&cv.getContext('webgl',{antialias:false,premultipliedAlpha:false,alpha:false,powerPreference:'high-performance'});
   if(gl){
@@ -278,6 +278,96 @@ void main(){
         addEventListener('scroll',()=>{if(!q)q=requestAnimationFrame(still)},{passive:true});still();
       }
       document.documentElement.classList.add('has-film');
+    }
+  }
+}
+
+/* the real sky: filmed footage in place of the rendered flight. A timelapse over a sea of clouds, from dusk into
+   night, kept as a sequence of stills so the scroll can scrub it exactly (each frame crossfades into the next, so
+   the motion is fluid between stills). At rest the footage keeps drifting a little around where the scroll left
+   it. A grade turns the warm horizon toward the house periwinkle and lifts the blacks to the page ground; the
+   frame sits slightly oversized and leans with the pointer; vignette and fine grain on top. Footage: Mixkit, free
+   licence, see assets/sky/NOTICE.md. */
+if(d.dataset.sky==='real'){
+  const cv=document.getElementById('film'),hero=document.querySelector('.hero'),inner=document.querySelector('.hero-in');
+  const film=cv&&cv.parentNode;
+  const N=93,base=d.dataset.skyBase||'../assets/',src=i=>base+'sky/dusk/f'+String(i+1).padStart(3,'0')+'.webp';
+  if(film){film.style.backgroundImage='linear-gradient(rgba(5,5,6,.35),rgba(5,5,6,.6)),url('+src(0)+')';film.style.backgroundSize='cover';film.style.backgroundPosition='center'}
+  const gl=cv&&motion&&cv.getContext('webgl',{antialias:false,alpha:false,premultipliedAlpha:false});
+  if(gl){
+    const vs='attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
+    const fs=`precision highp float;varying vec2 v;
+uniform sampler2D uA,uB;uniform float uM,uT,uK,uIn;uniform vec2 uR,uI,uP;
+float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+void main(){
+  vec2 uv=v;float ar=uR.x/uR.y,ia=uI.x/uI.y;
+  vec2 s=ar>ia?vec2(1.,ia/ar):vec2(ar/ia,1.);
+  float z=1.1-.035*uIn;
+  uv=(uv-.5)*s/z+.5+uP*vec2(.014,.01)+vec2(sin(uT*.05)*.004,cos(uT*.04)*.003);
+  uv.y=1.-uv.y;
+  vec3 c=mix(texture2D(uA,uv).rgb,texture2D(uB,uv).rgb,uM);
+  c=pow(c,vec3(2.2));
+  float l=dot(c,vec3(.2126,.7152,.0722));
+  float warm=smoothstep(.0,.35,(c.r-c.b)/(l+.015));
+  c=mix(c,l*vec3(.7,.74,1.08)*1.1,warm*.92);
+  c=mix(vec3(l),c,.82)*vec3(.9,.93,1.06);
+  c*=uK;
+  vec2 q=v-.5;c*=1.-dot(q,q)*1.15;
+  c*=1.-.35*exp(-pow((v.y-.55)*2.4,2.))*smoothstep(.7,.0,abs(v.x-.5));
+  c=pow(max(c,0.),vec3(1./2.2));
+  c=c*.96+vec3(.018,.018,.022);
+  c+=(h(v*uR+fract(uT*7.3))-.5)*.02;
+  gl_FragColor=vec4(c,1.);
+}`;
+    const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o};
+    const P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,vs));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(P);
+    if(gl.getProgramParameter(P,gl.LINK_STATUS)){
+      gl.useProgram(P);
+      const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+      const loc=gl.getAttribLocation(P,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+      const U={};['uA','uB','uM','uT','uK','uIn','uR','uI','uP'].forEach(n=>U[n]=gl.getUniformLocation(P,n));
+      gl.uniform1i(U.uA,0);gl.uniform1i(U.uB,1);
+      const mk=()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
+        [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(w=>gl.texParameteri(gl.TEXTURE_2D,w,gl.CLAMP_TO_EDGE));
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);return t};
+      const tex=[mk(),mk()],held=[-1,-1];
+      /* stills load in order of need: the first at once, then the rest spread across the clip */
+      const imgs=new Array(N),ok=new Array(N).fill(false);let iw=1600,ih=900;
+      const load=i=>{if(imgs[i])return;const im=new Image();im.decoding='async';im.onload=()=>{ok[i]=true;iw=im.naturalWidth;ih=im.naturalHeight;need=true};im.src=src(i);imgs[i]=im};
+      load(0);const order=[];for(let st=16;st>=1;st>>=1)for(let i=0;i<N;i+=st)if(!order.includes(i))order.push(i);
+      let qi=0;const feed=()=>{let n=0;while(qi<order.length&&n<6){load(order[qi++]);n++}if(qi<order.length)setTimeout(feed,120)};setTimeout(feed,200);
+      const near=i=>{for(let r=0;r<N;r++){if(i-r>=0&&ok[i-r])return i-r;if(i+r<N&&ok[i+r])return i+r}return -1};
+      const bind=(unit,i)=>{gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,tex[unit]);
+        if(held[unit]!==i&&i>=0){gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,imgs[i]);held[unit]=i}};
+      /* scroll sets the place in the clip; sections set exposure */
+      const secs=[...document.querySelectorAll('[data-scene]')];
+      const EXPO=[.78,.72,.7,.82,.72,1.15];
+      const progress=()=>clamp(scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight),0,1);
+      const expoT=()=>{let ws=0,e=0;const c=innerHeight/2;for(const s of secs){const r=s.getBoundingClientRect(),m=r.top+r.height/2;
+        const w=Math.exp(-Math.pow((m-c)/(innerHeight*.9),2));ws+=w;e+=w*EXPO[+s.dataset.scene||0]}return ws?e/ws:1};
+      let pos=0,expo=EXPO[0],px=0,py=0,tpx=0,tpy=0,last=performance.now(),t0=last,raf=0,need=true,W=1,H=1;
+      const size=()=>{const r=Math.min(devicePixelRatio||1,1.5);W=cv.width=Math.round(innerWidth*r);H=cv.height=Math.round(innerHeight*r);gl.viewport(0,0,W,H);need=true};
+      const heroFade=()=>{if(!hero||!inner)return;const r=hero.getBoundingClientRect(),s=clamp(-r.top/(r.height*.85),0,1);
+        inner.style.transform='translate3d(0,'+(-s*80).toFixed(1)+'px,0)';inner.style.opacity=(1-s*1.25).toFixed(3);inner.style.filter=s>.01?'blur('+(s*10).toFixed(2)+'px)':'none'};
+      const draw=now=>{const dt=Math.min(.1,(now-last)/1000);last=now;const t=(now-t0)/1000;
+        const target=progress()*(N-1.001)+Math.sin(t*.35)*.6+.6;
+        pos+=(clamp(target,0,N-1.001)-pos)*(1-Math.exp(-dt*3.2));
+        expo+=(expoT()-expo)*(1-Math.exp(-dt*2));
+        px+=(tpx-px)*(1-Math.exp(-dt*2.5));py+=(tpy-py)*(1-Math.exp(-dt*2.5));
+        const f=Math.floor(pos),a=near(f),bb=near(Math.min(N-1,f+1));if(a<0)return;
+        bind(0,a);bind(1,bb<0?a:bb);
+        const ein=ease(clamp(t/1.6,0,1));
+        gl.uniform1f(U.uM,bb===a?0:pos-f);gl.uniform1f(U.uT,t);gl.uniform1f(U.uK,expo*(.25+.75*ein));gl.uniform1f(U.uIn,ein);
+        gl.uniform2f(U.uR,W,H);gl.uniform2f(U.uI,iw,ih);gl.uniform2f(U.uP,px,py);
+        gl.drawArrays(gl.TRIANGLE_STRIP,0,4)};
+      const loop=now=>{raf=0;if(document.hidden)return;heroFade();draw(now);raf=requestAnimationFrame(loop)};
+      const start=()=>{if(!raf&&!document.hidden){last=performance.now();raf=requestAnimationFrame(loop)}};
+      size();addEventListener('resize',size);document.addEventListener('visibilitychange',start);
+      if(matchMedia('(hover: hover) and (pointer: fine)').matches){
+        addEventListener('pointermove',e=>{tpx=e.clientX/innerWidth*2-1;tpy=e.clientY/innerHeight*2-1},{passive:true});
+        document.addEventListener('pointerleave',()=>{tpx=tpy=0});
+      }
+      start();d.classList.add('has-film');
     }
   }
 }
