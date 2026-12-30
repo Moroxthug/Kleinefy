@@ -1,12 +1,12 @@
 # Components (locked)
 
 A Kleinefy page is assembled from the components below and from nothing else. Each has one section in the stylesheet
-of record, `draft/style.css`, under a heading of the form `/* ==== name ==== */`, and where it needs behaviour, one
-block in the script of record, `draft/app.js`. A page links both files whole and writes the markup shown here. Do not
+of record, `style.css`, under a heading of the form `/* ==== name ==== */`, and where it needs behaviour, one
+block in the script of record, `app.js`. A page links both files whole and writes the markup shown here. Do not
 copy rules out of the stylesheet into a page, do not restyle a component in a page, and do not write a new one:
 read "When something is missing" in SKILL.md.
 
-The identity sheet, `draft/brand/index.html`, runs every component on one page; `draft/index.html` is the homepage and
+The identity sheet, `brand/index.html`, runs every component on one page; `index.html` is the homepage and
 the reference for how they are composed. Class names and ids below are the contract with the stylesheet and the
 script. Several components are found by id, so they appear once on a page.
 
@@ -32,7 +32,7 @@ complete without script and under reduced motion.
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="film" aria-hidden="true"><canvas id="film" data-moon="../assets/sky/moon.webp"></canvas><i class="bars bars-t"></i><i class="bars bars-b"></i></div>
+<div class="film" aria-hidden="true"><canvas id="film" data-moon="assets/sky/moon.webp"></canvas><i class="bars bars-t"></i><i class="bars bars-b"></i></div>
 <div class="glow" id="glow" aria-hidden="true"></div>
 <a class="skip" href="#main">Skip to content</a>
 
@@ -49,8 +49,9 @@ complete without script and under reduced motion.
 </html>
 ```
 
-The paths to `style.css`, `app.js` and the Moon's picture are relative to the page: a page one folder below `draft/`
-uses `../style.css`, `../app.js` and `../../assets/sky/moon.webp`, as the identity sheet does.
+The paths to `style.css`, `app.js` and the Moon's picture are relative to the page. The homepage, at the root of the
+repository beside `style.css` and `app.js`, uses the paths shown; a page one folder down uses `../style.css`,
+`../app.js` and `../assets/sky/moon.webp`, as the identity sheet does.
 
 ## Film and scenes
 
@@ -147,7 +148,7 @@ product's colours or layout on the Kleinefy page itself.
     <div class="reel-track" id="reelTrack">
       <article class="reel-item" aria-label="Alimun">
         <a class="laptop" href="https://alimun.com" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
-          <span class="lid"><span class="cam"></span><span class="screen"><img src="../assets/hero/alimun.webp" alt="The Alimun home page" width="2400" height="1500"></span></span>
+          <span class="lid"><span class="cam"></span><span class="screen"><img src="assets/hero/alimun.webp" alt="The Alimun home page" width="2400" height="1500"></span></span>
           <span class="base"><i></i></span>
         </a>
         <div class="reel-cap">

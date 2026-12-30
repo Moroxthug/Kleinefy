@@ -16,12 +16,14 @@ From here on nothing about how a Kleinefy page looks or moves is decided fresh. 
 
 | What | Where it is written | The code of record |
 |---|---|---|
-| Logo, colours, type scale, spacing, radii, surfaces, film scenes | `references/identity.md` | The `tokens` and `base` sections of `draft/style.css` |
-| Every component, with its exact markup | `references/components.md` | One section each in `draft/style.css`, one block each in `draft/app.js` |
+| Logo, colours, type scale, spacing, radii, surfaces, film scenes | `references/identity.md` | The `tokens` and `base` sections of `style.css` |
+| Every component, with its exact markup | `references/components.md` | One section each in `style.css`, one block each in `app.js` |
 | Every movement, with its timing | `references/motion.md` | The same two files |
-| The navigation | `references/navigation.md` | The `navigation (locked)` section of `draft/style.css` |
-| All of it, running | | `draft/brand/index.html`, the identity sheet |
-| How the pieces make a page | | `draft/index.html`, the homepage |
+| The navigation | `references/navigation.md` | The `navigation (locked)` section of `style.css` |
+| All of it, running | | `brand/index.html`, the identity sheet |
+| How the pieces make a page | | `index.html`, the homepage |
+
+`style.css`, `app.js` and `index.html` are at the root of the Kleinefy repository, and the sheet is in `brand/`.
 
 The rules of the lock:
 
@@ -44,7 +46,7 @@ in a glass panel with a lead line and rows.
 If that truly cannot carry it, do not improvise and do not quietly add a variant. Stop and tell the user, in two or
 three sentences: what is needed, why no existing piece carries it, and what you would add, described in terms of the
 existing tokens and movements. Add it only when the user says yes. Then, in the same commit: write it as its own
-section in `draft/style.css` (and a guarded block in `draft/app.js` if it needs behaviour), add it to
+section in `style.css` (and a guarded block in `app.js` if it needs behaviour), add it to
 `components.md` with its markup and rules, add any new value to `identity.md` or `motion.md`, and show it on the
 identity sheet.
 

@@ -23,7 +23,7 @@ reference file names its source at the top and says what was changed. Keep this 
 Three.js (https://threejs.org), Copyright 2010-2024 three.js authors, MIT, is kept unmodified at
 `assets/vendor/three` with its own LICENSE file.
 
-The film in `draft/app.js` (the live cloud flight) is written from scratch and copies no code, with two exceptions
+The film in `app.js` (the live cloud flight) is written from scratch and copies no code, with two exceptions
 named below. It follows published techniques: the cloud modelling (a Perlin-Worley shape volume, a weather map, detail
 erosion, blending each frame with the reprojected last one) from Andrew Schneider's talks on the
 clouds of Horizon Zero Dawn and Nubis (Guerrilla Games, SIGGRAPH 2015 and 2017); the energy-conserving scattering
@@ -39,7 +39,7 @@ Sine" by Dave Hoskins, MIT; and the history filter is the Catmull-Rom texture sa
 (TheRealMJP), MIT, cut to five taps as Jorge Jimenez described (SIGGRAPH 2016).
 
 `references/motion.md` also takes one idea, frame-rate-independent following, from motion-web by feitangyuan, which is
-CC BY-NC 4.0. No text or code from it is copied, only the published formula. The glide in `draft/app.js`, scrolling that
+CC BY-NC 4.0. No text or code from it is copied, only the published formula. The glide in `app.js`, scrolling that
 eases toward a target the wheel moves, is the idea of Lenis by darkroom.engineering (MIT,
 https://github.com/darkroomengineering/lenis); it is written from scratch and no code from it is copied.
 

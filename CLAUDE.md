@@ -6,9 +6,9 @@ The identity is locked. The style, the tokens, the components and the motion of 
 identity, and nothing about how a Kleinefy page looks or moves is decided fresh: it is looked up. The written identity
 is in .claude/skills/kleinefy-design/ (references/identity.md for the logo, colours, type, spacing, surfaces and the
 film's scenes; references/components.md for every component with its exact markup; references/motion.md for every
-movement and its timing; references/navigation.md for the navigation). The code of record is draft/style.css and
-draft/app.js, which every Kleinefy page links whole, and draft/brand/index.html shows every piece running on one
-sheet. Build pages only from those components and tokens, with no page stylesheet, no raw colour, size, radius or
+movement and its timing; references/navigation.md for the navigation). The code of record is style.css and
+app.js at the root of the repository, which every Kleinefy page links whole, and brand/index.html shows every piece
+running on one sheet. Build pages only from those components and tokens, with no page stylesheet, no raw colour, size, radius or
 timing, and no new variant. If something is missing, say what and why and wait for a yes before adding it. When
 anything locked changes, the code, its reference file and the sheet change in the same commit.
 
@@ -54,7 +54,11 @@ WebGL scenes, kept at a pinned version in assets/vendor/three with its licence, 
 always with a plain HTML fallback for reduced motion or no WebGL. When borrowing a pattern from
 another library, re-implement it in our tokens and keep the author's licence notice.
 
-Film versions are kept so any of them can come back. The current homepage (draft/index.html) flies the
+The homepage is index.html at the root. The pages of the look before the identity are not part of it and nothing is
+built from them: work/alimun.html, work/quoteai.html and work/prevai.html with assets/site.css and assets/site.js, which
+the homepage no longer links to, and the homepage of that look, which is the index.html of commit 75004f8.
+
+Film versions are kept so any of them can come back. The current homepage (index.html) flies the
 night-to-morning cloud flight: the mood of the saved flight (indigo sky, soft luminous clouds, light low on the horizon) on
 the renderer first built for the moonlit sea, with the Moon at the start of the page and the Sun at its end, as the user
 asked. Three versions are archived whole: draft/archive/cloud-flight/ (commit 908ae1b, the first physically lit cloud

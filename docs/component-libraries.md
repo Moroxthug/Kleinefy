@@ -1,5 +1,9 @@
 # Component libraries in the same spirit as poulo.site
 
+Historical. This list was gathered before the Kleinefy identity was locked. Kleinefy pages are built only from the
+identity (CLAUDE.md, `.claude/skills/kleinefy-design/`, `style.css` and `app.js`), so nothing below is a source of
+components or styles for them.
+
 A working reference for future Kleinefy sites. Everything here is React + Tailwind unless noted, and most of it is
 copy-the-source rather than install-a-package, which is how we want it: the code lives in our repo and we can
 rewrite it. Licences are noted where the site states one; check before shipping client work.

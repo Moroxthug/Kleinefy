@@ -1,7 +1,7 @@
 # Motion (locked)
 
 How a Kleinefy page moves, with the numbers. This is the whole vocabulary: a page uses these movements with these
-timings and adds none. All of it is hand-written CSS and JavaScript in `draft/style.css` and `draft/app.js`; no GSAP,
+timings and adds none. All of it is hand-written CSS and JavaScript in `style.css` and `app.js`; no GSAP,
 Lenis, Framer Motion, Lottie or other effect library is installed. The film is raw WebGL2 and uses no library either.
 
 Motion leads the page but stays elegant: long, soft and led by the scroll. Things come out of the blur, rise a little

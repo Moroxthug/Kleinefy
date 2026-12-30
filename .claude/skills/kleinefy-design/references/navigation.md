@@ -67,7 +67,7 @@ holds 0.22s, then reverses; the links and button fade out in 0.25s first.
 
 ## Styles
 
-This block is the `navigation (locked)` section of `draft/style.css`, copied whole; the stylesheet is the source, and
+This block is the `navigation (locked)` section of `style.css`, copied whole; the stylesheet is the source, and
 the two must stay identical. The tokens used are the house ones: `--ease`, `--soft`, `--text`, `--mute`, `--r-pill`, and
 `.btn .btn-light .btn-sm`. The page's reduced-motion rule must cover pseudo-elements too (`*,*::before,*::after`),
 because the glass is one.
@@ -156,4 +156,4 @@ if(motion&&nav){
 lastY=y;
 ```
 
-Reference implementation: `draft/index.html`, `draft/style.css`, `draft/app.js` in the Kleinefy repository.
+Reference implementation: `index.html`, `style.css`, `app.js` in the Kleinefy repository.

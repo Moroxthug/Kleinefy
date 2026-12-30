@@ -42,7 +42,7 @@ more than three times a second.
 ## Targets and motion
 
 Touch targets are at least 24 by 24 CSS pixels including spacing, and 44 is better for primary actions on phones.
-Under `prefers-reduced-motion: reduce`, everything rests in its final state. The last rule of `draft/style.css` removes
+Under `prefers-reduced-motion: reduce`, everything rests in its final state. The last rule of `style.css` removes
 every animation and transition, and each hidden starting state sits behind `.motion`, which the page sets only when
 reduced motion is off.
 

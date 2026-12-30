@@ -1,26 +1,29 @@
 # Launch notes
 
-## Booking
-`assets/site.js` starts with `KLEINEFY = { bookingUrl, formEndpoint, email }`.
-
-Set `bookingUrl` to a Cal.com or Calendly event link (for example `https://cal.com/kleinefy/intro`) and every
-"Book a call" opens that calendar inside the sheet, themed light or dark to match the page.
-
-Leave it empty and the sheet shows a short form. Set `formEndpoint` to a Formspree, Basin or own route and the form
-posts JSON `{name, email, company, idea, when, page}`. Leave that empty too and the form opens the visitor's mail app
-with everything filled in, addressed to `email`.
-
 ## Pages
-`index.html` is the home. `work/alimun.html`, `work/quoteai.html`, `work/prevai.html` are the cases; they share
-`assets/site.css` and `assets/site.js`. Screens live in `assets/` as WebP; recapture them when the products change.
+`index.html` at the root is the home. It links `style.css` and `app.js`, the stylesheet and script of record of the
+Kleinefy identity (CLAUDE.md and `.claude/skills/kleinefy-design/` say what that is). `brand/index.html` is the identity
+sheet. It is marked noindex and nothing links to it.
+
+`draft/real/index.html` is the filmed alternative of the home and `draft/archive/` holds the earlier versions of the
+film. All of them are marked noindex and none is linked from the home.
+
+`work/alimun.html`, `work/quoteai.html` and `work/prevai.html`, with `assets/site.css` and `assets/site.js`, belong to
+the look before the identity. The home no longer links to them. The home of that look is the `index.html` of commit
+75004f8.
+
+## The call
+Every "Book a call" on the home leads to the call at the foot of the page. Its main button opens an email to
+hello@kleinefy.com with the subject filled in, and the address beside it copies to the clipboard. There is no booking
+calendar. To use one, point the main button of `#contact` in `index.html` at the calendar's link.
 
 ## Before going live
-Confirm the domain and `hello@kleinefy.com`. Add a favicon and an Open Graph image at `assets/og.png`
-(1200×630) and point the `og:image` tags at it. Add `sitemap.xml` and `robots.txt`. Connect Search Console and a
-privacy-respecting analytics (Plausible or Umami). Host on Vercel or Cloudflare Pages with the repository as source.
+Confirm the domain and `hello@kleinefy.com`; the home names `https://kleinefy.com/` as its canonical address. Still
+missing: a favicon and an Open Graph image (the identity defines neither yet, so the home names none), `sitemap.xml`
+and `robots.txt`, Search Console and a privacy-respecting analytics (Plausible or Umami). Host on Vercel or Cloudflare
+Pages with the repository as source.
 
-## Product clips
-`assets/{alimun,quoteai,prevai}.mp4` and `.webm` are scripted scroll-throughs of the live sites, recorded headless at
-1440×900, 24fps, 22 seconds, no audio. Re-record with `scratchpad/record.js` (Playwright + ffmpeg) after a product
-changes its homepage. They play muted in the stage cards, the case heroes and the Work menu preview, fetch nothing
-until near the screen, and pause off screen, in a hidden tab, and under reduced motion.
+## Product screens
+The four screenshots on the laptops are `assets/hero/{alimun,quoteai,prevai,pronto}.webp`, taken from the live
+products. Recapture them when a product changes its home page. The clips `assets/{alimun,quoteai,prevai}.mp4` and
+`.webm` are used only by the three pages under `work/`.

@@ -697,7 +697,7 @@ if(d.dataset.sky==='real'){
   const film=cv&&cv.parentNode;
   const CLIPS={dusk:{n:93,night:0,drift:0,k:1},flight:{n:120,night:1,drift:7,k:.8}};
   const clip=d.dataset.skyClip in CLIPS?d.dataset.skyClip:'flight',C=CLIPS[clip];
-  const N=C.n,base=d.dataset.skyBase||'../assets/',src=i=>base+'sky/'+clip+'/f'+String(i+1).padStart(3,'0')+'.webp';
+  const N=C.n,base=d.dataset.skyBase||'assets/',src=i=>base+'sky/'+clip+'/f'+String(i+1).padStart(3,'0')+'.webp';
   if(film){film.style.backgroundImage='linear-gradient(rgba(5,5,6,.35),rgba(5,5,6,.6)),url('+src(0)+')';film.style.backgroundSize='cover';film.style.backgroundPosition='center'}
   const gl=cv&&motion&&cv.getContext('webgl',{antialias:false,alpha:false,premultipliedAlpha:false});
   if(gl){

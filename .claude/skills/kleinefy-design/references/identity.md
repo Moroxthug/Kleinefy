@@ -2,10 +2,10 @@
 
 This is the Kleinefy brand identity: the logo, the colours, the type, the spacing, the surfaces and the film. It is
 locked. Every value a Kleinefy page may use is in this file, and every one of them is a custom property or a rule in
-the stylesheet of record, `draft/style.css`. Do not pick a value that is not here. If a page seems to need one, read
+the stylesheet of record, `style.css`. Do not pick a value that is not here. If a page seems to need one, read
 "When something is missing" in SKILL.md before doing anything else.
 
-The identity sheet, `draft/brand/index.html`, shows all of this running. Open it when in doubt about how a piece looks.
+The identity sheet, `brand/index.html`, shows all of this running. Open it when in doubt about how a piece looks.
 
 ## Logo
 
