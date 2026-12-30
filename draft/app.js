@@ -262,8 +262,8 @@ void main(){
       float ld=lf+(e1>0.?dens(p1,e1,tt,1.):0.)*.09+(e2>0.?dens(p2,e2,tt,0.):0.)*.13;
       float Ls=exp(-ld*SL)*pA+exp(-ld*SL*.36)*pB+exp(-ld*SL*.13)*pC;
       /* the moon's or the sun's light through the cloud, the light the lit clouds all around throw back into the shadows, the glow of the coming day, and
-         the sky's own blue from above */
-      vec3 lum=uLit*(Ls*6.5+.16*mix(.55,1.,am))+mix(uSky,vec3(dot(uSky,vec3(.3,.5,.2))),.3)*((am*(.34+.8*hr)+.07)*uK.z)+uGc*(am*.3)+vec3(.002);
+         the sky's own blue from above, which reaches a little deeper into the hollows on a night with no moon */
+      vec3 lum=uLit*(Ls*6.5+.16*mix(.55,1.,am))+mix(uSky,vec3(dot(uSky,vec3(.3,.5,.2))),.3)*((am*(.34+.8*hr)+.07+.1*uK.w)*uK.z)+uGc*(am*.3)+vec3(.002);
       lum=mix(lum,hz,1.-exp(-uK.y*t*t));
       float Ts=exp(-d*SIG*st),wg=T*(1.-Ts);
       L+=wg*lum;ds+=wg*t;ws+=wg;T*=Ts;
@@ -458,8 +458,13 @@ void main(){
       const mkP=()=>{const t=mkT(W,H,gl.LINEAR,gl.MIRRORED_REPEAT),z=mkT(W,H,gl.LINEAR,gl.MIRRORED_REPEAT),f=fbo([t,z]);gl.clearBufferfv(gl.COLOR,0,EMPTY);gl.clearBufferfv(gl.COLOR,1,FARZ);return{t,z,f}};
       let tgts=[],A=null;
       /* camera keys per section: height, pitch, the hour (0 the night's start, 1 the morning), exposure, darkening
-         behind text, haze, sky tint, light tint */
-      const KEYS=[[2.2,-.06,0,.22,.45,.004,.10,.12,.40,.74,.84,1.14],[1.8,-.09,.18,.22,.3,.006,.10,.12,.40,.74,.84,1.14],[1.25,-.03,.4,.24,.3,.012,.10,.12,.42,.74,.84,1.14],[1.3,.08,.56,.24,.35,.01,.11,.125,.44,1,.97,1],[1.15,.03,.7,.22,.35,.014,.13,.14,.48,1.03,1,.98],[2.3,-.05,1,.2,.5,.004,.17,.17,.54,1.04,1,.98]],NK=12;
+         behind text, haze, sky tint, light tint. A section names its key with data-scene. Keys 0 to 5 are the hero,
+         the statement, the work, the approach, the capabilities and the contact; keys 6 to 8 are the three sections
+         for who the work is for, which sit between the work and the approach: the deep of the night, the first glow
+         and the glow growing */
+      const KEYS=[[2.2,-.06,0,.22,.45,.004,.10,.12,.40,.74,.84,1.14],[1.8,-.09,.18,.22,.3,.006,.10,.12,.40,.74,.84,1.14],[1.25,-.03,.4,.24,.3,.012,.10,.12,.42,.74,.84,1.14],
+        [1.3,.08,.7,.24,.35,.01,.115,.13,.45,1,.97,1],[1.15,.03,.76,.22,.35,.014,.13,.14,.48,1.03,1,.98],[2.3,-.05,1,.2,.5,.004,.17,.17,.54,1.04,1,.98],
+        [1.3,.07,.5,.24,.3,.01,.10,.12,.42,.86,.9,1.08],[1.15,.11,.58,.24,.3,.01,.105,.123,.43,.95,.95,1.03],[1.4,.04,.65,.24,.3,.011,.11,.125,.44,1,.97,1]],NK=12;
       /* the hour sets the light. The moon rides low on the right and sets before the middle of the page; the sun comes
          up on the left near the end. Each lights the clouds only while it is over the horizon, and before the sun is
          up its glow already gathers where it will rise. The stars go out as the day comes. On an upright screen the
@@ -468,7 +473,7 @@ void main(){
       const sm=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
       const light=(p,tall)=>{const h=p[2],day=h>.5,e0=day?-.11+.158*sm(.5,1,h):.185-.3*sm(0,.5,h),el=e0+tall*(day?.34:.28)*sm(-.02,.04,e0),I=sm(-.03,.05,el),dawn=sm(.5,.8,h),dy=sm(.55,1,h);
         const sky=[p[6],p[7],p[8]],tint=[p[9],p[10],p[11]];
-        return{day,el,side:day?-1:1,amb:1+.7*dy,lit:tint.map(v=>v*I*(.4+.6*sm(0,.3,el))*(day?1.5:1.15)),
+        return{day,el,side:day?-1:1,amb:1+.7*dy,dark:1-I,lit:tint.map(v=>v*I*(.4+.6*sm(0,.3,el))*(day?1.5:1.15)),
           gc:day?sky.map((v,i)=>(v*.3+[.5,.56,.95][i]*(.55+.25*I))*dawn):sky.map((v,i)=>(v*.6+tint[i]*.4)*.3*sm(-.12,.03,el)),
           gl:[5.5-.5*dy,dawn*.5],star:1-sm(.5,.85,h),hz:sm(-.07,.015,el),body:tint}};
       const scenes=$$('[data-scene]').map(el=>({el,k:+el.dataset.scene}));
@@ -516,7 +521,7 @@ void main(){
         gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,wT);gl.uniform1i(c.W,2);
         gl.uniform2f(c.R,W,H);gl.uniform2f(c.J,s.j[0]-.5,s.j[1]-.5);gl.uniform2f(c.SunH,s.sn[0]/hl,s.sn[2]/hl);gl.uniform1f(c.T,s.time);gl.uniform1f(c.Fr,s.n%64);gl.uniform1f(c.F,lens/1.06);
         gl.uniform3fv(c.Ro,s.ro);gl.uniformMatrix3fv(c.M,false,s.M);gl.uniform3f(c.Wind,s.time*.03,0,-s.time*.06);
-        gl.uniform3fv(c.Sun,s.sl);gl.uniform3f(c.Sky,p[6],p[7],p[8]);gl.uniform3fv(c.Lit,s.L.lit);gl.uniform3fv(c.Gc,s.L.gc);gl.uniform2fv(c.Gl,s.L.gl);gl.uniform4f(c.K,.55,p[5],s.L.amb,0);
+        gl.uniform3fv(c.Sun,s.sl);gl.uniform3f(c.Sky,p[6],p[7],p[8]);gl.uniform3fv(c.Lit,s.L.lit);gl.uniform3fv(c.Gc,s.L.gc);gl.uniform2fv(c.Gl,s.L.gl);gl.uniform4f(c.K,.55,p[5],s.L.amb,s.L.dark);
         gl.drawArrays(gl.TRIANGLE_STRIP,0,4)};
       /* ...and blended into the next picture with the picture before it, which was traced from the view h */
       const resolve=(s,h,y0,y1,blend)=>{const wd=s.time-h.time;
@@ -747,7 +752,7 @@ void main(){
         if(held[unit]!==i&&i>=0){gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,imgs[i]);held[unit]=i}};
       /* scroll sets the place in the clip; sections set exposure */
       const secs=[...document.querySelectorAll('[data-scene]')];
-      const EXPO=[.8,.72,.7,.6,.62,.78];
+      const EXPO=[.8,.72,.7,.6,.62,.78,.66,.62,.6];
       const progress=()=>clamp(scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight),0,1);
       const expoT=()=>{let ws=0,e=0;const c=innerHeight/2;for(const s of secs){const r=s.getBoundingClientRect(),m=r.top+r.height/2;
         const w=Math.exp(-Math.pow((m-c)/(innerHeight*.9),2));ws+=w;e+=w*EXPO[+s.dataset.scene||0]}return ws?e/ws:1};

@@ -425,3 +425,18 @@ html{scroll-behavior:auto}
 @keyframes fall{0%{top:-40%}70%,100%{top:110%}}
 .hero{position:relative}
 .hero h1{text-shadow:0 2px 40px rgba(5,5,6,.55),0 0 1px rgba(5,5,6,.3)}
+
+/* who it is for: three title cards in a row, each set to one side so the film keeps the other. No rule between them:
+   they read as one passage, and the approach closes it */
+.aud{padding:clamp(88px,12vw,150px) 0}
+.aud-in{display:grid;gap:22px;max-width:600px}
+@media(min-width:1000px){.aud{min-height:84vh;display:grid;align-items:center}.aud-r .aud-in{margin-left:auto}}
+.aud h2{font-size:clamp(30px,3.4vw,46px);line-height:1.07}
+.aud-lead{color:#b4b8c2;font-size:clamp(17px,1.45vw,19px)}
+/* the proof: what we run ourselves that is the same kind of work, under a hairline that draws as it arrives */
+.aud-proof{position:relative;padding-top:20px;color:#b4b8c2;font-size:15.5px;line-height:1.6}
+.aud-proof::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:var(--line-2);transform-origin:left}
+.motion .aud-proof::before{transform:scaleX(0);transition:transform 1.4s var(--ease) .3s}
+.motion .aud-proof.on::before{transform:none}
+.aud-proof b{font-weight:500;color:var(--text)}
+.aud-cta{margin-top:8px}
