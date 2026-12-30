@@ -1,0 +1,7 @@
+# Only the homepage and its assets are served. Everything below stays in the repository.
+.claude
+CLAUDE.md
+docs
+draft
+work
+brand
