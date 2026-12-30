@@ -315,7 +315,7 @@ section{position:relative}
 
 /* the flight: the canvas renders below screen resolution and is scaled up smoothly; clouds are soft, so it reads as film */
 html{scroll-behavior:auto}
-.film canvas{image-rendering:auto}
+.film canvas{image-rendering:auto;filter:saturate(1.05)}
 .film{background:radial-gradient(120% 80% at 50% 70%,#10121a,#050506 70%)}
 .hero-in{will-change:transform,opacity}
 
