@@ -14,6 +14,11 @@ moonlit-sea/ is commit b101691: a different renderer, a flight over a moonlit se
 Moon, with the clouds traced into a picture of their own and redrawn for the camera on every frame. Its earlier builds
 are in the history at commits 3e39205, 44391d1, 6b3753f and 36b827d. It needs assets/sky/moon.webp.
 
-The current draft/index.html flies the cloud-flight/ film again (the user asked for the saved version back), with the
+The page at commit c91d884 flies the cloud-flight/ film again (the user asked for the saved version back), with the
 navigation, logo and footer as they stood at b101691.
+
+The current draft/index.html is the night-to-morning flight: the cloud-flight/ mood (indigo sky, soft luminous clouds,
+light low on the horizon) on the moonlit-sea/ renderer, with a smooth closed deck of cloud and towers beside the flight
+path, the real Moon at the start of the page and the Sun over the cloud horizon at its end. It needs
+assets/sky/moon.webp.
 draft/real/index.html switches to filmed footage with data-sky="real" on the html element.

@@ -16,10 +16,13 @@ products it built; product screens appear as screenshots inside Kleinefy's own f
 the manner of the best product companies: near-black ground, hairline structure, generous space, one quiet accent.
 Motion leads the page but stays elegant: long, soft, scroll-led reveals (blur to sharp, rise, draw), a product window
 that straightens and holds while the products pass, light that follows the pointer on cards, one short entrance on
-load under about 1.5 seconds, and one film behind the whole page: a continuous camera flight through physically lit volumetric clouds (light absorbed
-and scattered, self-shadowed, edges glowing toward the sun, frames blended for a clean, fluid picture), raymarched live, where
-the scroll is the throttle and each section sets the camera's height, pitch, light and exposure, so the page plays
-as one seamless shot that the pointer turns slightly. A footer stands on the page's dark ground, never straight on the film. Scrolling glides with soft inertia on wheel and trackpad;
+load under about 1.5 seconds, and one film behind the whole page: a continuous camera flight over a sea of physically lit volumetric clouds
+that runs from night to morning, the real Moon low over the clouds where the page opens and the Sun over the cloud horizon
+where it ends (light absorbed and scattered, self-shadowed, edges glowing toward the light, which always stands low and ahead
+of the camera; the clouds traced into a picture of their own and redrawn for the camera on every frame for a clean, fluid
+picture), raymarched live, where the scroll is the throttle and each section sets the camera's height, pitch, hour and
+exposure, so the page plays as one seamless shot that the pointer turns slightly. The sunrise stays in the palette: white
+light in an indigo and periwinkle sky, dark enough for white text, never orange. A footer stands on the page's dark ground, never straight on the film. Scrolling glides with soft inertia on wheel and trackpad;
 section titles arrive like title cards and lists wipe in like credits. The navigation is locked for every Kleinefy page and project: the logo alone at the top left (the word kleinefy in lower case, with no mark beside it), growing on hover of
 the logo or the top of the page into a centred pill with the links symmetrically centred, and shrinking back to the
 logo when the pointer leaves (touch and narrow screens have a small pill with the logo and the call button, which draws back into the logo's place while the page scrolls down and grows out of it again when the scroll turns up or comes to rest). It moves by transform and opacity alone, never by layout or a changing blur, so it cannot lag. Its exact markup,
@@ -40,12 +43,14 @@ WebGL scenes, kept at a pinned version in assets/vendor/three with its licence, 
 always with a plain HTML fallback for reduced motion or no WebGL. When borrowing a pattern from
 another library, re-implement it in our tokens and keep the author's licence notice.
 
-Film versions are kept so any of them can come back. The current homepage (draft/index.html) flies the first
-physically lit cloud flight, the one the user asked to have saved (commit 908ae1b), brought back at their request with the
-navigation and footer as they stand now. Three versions are archived whole: draft/archive/cloud-flight/ (commit 908ae1b,
-the same film as the current page), draft/archive/cloud-flight-2/ (commit adf9595, the same with weather and billows) and
+Film versions are kept so any of them can come back. The current homepage (draft/index.html) flies the
+night-to-morning cloud flight: the mood of the saved flight (indigo sky, soft luminous clouds, light low on the horizon) on
+the renderer first built for the moonlit sea, with the Moon at the start of the page and the Sun at its end, as the user
+asked. Three versions are archived whole: draft/archive/cloud-flight/ (commit 908ae1b, the first physically lit cloud
+flight, the one the user asked to have saved; the same film with the navigation and footer as they stand now is the page at
+commit c91d884), draft/archive/cloud-flight-2/ (commit adf9595, the same with weather and billows) and
 draft/archive/moonlit-sea/ (commit b101691, a flight over a moonlit cloud sea under the real Moon, which the user did not
-find realistic). A filmed alternative
+find realistic: grey heaps under a black sky with flat light). A filmed alternative
 is on draft/real/index.html, switched on by data-sky="real": real footage scrubbed by the scroll and graded to the
 palette, either "flight" (the default, a flight low over cloud tops graded day for night) or "dusk" (a timelapse over a
 cloud sea from dusk into night), picked with data-sky-clip. The footage and its licences are in assets/sky/. Do not delete a

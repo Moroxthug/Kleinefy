@@ -33,7 +33,8 @@ tone curve from Krzysztof Narkowicz's fit of the ACES filmic curve. Showing ever
 finished cloud picture for the camera's current position is the idea of asynchronous reprojection from virtual
 reality (John Carmack's asynchronous timewarp, Oculus, 2013), applied here with the picture's depth. The Moon's face
 is NASA's Lunar Reconnaissance Orbiter map (Scientific Visualization Studio, CGI Moon Kit; not copyrighted, credited in
-`assets/sky/NOTICE.md`). The two exceptions: the hash is "Hash without
+`assets/sky/NOTICE.md`). The shafts in the Sun's glare, summed from the cloud picture along the line from each pixel to
+the Sun, follow Kenny Mitchell's "Volumetric Light Scattering as a Post-Process" (GPU Gems 3, 2007). The two exceptions: the hash is "Hash without
 Sine" by Dave Hoskins, MIT; and the history filter is the Catmull-Rom texture sampling published by Matt Pettineo
 (TheRealMJP), MIT, cut to five taps as Jorge Jimenez described (SIGGRAPH 2016).
 
