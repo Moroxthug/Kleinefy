@@ -459,12 +459,11 @@ void main(){
       let tgts=[],A=null;
       /* camera keys per section: height, pitch, the hour (0 the night's start, 1 the morning), exposure, darkening
          behind text, haze, sky tint, light tint. A section names its key with data-scene. Keys 0 to 5 are the hero,
-         the statement, the work, the approach, the capabilities and the contact; keys 6 to 8 are the three sections
-         for who the work is for, which sit between the work and the approach: the deep of the night, the first glow
-         and the glow growing */
+         the statement, the work, the approach, the capabilities and the contact; key 6 is the section for who the
+         work is for, which sits between the work and the approach, in the deep of the night */
       const KEYS=[[2.2,-.06,0,.22,.45,.004,.10,.12,.40,.74,.84,1.14],[1.8,-.09,.18,.22,.3,.006,.10,.12,.40,.74,.84,1.14],[1.25,-.03,.4,.24,.3,.012,.10,.12,.42,.74,.84,1.14],
-        [1.3,.08,.7,.24,.35,.01,.115,.13,.45,1,.97,1],[1.15,.03,.76,.22,.35,.014,.13,.14,.48,1.03,1,.98],[2.3,-.05,1,.2,.5,.004,.17,.17,.54,1.04,1,.98],
-        [1.3,.07,.5,.24,.3,.01,.10,.12,.42,.86,.9,1.08],[1.15,.11,.58,.24,.3,.01,.105,.123,.43,.95,.95,1.03],[1.4,.04,.65,.24,.3,.011,.11,.125,.44,1,.97,1]],NK=12;
+        [1.3,.08,.66,.24,.35,.01,.115,.13,.45,1,.97,1],[1.15,.03,.76,.22,.35,.014,.13,.14,.48,1.03,1,.98],[2.3,-.05,1,.2,.5,.004,.17,.17,.54,1.04,1,.98],
+        [1.3,.07,.54,.24,.3,.01,.105,.122,.43,.9,.93,1.06]],NK=12;
       /* the hour sets the light. The moon rides low on the right and sets before the middle of the page; the sun comes
          up on the left near the end. Each lights the clouds only while it is over the horizon, and before the sun is
          up its glow already gathers where it will rise. The stars go out as the day comes. On an upright screen the
@@ -752,7 +751,7 @@ void main(){
         if(held[unit]!==i&&i>=0){gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,imgs[i]);held[unit]=i}};
       /* scroll sets the place in the clip; sections set exposure */
       const secs=[...document.querySelectorAll('[data-scene]')];
-      const EXPO=[.8,.72,.7,.6,.62,.78,.66,.62,.6];
+      const EXPO=[.8,.72,.7,.6,.62,.78,.64];
       const progress=()=>clamp(scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight),0,1);
       const expoT=()=>{let ws=0,e=0;const c=innerHeight/2;for(const s of secs){const r=s.getBoundingClientRect(),m=r.top+r.height/2;
         const w=Math.exp(-Math.pow((m-c)/(innerHeight*.9),2));ws+=w;e+=w*EXPO[+s.dataset.scene||0]}return ws?e/ws:1};
@@ -830,6 +829,31 @@ if(motion&&'IntersectionObserver' in window){
   $$('.title-card,.credit').forEach(el=>tio.observe(el));
 }else $$('.title-card,.credit').forEach(el=>el.classList.add('in'));
 $$('.credit').forEach((el,i)=>el.style.setProperty('--k',i));
+
+/* who it is for: pointing at a statement opens its panel beside it, and the pointer can travel into the panel. Leaving
+   the stage closes it, unless a click has kept it open. On touch and narrow screens a tap opens and closes the panel
+   under its statement. Keyboard focus opens a panel as the pointer does, and Escape closes it */
+{
+  const stage=document.getElementById('whoStage');
+  if(stage){
+    const opts=$$('.who-opt',stage),pans=$$('.who-pan',stage),fine=matchMedia('(hover:hover) and (min-width:1000px)');
+    let open=-1,pin=-1,timer=0;
+    const set=i=>{if(i===open)return;open=i;
+      opts.forEach((b,k)=>{b.setAttribute('aria-expanded',k===i?'true':'false');b.classList.toggle('on',k===i)});
+      pans.forEach((p,k)=>p.classList.toggle('on',k===i));stage.classList.toggle('has-open',i>=0)};
+    const later=(i,ms)=>{clearTimeout(timer);timer=setTimeout(()=>set(i),ms)};
+    opts.forEach((b,i)=>{
+      b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&fine.matches)later(i,open<0?0:80)});
+      b.addEventListener('focus',()=>{if(fine.matches)later(i,0)});
+      b.addEventListener('click',()=>{clearTimeout(timer);if(fine.matches){pin=pin===i?-1:i;set(i)}else set(open===i?-1:i)})});
+    stage.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&fine.matches)later(pin,180)});
+    stage.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&fine.matches&&open>=0)clearTimeout(timer)});
+    stage.addEventListener('focusout',e=>{if(fine.matches&&!stage.contains(e.relatedTarget))later(pin,0)});
+    stage.addEventListener('keydown',e=>{if(e.key==='Escape'&&open>=0){pin=-1;clearTimeout(timer);const b=opts[open];set(-1);if(b)b.blur()}});
+    fine.addEventListener('change',()=>{pin=-1;clearTimeout(timer);set(-1)});
+    pans.forEach(p=>p.addEventListener('pointermove',e=>{const r=p.getBoundingClientRect();p.style.setProperty('--mx',(e.clientX-r.left).toFixed(0)+'px');p.style.setProperty('--my',(e.clientY-r.top).toFixed(0)+'px')}));
+  }
+}
 
 /* depth: headings drift a little slower than the page; a soft light follows the pointer across every section */
 {
