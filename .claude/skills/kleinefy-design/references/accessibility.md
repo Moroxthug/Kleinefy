@@ -34,15 +34,17 @@ next to their field, are linked with `aria-describedby`, and are summarised and 
 | UI component edges and icons | 3:1 against what is next to them |
 | Focus indicator | 3:1, at least 2px |
 
-Check every pair in both modes, and do not round a failing ratio up. Brass on `--bg` needs checking for small text in
-each mode. Colour is never the only signal. Text can be resized to 200% without breaking the layout. Nothing flashes
+Check every pair against the brightest part of the film that can sit behind it, and do not round a failing ratio up.
+Paragraphs over the film use `--sub`; `--mute` and `--dim` are for small text on the pill, on glass and on the dark
+ground, and for what the reader has not reached yet. Colour is never the only signal. Text can be resized to 200% without breaking the layout. Nothing flashes
 more than three times a second.
 
 ## Targets and motion
 
 Touch targets are at least 24 by 24 CSS pixels including spacing, and 44 is better for primary actions on phones.
-Under `prefers-reduced-motion: reduce`, everything rests in its final state. `assets/site.css` has the global block, and
-new effects add their own overrides to it.
+Under `prefers-reduced-motion: reduce`, everything rests in its final state. The last rule of `draft/style.css` removes
+every animation and transition, and each hidden starting state sits behind `.motion`, which the page sets only when
+reduced motion is off.
 
 ## Live regions
 

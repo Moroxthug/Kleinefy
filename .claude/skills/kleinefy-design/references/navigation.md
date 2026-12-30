@@ -67,37 +67,39 @@ holds 0.22s, then reverses; the links and button fade out in 0.25s first.
 
 ## Styles
 
-The tokens used are the house ones: `--ease`, `--soft`, `--text`, `--mute`, and `.btn .btn-light .btn-sm`. The page's
-reduced-motion rule must cover pseudo-elements too (`*,*::before,*::after`), because the glass is one.
+This block is the `navigation (locked)` section of `draft/style.css`, copied whole; the stylesheet is the source, and
+the two must stay identical. The tokens used are the house ones: `--ease`, `--soft`, `--text`, `--mute`, `--r-pill`, and
+`.btn .btn-light .btn-sm`. The page's reduced-motion rule must cover pseudo-elements too (`*,*::before,*::after`),
+because the glass is one.
 
 ```css
+/* ==== navigation (locked) ==== */
+/* The logo alone, growing into a centred pill on hover. Nothing here animates layout or a changing blur. The bar is
+   laid out once, where the open pill sits, and shifted left by a transform to the logo's resting place. The glass is
+   a full-width pill slid left inside a rounded clip, so what shows is a pill growing out of the logo; its blur keeps
+   one strength and only fades. Every moving part moves by transform or opacity, which the browser animates without
+   laying out or repainting. */
 .brand{display:inline-flex;align-items:center;gap:10px;font-size:18px;font-weight:600;letter-spacing:-.04em}
-.nav-links a{position:relative;z-index:1;padding:9px 16px;border-radius:999px;font-size:14.5px;color:var(--mute);transition:color .25s var(--soft)}
-.nav-links a:hover{color:var(--text)}
-.nav-glide{position:absolute;top:0;bottom:0;left:0;width:var(--gw,60px);transform:translateX(var(--gx,0));border-radius:999px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);opacity:0;transition:transform .5s var(--ease),width .5s var(--ease),opacity .35s var(--soft)}
-.nav-links.gl .nav-glide{opacity:1}
-.nav .btn-sm{border-radius:999px;min-height:42px;padding:9px 20px}
-
-/* ============ navigation: the logo alone, growing into a centred pill on hover ============ */
-.nav{position:fixed;inset:0 0 auto;height:96px;padding:0;background:none;border:0;pointer-events:auto;z-index:60}
-.nav.solid{background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.nav{position:fixed;inset:0 0 auto;height:96px;z-index:60;transition:transform .6s var(--ease)}
 .nav.hide{transform:translateY(-110%)}
 .nav .nav-in{--nw:min(760px,calc(100vw - 40px));--n0:124px;--np:20px;
   --dx:calc(max(var(--np),(100vw - 1240px) / 2 + var(--np)) - 50vw + var(--nw) / 2);
-  position:absolute;top:max(18px,env(safe-area-inset-top,0px));left:calc(50% - var(--nw) / 2);width:var(--nw);height:58px;display:block;padding:0;margin:0;gap:0;
-  border-radius:0;overflow:visible;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;
+  position:absolute;top:max(18px,env(safe-area-inset-top,0px));left:calc(50% - var(--nw) / 2);width:var(--nw);height:58px;
   transform:translate3d(var(--dx),0,0);transition:transform .8s var(--ease) .22s;will-change:transform}
 @media(min-width:900px){.nav .nav-in{--np:40px}}
-.nav.solid .nav-in{background:none}
-.nav-pill{position:absolute;inset:0;border-radius:999px;overflow:hidden;pointer-events:none;transform:translateZ(0)}
-.nav-pill::before{content:"";position:absolute;inset:0;border-radius:999px;background:rgba(16,17,22,.62);
+.nav-pill{position:absolute;inset:0;border-radius:var(--r-pill);overflow:hidden;pointer-events:none;transform:translateZ(0)}
+.nav-pill::before{content:"";position:absolute;inset:0;border-radius:var(--r-pill);background:rgba(16,17,22,.62);
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),inset 0 1px 0 rgba(255,255,255,.07);
   -webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);
   opacity:0;transform:translate3d(calc(var(--n0) - var(--nw)),0,0);
   transition:transform .8s var(--ease) .22s,opacity .35s var(--soft) .22s;will-change:transform,opacity}
-.nav .brand{position:absolute;left:0;top:0;height:100%;margin:0;white-space:nowrap;transform:translate3d(0,0,0);transition:transform .8s var(--ease) .22s;will-change:transform}
-.nav .nav-links{position:absolute;inset:0;width:max-content;height:max-content;margin:auto;display:flex}
-.nav .nav-in>.btn{position:absolute;right:8px;top:calc(50% - 21px);height:42px;white-space:nowrap}
+.nav .brand{position:absolute;left:0;top:0;height:100%;white-space:nowrap;transform:translate3d(0,0,0);transition:transform .8s var(--ease) .22s;will-change:transform}
+.nav .nav-links{position:absolute;inset:0;width:max-content;height:max-content;margin:auto;display:flex;gap:2px}
+.nav-links a{position:relative;z-index:1;padding:9px 16px;border-radius:var(--r-pill);font-size:14.5px;color:var(--mute);transition:color .25s var(--soft)}
+.nav-links a:hover{color:var(--text)}
+.nav-glide{position:absolute;top:0;bottom:0;left:0;width:var(--gw,60px);transform:translateX(var(--gx,0));border-radius:var(--r-pill);background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);opacity:0;transition:transform .5s var(--ease),width .5s var(--ease),opacity .35s var(--soft)}
+.nav-links.gl .nav-glide{opacity:1}
+.nav .nav-in>.btn{position:absolute;right:8px;top:calc(50% - 21px);height:42px;min-height:42px;padding:9px 20px;border-radius:var(--r-pill);white-space:nowrap}
 .nav .nav-links,.nav .nav-in>.btn{opacity:0;visibility:hidden;transform:translate3d(0,6px,0);transition:opacity .25s var(--soft),transform .25s var(--soft),visibility 0s linear .25s;will-change:transform,opacity}
 /* open: on hover of the top of the page or the logo, or with keyboard focus inside */
 .nav:hover .nav-in,.nav:focus-within .nav-in{transform:translate3d(0,0,0);transition-delay:0s}
@@ -126,7 +128,7 @@ reduced-motion rule must cover pseudo-elements too (`*,*::before,*::after`), bec
 
 ## Script
 
-The glide that follows the pointer between links, and the scroll rules: add `.solid` past 20px; with a pointer, add
+The glide that follows the pointer between links, and the scroll rules: with a pointer, add
 `.hide` when scrolling down past 0.8 of the viewport, unless focus is inside the nav; on touch and narrow screens, add
 `.shut` while the page scrolls down and remove it when the scroll turns up, rests for 240ms or is at the top:
 
@@ -142,12 +144,11 @@ The glide that follows the pointer between links, and the scroll rules: add `.so
    out again when the scroll turns up or rests */
 const scrollNav=matchMedia('(hover:none),(max-width:720px)');
 let lastY=scrollY,navRest=0;
-nav.addEventListener('focusin',()=>nav.classList.remove('shut'));
+if(nav)nav.addEventListener('focusin',()=>nav.classList.remove('shut'));
 
 /* in the page's scroll handler, once a frame */
 const y=scrollY,dy=y-lastY;
-nav.classList.toggle('solid',y>20);
-if(motion){
+if(motion&&nav){
   if(scrollNav.matches){
     if(y<12||dy<-1)nav.classList.remove('shut');else if(dy>1&&!nav.contains(document.activeElement))nav.classList.add('shut');
     clearTimeout(navRest);navRest=setTimeout(()=>nav.classList.remove('shut'),240)}

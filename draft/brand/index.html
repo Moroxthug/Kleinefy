@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kleinefy identity</title>
+<meta name="description" content="The Kleinefy identity on one sheet: the logo, the colours, the type and every component a Kleinefy page is built from.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#050506">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&display=swap">
+<script>(function(d){d.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('motion')})(document.documentElement)</script>
+<link rel="stylesheet" href="../style.css">
+<!-- The sheet's own layout: how the specimens are set out. None of this is part of the identity and no page borrows it;
+     every component shown below comes from ../style.css and ../app.js unchanged. -->
+<style>
+.sheet-logo{font-size:clamp(64px,13vw,176px);font-weight:600;line-height:1;letter-spacing:-.04em}
+.sw{display:grid;gap:28px 24px;grid-template-columns:repeat(auto-fill,minmax(min(100%,168px),1fr))}
+.sw div{display:grid;gap:4px;align-content:start}
+.sw i{display:block;height:84px;margin-bottom:10px;border-radius:var(--r-md);border:1px solid var(--line-2)}
+.sw dt{font-size:16px;font-weight:500;letter-spacing:-.02em}
+.sw dd{color:var(--mute);font-size:14px;line-height:1.5}
+.sw code,.spec code{font:inherit;color:var(--sub)}
+.spec div{display:grid;gap:12px;padding:28px 0;border-top:1px solid var(--line)}
+.spec div:last-child{border-bottom:1px solid var(--line)}
+@media(min-width:900px){.spec div{grid-template-columns:minmax(0,3fr) minmax(0,9fr);gap:32px;align-items:baseline}}
+.spec dt{font-size:16px;font-weight:500;letter-spacing:-.02em}
+.spec dt span{display:block;margin-top:4px;color:var(--mute);font-size:14px;font-weight:400;letter-spacing:-.011em}
+.sheet-pairs{display:flex;flex-wrap:wrap;gap:36px 64px}
+.sheet-pairs>div{display:grid;gap:14px}
+.sheet-pairs p{color:var(--mute);font-size:14px}
+.sheet-pair{display:flex;flex-wrap:wrap;gap:12px}
+.sheet-narrow{width:min(680px,100%)}
+.sheet-frame{width:min(760px,100%);margin-inline:auto}
+</style>
+</head>
+<body>
+<div class="film" aria-hidden="true"><canvas id="film" data-moon="../../assets/sky/moon.webp"></canvas><i class="bars bars-t"></i><i class="bars bars-b"></i></div>
+<div class="glow" id="glow" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="nav">
+  <div class="nav-in">
+    <span class="nav-pill" aria-hidden="true"></span>
+    <a class="brand" href="#top" aria-label="Kleinefy, back to top">
+      <span>kleinefy</span>
+    </a>
+    <nav class="nav-links" aria-label="Main">
+      <span class="nav-glide" aria-hidden="true"></span>
+      <a href="#colour">Colour</a>
+      <a href="#type">Type</a>
+      <a href="#components">Components</a>
+    </nav>
+    <a class="btn btn-light btn-sm" href="#contact">Book a call</a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" data-scene="0" id="top" aria-labelledby="hero-h">
+    <div class="wrap hero-in">
+      <h1 id="hero-h" class="blur-words">The Kleinefy identity.</h1>
+      <p class="hero-sub">Every Kleinefy page is built from the pieces on this sheet and from nothing else. Each one
+        below is the real component, running over the real film.</p>
+    </div>
+    <span class="cue" aria-hidden="true"><i></i></span>
+  </section>
+
+  <section class="sec" data-scene="1" id="logo" aria-labelledby="logo-h">
+    <div class="wrap">
+      <div class="sec-head" data-par=".06">
+        <h2 id="logo-h" class="title-card">The logo is the word.</h2>
+        <p class="rv">Lower case, Geist at weight 600, tracking of minus 0.04em. No mark beside it and no line under it.</p>
+      </div>
+      <p class="sheet-logo rv">kleinefy</p>
+    </div>
+  </section>
+
+  <section class="sec sec-line" data-scene="2" id="colour" aria-labelledby="colour-h">
+    <div class="wrap">
+      <div class="sec-head" data-par=".06">
+        <h2 id="colour-h" class="title-card">Near-black, white, one accent.</h2>
+        <p class="rv">The film brings the colour. The page stays near-black and white, with periwinkle used sparingly.
+          No orange, amber or coral.</p>
+      </div>
+      <dl class="sw">
+        <div class="rv"><i style="background:var(--bg)"></i><dt>Ground</dt><dd><code>--bg</code> #050506. The page, the footer, the ground under the film.</dd></div>
+        <div class="rv"><i style="background:var(--text)"></i><dt>Text</dt><dd><code>--text</code> #f4f4f6. Headings and everything primary.</dd></div>
+        <div class="rv"><i style="background:var(--sub)"></i><dt>Secondary</dt><dd><code>--sub</code> #b4b8c2. Paragraphs that sit over the film.</dd></div>
+        <div class="rv"><i style="background:var(--mute)"></i><dt>Quiet</dt><dd><code>--mute</code> #9a9ea8. Captions, navigation links, the footer.</dd></div>
+        <div class="rv"><i style="background:var(--dim)"></i><dt>Faint</dt><dd><code>--dim</code> #62666f. What the reader has not reached yet.</dd></div>
+        <div class="rv"><i style="background:var(--accent)"></i><dt>Accent</dt><dd><code>--accent</code> #a8b4ff. The drawn line, the lit step, focus, the open choice.</dd></div>
+      </dl>
+      <dl class="sw" style="margin-top:44px">
+        <div class="rv"><i style="border-color:var(--line-0)"></i><dt>Seam</dt><dd><code>--line-0</code> white at 6%. Between two sections.</dd></div>
+        <div class="rv"><i style="border-color:var(--line)"></i><dt>Row</dt><dd><code>--line</code> white at 8%. Between rows of a list.</dd></div>
+        <div class="rv"><i style="border-color:var(--line-2)"></i><dt>Edge</dt><dd><code>--line-2</code> white at 14%. The edge of a ghost button.</dd></div>
+        <div class="rv"><i style="border-color:var(--glass-edge)"></i><dt>Glass edge</dt><dd><code>--glass-edge</code> white at 16%. The edge of a panel.</dd></div>
+        <div class="rv"><i style="border-color:var(--line-3)"></i><dt>Edge, lit</dt><dd><code>--line-3</code> white at 22%. An edge under the pointer.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="sec sec-line" data-scene="6" id="type" aria-labelledby="type-h">
+    <div class="wrap">
+      <div class="sec-head" data-par=".06">
+        <h2 id="type-h" class="title-card">Geist, on a short scale.</h2>
+        <p class="rv">One family. Weight 600 for headings, 500 for buttons and terms, 400 for reading. Tracking tightens
+          as the size grows. The headline above and the call below are the two largest sizes.</p>
+      </div>
+      <dl class="spec">
+        <div class="rv"><dt>Section title<span>34 to 60px, line 1.04, tracking -0.045em</span></dt><dd><h2>Products we designed, built and run</h2></dd></div>
+        <div class="rv"><dt>Statement<span>32 to 64px, line 1.1, tracking -0.045em</span></dt><dd><p class="scrub">We stop when the work earns, not when it ships.</p></dd></div>
+        <div class="rv"><dt>Choice<span>28 to 42px, line 1.05, tracking -0.045em</span></dt><dd><p class="who-t">I run a small business</p></dd></div>
+        <div class="rv"><dt>Lead<span>20 to 26px, line 1.2, tracking -0.03em</span></dt><dd><p class="lead">Less admin in your week, more jobs in your calendar.</p></dd></div>
+        <div class="rv"><dt>Heading<span>22px, tracking -0.03em</span></dt><dd><h3>Websites</h3></dd></div>
+        <div class="rv"><dt>Body<span>17px, line 1.6, tracking -0.011em</span></dt><dd><p>Kleinefy is a software studio. We make websites, automations, CRM and ERP systems and apps for companies.</p></dd></div>
+        <div class="rv"><dt>Secondary<span>15.5px, line 1.6, in <code>--sub</code></span></dt><dd><p style="color:var(--sub);font-size:15.5px">Hand-coded, fast, built to rank and to turn a visit into an enquiry.</p></dd></div>
+        <div class="rv"><dt>Small<span>14px, in <code>--mute</code></span></dt><dd><p style="color:var(--mute);font-size:14px">An online language school with live classes.</p></dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="sec sec-line" data-scene="3" id="components" aria-labelledby="btn-h">
+    <div class="wrap">
+      <div class="sec-head" data-par=".06">
+        <h2 id="btn-h" class="title-card">Two buttons.</h2>
+        <p class="rv">The light button carries the main action and keeps one name, Book a call. A ghost button stands
+          beside it for the second step. Never two light buttons side by side.</p>
+      </div>
+      <div class="sheet-pairs rv">
+        <div>
+          <div class="sheet-pair">
+            <a class="btn btn-light" href="#contact">Book a call</a>
+            <a class="btn btn-ghost" href="#colour">See the colours<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+          </div>
+          <p>Default, 44px tall.</p>
+        </div>
+        <div>
+          <div class="sheet-pair">
+            <a class="btn btn-light btn-sm" href="#contact">Book a call</a>
+            <a class="btn btn-ghost btn-sm" href="#top">Back to the top</a>
+          </div>
+          <p>Small, 36px tall. The large size is in the call at the foot of this page.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" data-scene="3" id="glass" aria-labelledby="glass-h">
+    <div class="wrap">
+      <div class="sec-head" data-par=".06">
+        <h2 id="glass-h" class="title-card">Glass floats over the film.</h2>
+        <p class="rv">A panel is the only raised surface. There are no solid cards. It opens by transform and opacity
+          alone, and its blur never changes strength.</p>
+      </div>
+      <div class="sheet-narrow rv">
+        <div class="glass">
+          <p class="lead">What a panel is made of.</p>
+          <dl class="rows">
+            <div><dt>Fill</dt><dd>A dark gradient at 30 to 26 percent, so the clouds show through.</dd></div>
+            <div><dt>Blur</dt><dd>22 pixels at a saturation of 1.25, always the same.</dd></div>
+            <div><dt>Edge</dt><dd>One hairline of white at 16 percent, with a highlight along the top.</dd></div>
+            <div><dt>Corner</dt><dd>22 pixels.</dd></div>
+            <div><dt>Light</dt><dd>A soft periwinkle light follows the pointer across it.</dd></div>
+          </dl>
+          <p style="color:var(--sub);font-size:15px">Inside it: one lead line, rows of term and detail, and at most one action.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec sec-line" data-scene="3" id="frame" aria-labelledby="frame-h">
+    <div class="wrap">
+      <div class="sec-head" data-par=".06">
+        <h2 id="frame-h" class="title-card">Products stand on laptops.</h2>
+        <p class="rv">A product appears as a sharp screenshot of the live product inside this frame, once on a page.
+          Kleinefy never borrows a product's own colours or layout.</p>
+      </div>
+      <div class="sheet-frame rv">
+        <span class="laptop">
+          <span class="lid"><span class="cam"></span><span class="screen"><img src="../../assets/hero/alimun.webp" alt="The Alimun home page" width="2400" height="1500" loading="lazy" decoding="async"></span></span>
+          <span class="base"><i></i></span>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec sec-line" data-scene="4" id="steps-sec" aria-labelledby="steps-h">
+    <div class="wrap">
+      <div class="sec-head" data-par=".06">
+        <h2 id="steps-h" class="title-card">A page, from top to bottom.</h2>
+        <p class="rv">Where the content is a real sequence, it draws its own line as it is read.</p>
+      </div>
+      <ol class="steps" id="steps">
+        <li class="comet-track" aria-hidden="true"><i class="comet"></i></li>
+        <li><span class="node" aria-hidden="true"></span><h3>Film</h3><p>One canvas behind the whole page. Each section names its scene and the camera flies there.</p></li>
+        <li><span class="node" aria-hidden="true"></span><h3>Navigation</h3><p>The logo alone, growing into a centred pill. The same on every page.</p></li>
+        <li><span class="node" aria-hidden="true"></span><h3>Sections</h3><p>A title card, one line beside it, then a single component from this sheet.</p></li>
+        <li><span class="node" aria-hidden="true"></span><h3>Footer</h3><p>On the page's dark ground, never straight on the film.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec sec-line" data-scene="4" id="motion" aria-labelledby="motion-h">
+    <div class="wrap caps-in">
+      <div class="caps-head" data-par=".08">
+        <h2 id="motion-h" class="title-card">How things arrive.</h2>
+        <p class="rv">Motion is long, soft and led by the scroll. It moves by transform, opacity and blur alone.</p>
+      </div>
+      <ul class="cap-list">
+        <li class="credit"><h3>Title card</h3><p>A section title comes out of the blur while its tracking closes in. 1.2 seconds, 70 milliseconds between words.</p></li>
+        <li class="credit"><h3>Reveal</h3><p>Blur to sharp with a rise of 28 pixels, over one second, 90 milliseconds apart within a group.</p></li>
+        <li class="credit"><h3>Credits</h3><p>A row of a list wipes in from the left, 110 milliseconds after the one above.</p></li>
+        <li class="credit"><h3>Glass</h3><p>A panel fades and settles from 26 pixels away, and its rows follow 55 milliseconds apart.</p></li>
+        <li class="credit"><h3>Glide</h3><p>Wheel and trackpad scrolling eases to rest. Keyboard, scrollbar and touch stay native.</p></li>
+        <li class="credit"><h3>Rest</h3><p>Under reduced motion every piece stands in its final state.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="contact" data-scene="5" id="contact" aria-labelledby="contact-h">
+    <div class="wrap contact-in" data-par=".05">
+      <h2 id="contact-h" class="blur-words-scroll">Tell us what you want to build.</h2>
+      <p class="rv">Thirty minutes. You describe the website you want, the process that eats your week or the product in
+        your head. We tell you what we would build, how long it takes and what it costs.</p>
+      <div class="contact-cta rv">
+        <a class="btn btn-light btn-lg" href="mailto:hello@kleinefy.com?subject=Call%20with%20Kleinefy">Book a call</a>
+        <button class="btn btn-ghost btn-lg" id="copyEmail" type="button" data-email="hello@kleinefy.com"><span id="copyLabel">hello@kleinefy.com</span></button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <a class="brand" href="#top">
+      <span>kleinefy</span>
+    </a>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="#colour">Colour</a><a href="#type">Type</a><a href="#components">Components</a><a href="mailto:hello@kleinefy.com">hello@kleinefy.com</a>
+    </nav>
+    <p class="foot-copy">&copy; 2026 Kleinefy Inc.</p>
+  </div>
+</footer>
+
+<script src="../app.js"></script>
+</body>
+</html>

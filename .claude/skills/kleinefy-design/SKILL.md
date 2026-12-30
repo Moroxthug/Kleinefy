@@ -1,66 +1,68 @@
 ---
 name: kleinefy-design
-description: House design rules for Kleinefy pages and products. Use before building, restyling or reviewing any page, section, component, copy or motion in a Kleinefy project, and when the user asks for a design review or a cleanup of something that looks generated.
+description: The locked Kleinefy brand identity and house design rules - tokens, type, components, motion, navigation and copy. Use before building, restyling or reviewing any page, section, component, copy or motion in a Kleinefy project, and when the user asks for a design review or a cleanup of something that looks generated. Never guess a colour, size, component or animation for Kleinefy - read this first.
 ---
 
 # Kleinefy design
 
-This skill makes CLAUDE.md usable while building. CLAUDE.md wins over everything here, and the reader's own words in the
-current request win over both. The references in this folder were adapted from published skills, with their authors'
-licences kept in NOTICE.md. Where an upstream rule contradicted the house rules, it was cut, not softened.
+This skill holds the Kleinefy brand identity and makes CLAUDE.md usable while building. CLAUDE.md wins over
+everything here, and the user's own words in the current request win over both. Some reference files were adapted
+from published skills, with their authors' licences kept in NOTICE.md.
 
-## Locked components
+## The identity is locked
 
-The navigation is locked: every Kleinefy page and project uses the one in `references/navigation.md`, copied as it is
-(logo alone at rest, growing into a centred pill with centred links on hover of the top band or the logo, back to the
-logo on leaving; on touch and narrow screens a small pill that draws back while the page scrolls down and grows back
-when the scroll turns up or rests). Do not redesign it, restyle it or swap it for another pattern unless the
-user asks for a change to the navigation itself; then update that file in the same commit.
+The user locked the identity as it stands on the homepage: the style, the tokens, the components and the motion.
+From here on nothing about how a Kleinefy page looks or moves is decided fresh. It is looked up.
+
+| What | Where it is written | The code of record |
+|---|---|---|
+| Logo, colours, type scale, spacing, radii, surfaces, film scenes | `references/identity.md` | The `tokens` and `base` sections of `draft/style.css` |
+| Every component, with its exact markup | `references/components.md` | One section each in `draft/style.css`, one block each in `draft/app.js` |
+| Every movement, with its timing | `references/motion.md` | The same two files |
+| The navigation | `references/navigation.md` | The `navigation (locked)` section of `draft/style.css` |
+| All of it, running | | `draft/brand/index.html`, the identity sheet |
+| How the pieces make a page | | `draft/index.html`, the homepage |
+
+The rules of the lock:
+
+A page links the stylesheet of record and the script of record whole and writes its markup from `components.md`. The
+script does nothing on a page that lacks a component, so any page can load it. A page has no stylesheet of its own
+and no `style` attribute that sets a colour, a size, a radius or a timing. (The identity sheet's small layout block,
+which sets out specimens, is the one exception and no page borrows it.)
+
+A value comes from a token. If a rule needs a colour, a line, a radius or a curve, it uses the custom property from
+`identity.md`. A raw hex, a new grey, a new alpha, a new radius or a new duration is not allowed in a page.
+
+A component is used as it is: same markup, same classes, same behaviour. Changing what one looks like or how it
+moves is a change to the identity.
+
+### When something is missing
+
+First build it from what exists. Most needs are a section head with one existing component under it, or content set
+in a glass panel with a lead line and rows.
+
+If that truly cannot carry it, do not improvise and do not quietly add a variant. Stop and tell the user, in two or
+three sentences: what is needed, why no existing piece carries it, and what you would add, described in terms of the
+existing tokens and movements. Add it only when the user says yes. Then, in the same commit: write it as its own
+section in `draft/style.css` (and a guarded block in `draft/app.js` if it needs behaviour), add it to
+`components.md` with its markup and rules, add any new value to `identity.md` or `motion.md`, and show it on the
+identity sheet.
+
+The same goes for a change to anything locked: the user asks for it, and the code, the reference file and the sheet
+change together, so they never disagree. When they do disagree, the code of record is what was approved; fix the
+file that drifted and say so.
 
 ## What a Kleinefy page is
 
-The current house style is colour-led: see CLAUDE.md. Where this file describes a quieter, one-accent look, CLAUDE.md wins.
+Precise and dark, in the manner of the best product companies: a near-black ground, hairline structure, generous
+space, white type in Geist, one quiet periwinkle accent, and one film behind the whole page, a camera flight over a
+sea of clouds from night to morning. Content sits straight on the film or on glass. Kleinefy is a standalone brand:
+its pages never borrow the look, colours or layout of the products it built, which appear only as screenshots inside
+Kleinefy's own laptop frame.
 
-A Kleinefy page looks like a working tool, not a pitch. The reference for taste is poulo.site and its component library:
-the system type face, one grey scale, one accent and a lot of quiet. Motion only ever answers the reader. The page shows
-the real product, the real numbers and the real wording. When something interesting is happening, the product is doing
-it, not the decoration.
-
-Make one element the memorable thing on a page and keep everything around it disciplined. Before calling a page
-finished, take one thing away.
-
-## Tokens
-
-The live tokens are in `assets/site.css`. Use those custom properties in components and never write raw hex into one.
-Dark is the default on `:root`, and light is `.light` or `:root[data-theme="light"]`. When a new token is needed, add it
-to both blocks in `site.css` so the two modes stay a pair.
-
-| Role | Token | Notes |
-|---|---|---|
-| Page and surfaces | `--bg`, `--secondary`, `--muted`, `--card` | One grey scale. A raised surface is one step lighter in dark and one step darker in light. |
-| Text | `--fg`, `--muted-fg` | Two text roles. Do not add a third grey for text. |
-| Lines | `--hair`, `--border`, `--border-strong` | Warm hairlines carry structure, so reach for one before reaching for a shadow. |
-| Accent | `--brass` (name kept) | The ink itself: near-white on dark, graphite on light. No orange anywhere. |
-| Focus | `--ring` | Used for `:focus-visible` outlines. |
-| Type | `--sans`, `--mono` | `--sans` is the system stack. `--mono` is for code and tabular data only, never for labels. |
-| Motion | `--ease` | One curve for interface motion. |
-
-Type is the system face at 16px/24px with letter-spacing -0.02em, and headings are 600. Build hierarchy from size, weight
-and space, never from extra families. Do not import a webfont to make a page feel more designed. Keep lines under about
-75 characters.
-
-Colour comes from the products. The accent is the ink, so a whole band can be near-white with graphite type on it, or
-the reverse in light mode. Each product's own colours are sampled from its live site and
-used only in that product's section: the page takes on the product's deep colour or pale tint while the reader is in
-it, and the product's accent marks its active states. Nothing else gets colour.
-
-Within ordinary interface, use the brass accent once or twice per screen, on the thing that matters most there, such as the primary action, the
-active item or the single highlighted series. When it appears everywhere it stops pointing at anything.
-
-Dark mode is a second design of the same system, not an inversion. Every token is re-derived for dark, every contrast
-pair is checked again in both modes, and the accent keeps its hue. In dark, elevation comes from a lighter surface or an
-inset hairline rather than a drop shadow, because a drop shadow on dark reads as a glow. A card is always lighter than
-the canvas it sits on. Never use `filter: invert()` on images.
+A page reads top to bottom as one shot: the opening, a few sections that each say one thing with one component, and
+the call. Make one element the memorable thing on a page and keep everything around it disciplined. Before calling a
+page finished, take one thing away.
 
 ## What never appears
 
@@ -68,79 +70,72 @@ The banned list lives in CLAUDE.md. In practice it covers anything that would lo
 
 | Category | Banned |
 |---|---|
-| Icons and labels | Emoji, used anywhere. Status badges such as "New", "Beta", "Live", "Soon" or "AI-powered". Eyebrow labels above headings. Uppercase tracked-out labels. |
-| Headlines | One word in a headline set in italic serif, another colour or a gradient. Gradient text of any kind. |
-| Backgrounds | Gradient glows, aurora washes, blurred blobs and visible grid backgrounds. |
-| Sections | "01 / 02 / 03" numbered pillars, unless the content really is a sequence. Stock stat bands. Logo walls. Testimonials. Star rows. |
-| Copy | Hype words: seamless, supercharge, unlock, leverage, streamline, robust, cutting-edge, revolutionize. Exclamation marks. |
+| Icons and labels | Emoji, used anywhere. Status badges such as "New", "Beta", "Live", "Soon" or "AI-powered". Eyebrow labels above headings. Uppercase tracked-out labels. Tag pills. |
+| Headlines | One word in a headline set in italic serif, another colour or a gradient. Gradient text as a colour treatment. |
+| Backgrounds | Anything behind the page other than the film and its pointer glow: gradient washes, aurora, blurred blobs, grids. |
+| Surfaces | Solid cards, tinted boxes, bordered tiles, a second glass recipe. Drop shadows on flat boxes. |
+| Sections | "01 / 02 / 03" numbered pillars. Stock stat bands. Logo walls. Testimonials. Star rows. Feature cards with icons. A product screenshot shown twice. |
+| Colour | Orange, amber, coral. A second accent. A product's own colours on a Kleinefy page. A light mode. |
+| Copy | Hype words: seamless, supercharge, unlock, leverage, streamline, robust, cutting-edge, revolutionize. Exclamation marks. A city, a time zone or a local time. |
 
-Before you add a structural device such as a border, number, label or divider, check that it tells the reader something
+Before you add a structural device such as a border, a label or a divider, check that it tells the reader something
 about the content. If it only decorates, leave it out.
 
 ## Facts
 
-Never invent numbers, testimonials, clients, team members or dates. "Plausible" mock data is not allowed. Use real copy
-from the live product or leave the slot out and tell the user in the reply what is missing. Product visuals are the
-product: screenshots, recordings and output formats come from the real thing, with its real labels, ordering and
-truncation. Never put a "soon" label on something that already ships. See `references/honesty.md`.
+Never invent numbers, testimonials, clients, team members or dates. "Plausible" mock data is not allowed. Use real
+copy from the live product or leave the slot out and tell the user in the reply what is missing. Product visuals are
+the product: sharp screenshots of the real thing, with its real labels. Never put a "soon" label on something that
+already ships. See `references/honesty.md`.
 
 ## Motion
 
-Motion responds to the reader, through hover, press, focus, pointer movement, scrolling a thing into view, or scroll
-position. The one exception is a single entrance sequence for the opening screen on load: the headline, its supporting
-line and the hero visual arrive in order, all of it finished in about 1.5 seconds and never repeated. Nothing loops
-unless it is live and on screen. Every loop or effect stops when it leaves the viewport, using an IntersectionObserver
-as `assets/site.js` already does, and rests under `prefers-reduced-motion: reduce`. The page is complete at rest: a
-hidden starting state exists only behind the `motion` class that the page sets when reduced motion is off.
+Motion leads the page but stays elegant: long, soft and led by the scroll. `references/motion.md` is the whole
+vocabulary with its numbers: one entrance on load, title cards, reveals, credits, the scroll-led pieces, the pointer,
+and the short list of things allowed to loop. A page uses those and adds none. It moves by transform, opacity and
+blur. Everything rests in its final state under reduced motion and without script.
 
-Product visuals are sharp screenshots of the live product, not screen recordings. A product tour is a sticky frame whose
-screen changes as the reader scrolls through the points beside it, so the reader sets the pace.
-
-The techniques and their exact timings are in `references/motion.md`. Read it before building anything that moves.
-
-Before adding an animation, you should be able to say in one sentence what it tells the reader. If you can't, delete it.
-Animate only `transform`, `opacity` and `filter`, never width, height, top or left. Interface feedback takes 80–150ms on
-`--ease`. A press can scale to 0.97–0.98. Hover changes colour or surface by one step rather than scaling a card.
-Reveals and entrances use a long out-curve such as `cubic-bezier(.16,1,.3,1)` over 0.8–1.3 seconds. Springs, overshoot
-and free-running parallax are not used; scroll-linked movement is fine when it follows the reader's own scrolling.
-
-The effects already ported into `assets/site.js` and `site.css` are the approved vocabulary. They include the sky, the
-handwritten quote, the cylinder carousel, the pixel reveal, the theme reveal and the glass panels. A new effect must be
-hand-written in our tokens, pause off screen, respect reduced motion and keep the original author's licence notice. Never
-install GSAP, Framer Motion, Lenis, Lottie or any other effect library. Three.js is the one exception, for WebGL scenes
-only, from `assets/vendor/three` (see `references/motion.md`, WebGL).
+Before adding any movement to a page, find it in `motion.md`. If it is not there, it is not part of the identity.
 
 ## Code
 
-Write HTML, CSS and JavaScript by hand, with no framework, UI kit, Tailwind, CDN script or build step that the project
-does not already have. Use semantic elements, so a `<button>` handles actions and an `<a>` handles navigation. Keep CSS
-specificity flat so section and component rules do not cancel each other out.
+Write HTML, CSS and JavaScript by hand, with no framework, UI kit, Tailwind, CDN script or build step. No effect
+library; Three.js is the one exception CLAUDE.md allows, for a WebGL scene that needs it. Use semantic elements, so a
+`<button>` handles actions and an `<a>` handles navigation. Keep CSS specificity flat. In the stylesheet of record,
+a component's rules stay together in its own section, values come from tokens, and no rule is left behind that
+nothing uses: a leftover is something a later page might copy by mistake.
 
 ## How to work
 
-Start with a short plan before you write code. Say what the page is for and who reads it, which token roles it uses, what
-the one memorable thing is, and where the real content comes from. Then compare the plan with this file and with
-`references/slop-audit.md`. If any part of it is the default you would produce for any similar page, change that part
-and say why.
+Start with a short plan before you write code. Say what the page is for and who reads it, which components from the
+catalogue carry each section and which scene each section takes, what the one memorable thing is, and where the real
+content comes from. Then compare the plan with this file and with `references/slop-audit.md`. If any part of it is
+the default you would produce for any similar page, change that part and say why.
 
-Build to a floor without announcing it. The page works at 320px with a 16px gutter and no horizontal scroll. Keyboard
-focus is visible. Reduced motion is respected. Contrast passes in both modes. Empty, loading and error states exist.
-`references/accessibility.md` and `references/states-and-surfaces.md` hold the details.
+Build to a floor without announcing it. The page works at 320px with no horizontal scroll. Keyboard focus is visible.
+Reduced motion is respected. Text is legible over the brightest part of the film behind it. Empty, loading and error
+states exist where there is anything to load. `references/accessibility.md` and
+`references/states-and-surfaces.md` hold the details.
 
 Write copy by `references/copy.md`.
 
-When you review, whether on request or before you hand work over, go through `references/slop-audit.md` group by group.
-Fix what it finds, then report in prose what you changed and anything you could not fix. If the environment allows
-screenshots, take one in each mode at phone and desktop width and look at them.
+Check before handing over. Render the page at desktop and phone width and look at it, with the pointer on the things
+that respond to it. After any edit to the stylesheet or script of record, check that the homepage and the identity
+sheet still look and behave as before: the safest proof is to compare the computed styles of every element before
+and after, in several widths and states. Go through `references/slop-audit.md` group by group, fix what it finds,
+then report in prose what you changed and anything you could not check, such as a real phone or a real GPU.
 
 ## References
 
 | File | Use it for |
 |---|---|
+| `references/identity.md` | The logo, every colour, the type scale, spacing, radii, surfaces and the film's scenes. |
+| `references/components.md` | The catalogue: every component with its markup, hooks and rules, and the page frame. |
+| `references/motion.md` | Every movement and its timing. |
+| `references/navigation.md` | The locked navigation: markup, styles, script and timing. |
+| `references/copy.md` | Interface writing: actions, headlines, errors and empty states. |
 | `references/slop-audit.md` | Signs that a page looks generated, each with its fix. This is the review pass. |
-| `references/states-and-surfaces.md` | Interactive states, focus, surface separation, opacity and status colours. |
-| `references/copy.md` | Interface writing: actions, errors, empty states and headlines. |
+| `references/states-and-surfaces.md` | Interactive states, focus, surface separation and status colours. |
 | `references/honesty.md` | Real content, real product visuals and staging honestly. |
 | `references/accessibility.md` | The WCAG 2.2 AA floor and the manual checks. |
-| `references/motion.md` | Curves, the entrance, text and media reveals, scroll stages, pointer motion, with numbers. |
 | `NOTICE.md` | Sources and licences. Keep it with any copy of this skill. |

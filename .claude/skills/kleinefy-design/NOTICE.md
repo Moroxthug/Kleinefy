@@ -9,7 +9,7 @@ reference file names its source at the top and says what was changed. Keep this 
 | `references/states-and-surfaces.md`, `references/honesty.md` | dembrandt-skills: button-states, surface-separation, status-colors-and-errors, authentic-product-representation (https://github.com/dembrandt/dembrandt-skills) | Dembrandt | MIT |
 | `references/copy.md` | design-taste: taste-ux-copy (https://github.com/madebymustafa/design-taste) | Mustafa | MIT |
 | `references/copy.md`, SKILL.md "How to work" | frontend-design (https://github.com/anthropics/skills) | Anthropic, PBC | Apache-2.0 |
-| SKILL.md "Tokens", dark mode | Hallmark, dark-mode reference (https://github.com/Nutlope/hallmark) | Hallmark contributors | MIT |
+| `references/identity.md`, surfaces on a dark page | Hallmark, dark-mode reference (https://github.com/Nutlope/hallmark) | Hallmark contributors | MIT |
 | `references/accessibility.md` | agent-skills: accessibility checklist (https://github.com/addyosmani/agent-skills) | Addy Osmani | MIT |
 | `references/motion.md` | skill: animate, choreograph, STANDARDS, RECIPES (https://github.com/emilkowalski/skill) | Emil Kowalski | MIT |
 | `references/motion.md` | Impeccable: animate, craft-floor, typeset (https://github.com/pbakaus/impeccable) | Paul Bakaus and contributors | Apache-2.0 |
@@ -39,7 +39,9 @@ Sine" by Dave Hoskins, MIT; and the history filter is the Catmull-Rom texture sa
 (TheRealMJP), MIT, cut to five taps as Jorge Jimenez described (SIGGRAPH 2016).
 
 `references/motion.md` also takes one idea, frame-rate-independent following, from motion-web by feitangyuan, which is
-CC BY-NC 4.0. No text or code from it is copied, only the published formula.
+CC BY-NC 4.0. No text or code from it is copied, only the published formula. The glide in `draft/app.js`, scrolling that
+eases toward a target the wheel moves, is the idea of Lenis by darkroom.engineering (MIT,
+https://github.com/darkroomengineering/lenis); it is written from scratch and no code from it is copied.
 
 The CC BY 4.0 work was adapted, and the changes are listed at the top of the file that uses it. The Apache-2.0 material
 (Anthropic frontend-design, Impeccable) was paraphrased and modified. The full licence is at https://www.apache.org/licenses/LICENSE-2.0.

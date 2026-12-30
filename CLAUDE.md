@@ -2,6 +2,16 @@
 
 These hold for this project and for every Kleinefy project.
 
+The identity is locked. The style, the tokens, the components and the motion of the homepage are Kleinefy's brand
+identity, and nothing about how a Kleinefy page looks or moves is decided fresh: it is looked up. The written identity
+is in .claude/skills/kleinefy-design/ (references/identity.md for the logo, colours, type, spacing, surfaces and the
+film's scenes; references/components.md for every component with its exact markup; references/motion.md for every
+movement and its timing; references/navigation.md for the navigation). The code of record is draft/style.css and
+draft/app.js, which every Kleinefy page links whole, and draft/brand/index.html shows every piece running on one
+sheet. Build pages only from those components and tokens, with no page stylesheet, no raw colour, size, radius or
+timing, and no new variant. If something is missing, say what and why and wait for a yes before adding it. When
+anything locked changes, the code, its reference file and the sheet change in the same commit.
+
 Never use emojis. Anywhere: pages, copy, commits, replies.
 
 Never add status labels or badges of the "Status: live", "Now live", "New", "Beta", "AI-powered" kind. If something is live,
@@ -15,7 +25,7 @@ agency-template furniture. Kleinefy is a standalone brand: its pages never borro
 products it built; product screens appear as screenshots inside Kleinefy's own frames. The style is precise and dark, in
 the manner of the best product companies: near-black ground, hairline structure, generous space, one quiet accent.
 Motion leads the page but stays elegant: long, soft, scroll-led reveals (blur to sharp, rise, draw), a product window
-that straightens and holds while the products pass, light that follows the pointer on cards, one short entrance on
+that straightens and holds while the products pass, light that follows the pointer on glass panels, one short entrance on
 load under about 1.5 seconds, and one film behind the whole page: a continuous camera flight over a sea of physically lit volumetric clouds
 that runs from night to morning, the real Moon low over the clouds where the page opens and the Sun over the cloud horizon
 where it ends (light absorbed and scattered, self-shadowed, edges glowing toward the light, which always stands low and ahead
@@ -32,8 +42,9 @@ are shown on laptops in a reel that slides with the scroll.
 Product screenshots appear once on a page, never repeated in a second section. Everything pauses off screen and respects reduced motion.
 
 Type is Geist (Google Fonts) with the system face as fallback, 17px body, 600 headings with tight tracking. Palette:
-near-black #050506, white text #f4f4f6, greys from #9a9ea8 down, hairlines at 8 to 22% white, and one accent, periwinkle
-#a8b4ff, used sparingly. No orange, amber or coral. Do not mention a city, a time zone or a local time on Kleinefy pages.
+near-black #050506, white text #f4f4f6, #b4b8c2 for paragraphs over the film, greys #9a9ea8 and #62666f for quiet and
+unreached text, hairlines at 6 to 22% white, and one accent, periwinkle #a8b4ff, used sparingly. The only raised surface
+is glass; there are no solid cards and no light mode. No orange, amber or coral. Do not mention a city, a time zone or a local time on Kleinefy pages.
 
 No invented numbers, testimonials, clients, team members or dates. If a fact is unknown, leave it out and say so in the
 reply. Real product facts come from the live products.

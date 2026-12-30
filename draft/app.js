@@ -1,5 +1,7 @@
-/* Kleinefy. Scroll-led motion: the product window straightens and then holds while the four products pass,
-   words come out of the blur, the approach line draws. Work happens on scroll, once per frame. */
+/* Kleinefy. The script of record for the Kleinefy identity. Each block serves one component of the catalogue in
+   .claude/skills/kleinefy-design/references/components.md and does nothing on a page that lacks it, so any Kleinefy
+   page loads this file whole. Scroll-led motion: words come out of the blur, the products pass on their laptops, the
+   approach line draws, and one film runs behind it all. Work happens on scroll, once per frame. */
 {
 const d=document.documentElement;
 const motion=d.classList.contains('motion');
@@ -11,7 +13,7 @@ const ease=t=>1-Math.pow(1-t,3);
 const splitWords=el=>{const words=el.textContent.trim().split(/\s+/);el.setAttribute('aria-label',el.textContent.trim());el.textContent='';
   return words.map((w,i)=>{const s=document.createElement('span');s.className='w';s.setAttribute('aria-hidden','true');s.style.setProperty('--i',i);s.textContent=w;el.append(s);if(i<words.length-1)el.append(' ');return s})};
 $$('.blur-words,.blur-words-scroll').forEach(splitWords);
-const scrub=document.getElementById('scrub');const scrubWords=splitWords(scrub);
+const scrub=document.getElementById('scrub'),scrubWords=scrub?splitWords(scrub):[];
 
 /* reveals */
 const groups=new Map();
@@ -23,15 +25,14 @@ if(motion&&'IntersectionObserver' in window){
 }else targets.forEach(el=>el.classList.add('on','in'));
 
 /* scroll-driven pieces */
-const nav=document.getElementById('nav'),steps=document.getElementById('steps'),stepItems=$$('li:not(.comet-track)',steps),cases=$$('.case');
+const nav=document.getElementById('nav'),steps=document.getElementById('steps'),stepItems=steps?$$('li:not(.comet-track)',steps):[];
 /* where there is no hover to open the pill, the scroll does: it draws back while the page scrolls down and comes
    out again when the scroll turns up or rests */
 const scrollNav=matchMedia('(hover:none),(max-width:720px)');
 let lastY=scrollY,ticking=false,navRest=0;
-nav.addEventListener('focusin',()=>nav.classList.remove('shut'));
+if(nav)nav.addEventListener('focusin',()=>nav.classList.remove('shut'));
 const frame=()=>{ticking=false;const y=scrollY,vh=innerHeight,dy=y-lastY;
-  nav.classList.toggle('solid',y>20);
-  if(motion){
+  if(motion&&nav){
     if(scrollNav.matches){
       if(y<12||dy<-1)nav.classList.remove('shut');else if(dy>1&&!nav.contains(document.activeElement))nav.classList.add('shut');
       clearTimeout(navRest);navRest=setTimeout(()=>nav.classList.remove('shut'),240)}
@@ -39,12 +40,12 @@ const frame=()=>{ticking=false;const y=scrollY,vh=innerHeight,dy=y-lastY;
   lastY=y;
   if(!motion){return}
   /* statement: each word rises and lights up in turn */
-  const cr=scrub.getBoundingClientRect();
-  if(cr.bottom>0&&cr.top<vh){const a=vh*.85,b=vh*.3,p=clamp((a-cr.top)/((a-b)+cr.height*.6),0,1),n=scrubWords.length;
+  const cr=scrub&&scrub.getBoundingClientRect();
+  if(cr&&cr.bottom>0&&cr.top<vh){const a=vh*.85,b=vh*.3,p=clamp((a-cr.top)/((a-b)+cr.height*.6),0,1),n=scrubWords.length;
     scrubWords.forEach((w,i)=>{const s=i/n-.06,e=i/n+.08,t=clamp((p-s)/(e-s),0,1);w.style.opacity=(.12+.88*t).toFixed(3);w.style.transform=t>=1?'none':'translate3d(0,'+((1-t)*.22).toFixed(3)+'em,0)';w.style.color=t>.02&&t<1?'color-mix(in oklab,#a8b4ff '+Math.round(Math.sin(t*Math.PI)*100)+'%,#f4f4f6)':''})}
   /* approach: the line draws and each step lights as it passes */
-  const tr=steps.getBoundingClientRect();
-  if(tr.bottom>0&&tr.top<vh){const p=clamp((vh*.75-tr.top)/(tr.height+vh*.2),0,1);steps.style.setProperty('--sp',p.toFixed(4));
+  const tr=steps&&steps.getBoundingClientRect();
+  if(tr&&tr.bottom>0&&tr.top<vh){const p=clamp((vh*.75-tr.top)/(tr.height+vh*.2),0,1);steps.style.setProperty('--sp',p.toFixed(4));
     stepItems.forEach((li,k)=>li.classList.toggle('on',p>=k/stepItems.length+.02))}
 };
 addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(frame)}},{passive:true});
@@ -501,7 +502,7 @@ void main(){
         old.forEach(x=>{gl.deleteTexture(x.t);gl.deleteTexture(x.z);gl.deleteFramebuffer(x.f)});
         gl.bindFramebuffer(gl.FRAMEBUFFER,null)};
       const progress=()=>{const m=document.documentElement.scrollHeight-innerHeight;return m>0?scrollY/m:0};
-      const heroFade=()=>{const b=hero.getBoundingClientRect(),s=clamp(-b.top/(b.height*.85),0,1);
+      const heroFade=()=>{if(!hero||!inner)return;const b=hero.getBoundingClientRect(),s=clamp(-b.top/(b.height*.85),0,1);
         inner.style.transform='translate3d(0,'+(-s*80).toFixed(1)+'px,0)';inner.style.opacity=(1-s*1.25).toFixed(3)};
       const HAL=[[.5,.333],[.25,.667],[.75,.111],[.125,.444],[.625,.778],[.375,.222],[.875,.556],[.0625,.889]];
       const unit=v=>{const l=Math.hypot(v[0],v[1],v[2])||1;return[v[0]/l,v[1]/l,v[2]/l]};
@@ -784,7 +785,7 @@ void main(){
 
 /* the reel: the products stand on laptops in a row. Arriving, the lids open and the screens come on; scrolling
    slides the row along, the one in the middle in focus. On narrow screens it is a row you swipe. */
-{
+if(document.getElementById('reelTrack')){
   const reel=document.getElementById('reel'),track=document.getElementById('reelTrack'),its=$$('.reel-item',track),bar=document.getElementById('reelBar'),names=$$('#reelIndex button');
   const n=its.length;let wide=false,act=-1;
   const mark=k=>{if(k===act)return;act=k;names.forEach((b,i)=>b.classList.toggle('on',i===k))};
@@ -851,9 +852,11 @@ $$('.credit').forEach((el,i)=>el.style.setProperty('--k',i));
     stage.addEventListener('focusout',e=>{if(fine.matches&&!stage.contains(e.relatedTarget))later(pin,0)});
     stage.addEventListener('keydown',e=>{if(e.key==='Escape'&&open>=0){pin=-1;clearTimeout(timer);const b=opts[open];set(-1);if(b)b.blur()}});
     fine.addEventListener('change',()=>{pin=-1;clearTimeout(timer);set(-1)});
-    pans.forEach(p=>p.addEventListener('pointermove',e=>{const r=p.getBoundingClientRect();p.style.setProperty('--mx',(e.clientX-r.left).toFixed(0)+'px');p.style.setProperty('--my',(e.clientY-r.top).toFixed(0)+'px')}));
   }
 }
+
+/* glass: a light follows the pointer across every panel */
+$$('.glass').forEach(p=>p.addEventListener('pointermove',e=>{const r=p.getBoundingClientRect();p.style.setProperty('--mx',(e.clientX-r.left).toFixed(0)+'px');p.style.setProperty('--my',(e.clientY-r.top).toFixed(0)+'px')}));
 
 /* depth: headings drift a little slower than the page; a soft light follows the pointer across every section */
 {
@@ -880,6 +883,6 @@ $$('.cap-list h3').forEach((el,i)=>el.style.setProperty('--k',i));
 
 /* copy the address */
 const copyBtn=document.getElementById('copyEmail'),copyLabel=document.getElementById('copyLabel');
-copyBtn.addEventListener('click',()=>{const a=copyBtn.dataset.email;const done=t=>{copyLabel.textContent=t;setTimeout(()=>copyLabel.textContent=a,2200)};
+if(copyBtn)copyBtn.addEventListener('click',()=>{const a=copyBtn.dataset.email;const done=t=>{copyLabel.textContent=t;setTimeout(()=>copyLabel.textContent=a,2200)};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(a).then(()=>done('Copied to clipboard'),()=>done(a));else done(a)});
 }

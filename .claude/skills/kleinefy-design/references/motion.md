@@ -1,131 +1,128 @@
-# Motion
+# Motion (locked)
 
-The techniques that make a page feel built rather than assembled, with the numbers to use. Everything here is
-hand-written CSS and JavaScript in the Kleinefy tokens. No GSAP, Lenis, Three.js or other library is needed. Each
-technique says where it came from; NOTICE.md has the licences.
+How a Kleinefy page moves, with the numbers. This is the whole vocabulary: a page uses these movements with these
+timings and adds none. All of it is hand-written CSS and JavaScript in `draft/style.css` and `draft/app.js`; no GSAP,
+Lenis, Framer Motion, Lottie or other effect library is installed. The film is raw WebGL2 and uses no library either.
 
-The look comes from restraint applied precisely. That means one authored entrance, strong curves, type that rises out
-of its own line, media that wipes into place, stages that hold while the reader scrolls, and hovers that follow the
-pointer. It does not come from moving everything, from idle loops, or from effects that run without the reader.
+Motion leads the page but stays elegant: long, soft and led by the scroll. Things come out of the blur, rise a little
+and settle. Nothing bounces, overshoots or springs. Sections arrive like title cards, lists wipe in like credits, and
+one film runs behind it all.
 
-## Curves and durations
+## Curves
 
 | Token | Value | Use |
 |---|---|---|
-| `--out` | `cubic-bezier(.23,1,.32,1)` | Interface feedback, hovers, menus |
-| `--expo` | `cubic-bezier(.16,1,.3,1)` | Entrances, reveals, anything arriving |
-| `--io` | `cubic-bezier(.77,0,.175,1)` | Wipes and clip-path reveals that travel across a box |
-| `--ease` | from `site.css` | Existing site motion |
+| `--ease` | `cubic-bezier(.16,1,.3,1)` | Anything that arrives or travels: reveals, the navigation, a panel opening, a hover that moves |
+| `--soft` | `cubic-bezier(.4,0,.2,1)` | Colour, borders and plain fades |
+| `linear` | | Anything driven directly by the scroll position |
 
-Never use ease-in for something arriving. Press feedback takes 100–160ms. Hovers take 150–250ms. Menus and dropdowns take
-150–250ms. Sheets and drawers take 200–500ms. Focal entrances and reveals take 0.6–1.2s. Exits run at about 70% of the
-entrance and leave together, with no reverse stagger. Use the numbers in this table rather than mixing timing systems
-from other skills. Sources: Emil Kowalski's `animate` and `choreograph` skills; Impeccable's `animate.md`.
+Three movements have a curve of their own and keep it: the letterbox bars opening on load,
+`cubic-bezier(.7,0,.2,1)`; the comet on the steps, `cubic-bezier(.45,0,.2,1)`; the light falling through the scroll
+cue, `cubic-bezier(.6,0,.3,1)`. Never use ease-in for something arriving.
+
+## What may be animated
+
+`transform`, `opacity` and `filter` (blur, and brightness on a laptop screen). Four further properties move, each in
+one place, and nowhere else: `letter-spacing` in a title card, `clip-path` in a credits row, `background-size` for
+the hairline that draws in above the list, and `background-position` for the light that passes down list titles.
+Never animate width, height, top, left, margin, a box shadow or a `backdrop-filter`. Never write `transition: all`.
 
 ## The entrance
 
-There is one entrance, for the opening screen only, and it is over in about 1.5 seconds. Each element gets a role and
-its own timing rather than a uniform delay.
+One entrance, on the opening screen, on load. Nothing else on a page animates before the reader scrolls.
 
-| Role | Starts | Duration | Travel |
+| Part | Starts | Lasts | Movement |
 |---|---|---|---|
-| Headline, by word inside its line mask | 0ms, 35–45ms apart | 0.9–1.1s `--expo` | translateY 105–110% to 0 |
-| Supporting line | about 350ms | 0.8s `--expo` | 12–18px rise and fade |
-| Actions | about 470ms | 0.8s `--expo` | 8–12px rise and fade |
-| Hero visual | about 550ms | 1–1.3s `--expo` | clip-path or rise, decoration fades only |
+| Letterbox bars | .15s | 1.5s | Two black bars, 13vh each, open from the top and bottom edges |
+| Headline, word by word | .1s, 55ms apart | 1.1s `--ease` | From opacity 0, blur 14px, 30% lower |
+| Paragraph | .55s | 1s `--ease` | From opacity 0, blur 8px, 12px lower |
+| Buttons | .7s | 1s `--ease` | The same |
+| Scroll cue | 1.4s | 1s `--ease` | Fades in, then light falls through it every 2.4s |
 
-The hidden starting state lives only behind the `motion` class, so the page is complete at rest without script or under
-reduced motion. Sources: Emil Kowalski `choreograph`; juliobsz `engine.md`; Motionsites `craft.md`.
+## Arriving on scroll
 
-## Text
+Each fires once, when the element enters the view, and stays.
 
-A masked line rise wraps each word or line in an element with `overflow: clip` and moves the inner span from
-translateY 105–110% to 0. Lines take 1.2s with 80ms between them, words 1.1s with 35ms, and characters 0.9s with 18ms. Use
-it for headings, never for body copy. Put the full text in `aria-label` on the heading and mark the pieces
-`aria-hidden`. Source: juliobsz `engine.md`.
+| Movement | Class | Timing | From |
+|---|---|---|---|
+| Title card | `title-card` | Opacity and blur 1.2s, rise 1.3s, tracking 1.6s, all `--ease`; 70ms between words | Opacity 0, blur 16px, tracking .06em, 18% lower |
+| Scroll headline | `blur-words-scroll` | Opacity and blur 1s, rise 1.1s `--ease`; 55ms between words | Opacity 0, blur 14px, 30% lower |
+| Reveal | `rv` | Opacity and blur 1s, rise 1.2s `--ease`; 90ms apart within one parent, at most five steps | Opacity 0, blur 8px, 28px lower |
+| Credits | `credit` | Wipe 1.3s `--ease`, fade 1.1s `--soft`; 110ms after the row above | Clipped from the right, opacity .2 |
+| List hairline | on `.cap-list` | 1.6s `--ease` | Drawn from the left as the first row arrives |
 
-Scroll-lit text sets every word of one statement paragraph to opacity 0.15 and lights each word as the paragraph moves
-through the reader's view. Progress runs from the paragraph's top at 80% of the viewport to its bottom at 20%, and each
-word lights across its own window of about `[i/N - 0.1, i/N + 0.05]`. Use it once per page, on a sentence worth
-reading slowly. Source: Motionsites `type-and-text-motion` §10.
+A title card triggers when it is 12 percent of the viewport above the bottom edge; a reveal at 10 percent, with 8
+percent of it showing.
 
-A letter roll on a link or button stacks an `aria-hidden` copy of the label below the original inside a clipped box. On
-hover both move up by 105%, letter by letter, over 0.5s `cubic-bezier(.165,.84,.44,1)` with 20ms between letters.
-Source: juliobsz `motion.md`.
+## Following the scroll
 
-## Media
+These follow the scroll position itself, once per frame, and hold when the reader stops.
 
-A clip-path reveal moves `inset(100% 0 0 0)` (or `inset(0 0 100% 0)`) to `inset(0)` over 1–1.2s on `--io`, while the
-image inside eases from scale 1.12–1.15 to 1. It fires once, when the media enters the view. Sources: Emil Kowalski
-`RECIPES.md`; juliobsz `engine.md`.
+The film: the scroll is the throttle. The camera travels with the page's progress and blends between the scenes
+named by the sections nearest the middle of the screen. The pointer turns the camera slightly.
 
-Product visuals are sharp screenshots of the live product. A tour is a sticky browser frame whose screen changes as the
-reader scrolls the points beside it. A screen change crossfades with a short rise or a `--io` wipe, never a video.
+The opening: as it scrolls away the headline block lifts up to 80px and fades out a little before it has left.
 
-## Scroll stages
+The statement: each word starts at opacity .12 and lights in turn as the paragraph moves from 85 percent of the
+viewport height to 30 percent, rising .22em and passing through the accent on its way to white.
 
-A sticky stage is a tall section, 160–200svh on desktop and about 150svh on phones, holding a `position: sticky` stage
-of 100svh. One `requestAnimationFrame` loop reads the section's progress from its bounding box, writes it to a CSS custom
-property, and lets CSS own the transforms. The loop runs only while the section is on screen, and the IntersectionObserver
-stops it otherwise. Under reduced motion, show the final state. Sources: juliobsz `patterns.md` §2; Motionsites
-`scroll.md` §2.
+The reel, from 1000px: the section is one viewport plus 255vh tall and its stage is sticky. Arriving, the laptops
+rise 90px and their lids open from 62 degrees closed; the screens come on at the end of the arrival. Then the row
+slides one laptop per step of scroll, the ones beside the centre turned up to 24 degrees, set back 220px and dimmed.
+Below 1000px it is a row with scroll snap that the reader swipes.
 
-A horizontal track pins a section and moves its row of panels by `translateX(-progress * (scrollWidth - clientWidth))`
-with linear mapping. The section is as tall as the track is wide plus one viewport. Below 960px it becomes a normal
-vertical list. Source: GSAP ScrollTrigger skill, rebuilt with sticky positioning.
+The steps: the line starts to draw when the top of the list is three quarters of the way down the viewport; each step lights when the line
+reaches it, its title and text rising 14px out of a 4px blur over 1s, the text .12s after the title.
 
-A media window that expands to the stage scales a framed screenshot from its card size to the full stage as the section
-progresses. Its radius and border fade toward the end. Source: oil-motion pattern 03.
+Depth: a section head with `data-par` drifts by that fraction of its distance from the middle of the screen, so it
+moves a little slower than the page. Factors are .05 to .08.
 
-Scroll-driven CSS, `animation-timeline: view()` with `animation-range: entry 10% cover 40%`, can replace the observer
-where supported. Keep it inside `@supports (animation-timeline: view())` and make the finished state the default.
-Source: auteur `scroll-cinema.md`; genjutsu `css-native`.
+## The pointer
 
-## Pointer
+| Movement | Timing |
+|---|---|
+| Navigation pill opening and closing | In `navigation.md`; .8s `--ease` |
+| Highlight gliding between navigation links | .5s `--ease` |
+| The page's glow following the pointer | Eases 9 percent of the remaining distance each frame; fades in over .8s |
+| Light across a glass panel | Follows the pointer directly; fades in over .6s `--soft` |
+| Chooser panel opening | Fade .5s `--soft`, settle .85s `--ease`, from 26px left, 10px low and 97 percent; its rows follow 55ms apart over .9s from 110ms |
+| Chooser panel closing | Fade .3s `--soft`, .5s `--ease`; it closes 180ms after the pointer leaves the stage |
+| Chooser statement | Shifts 12px right when open; the others fade to .36 over .5s; an accent underline draws in .9s |
+| Button | Colour .3s `--soft`; the arrow slides 3px in .4s `--ease`; press scales to .98 |
+| List row | Title and text lean 6px in .6s `--ease`; a white underline draws in .8s; text brightens in .4s |
+| Laptop screen | The screenshot grows to 1.015 over 1.4s `--ease` |
+| Product link | Its arrow moves 2px up and right in .4s; its underline takes the accent in .3s |
+| Footer and navigation links | Colour .25s `--soft` |
 
-Pointer motion uses a frame-rate-independent follow, `x += (target - x) * (1 - Math.exp(-k * dt))` with k about 10–14,
-so it feels the same at 60Hz and 120Hz. Input events only set targets. One rAF loop writes once per frame and stops when
-it settles or leaves the screen. Sources: feitangyuan motion-web `handfeel.md` (an idea only, since that repo is CC BY-NC);
-oil-motion runtime.
+Hover never scales a block, never lifts it with a shadow, and never moves the hovered element's own edge by more
+than the 12px of the chooser.
 
-A magnetic action has a zone of its box plus 40–80px. It moves a third of the pointer's offset, tracks over about 0.3s and
-releases over 0.6s `--expo`. Use it on one or two main actions, not on every button. Source: Motionsites
-`depth-and-interaction` §2.
+## Loops
 
-A button fill from the pointer's entry point grows a `clip-path: circle()` from the point where the pointer entered,
-from 0% to 150% over 0.5–0.6s, and shrinks back toward the exit point. Source: juliobsz `motion.md`.
+Seven things move without the reader, and no others may: the film; the laptops in the reel floating 7px over 7s, out
+of step with each other; the comet on the drawn part of the steps' line every 3.4s; the ring breathing out of a lit
+node every 2.8s; the light passing down the list titles every 9s, .55s apart; the light circling the call's main
+button every 4s; and the light falling through the scroll cue. A new loop is a change to the identity.
 
-A hover tilt leans a card or stack 2–6 degrees toward the pointer through a spring and settles to rest when the pointer
-leaves.
+## Scrolling
 
-Gate all hover motion inside `@media (hover: hover) and (pointer: fine)`. Move a child of the hovered element, not the
-element itself, so the edge does not flicker. Source: Emil Kowalski `STANDARDS.md`.
+On a device with a fine pointer and hover, wheel and trackpad scrolling glides: the wheel moves a target and the real
+scroll position eases toward it by `1 - exp(-7.5 * dt)` each frame, so it settles softly and feels the same at any
+refresh rate. The page keeps its native scroll: keyboard, scrollbar, touch and find-in-page are untouched, and a key
+press hands control straight back. Links to a place on the same page glide there. Touch devices scroll natively.
 
-## Built, not assembled
+## At rest
 
-Theme the browser's own surfaces: `::selection` in brass, `caret-color`, focus rings in `--ring`, `text-underline-offset`,
-`accent-color`, and thin scrollbars in the grey scale. Use `text-wrap: balance` on headings and `pretty` on body text, and
-`font-variant-numeric: tabular-nums` wherever figures line up. Display tracking sits between -0.02em and -0.045em, with
-display line-height about 1.0–1.05. Source: Impeccable `craft-floor.md` and `typeset.md`.
+The page is complete at rest. Every hidden starting state sits behind `.motion`, which the page sets only when
+reduced motion is off, so without script, and under `prefers-reduced-motion: reduce`, every piece stands in its final
+state: headlines sharp, the steps' line drawn and every step lit, every chooser panel reachable, the film a still
+frame. One rule at the end of the stylesheet removes all animation and transition under reduced motion, pseudo
+elements included. The film stops while the tab is hidden.
 
-## WebGL
+## Sources
 
-Three.js is allowed for WebGL scenes, from `assets/vendor/three` at the pinned version there, imported as an ES module
-only on pages that have a scene. A scene earns its place by showing something real, such as the products' own screens,
-in a way a flat page cannot. It is never ambient decoration.
-
-The HTML version of the content is always in the page, and the scene replaces it only after WebGL starts, so reduced
-motion and browsers without WebGL keep the HTML. The loop renders only while the scene is on screen and the tab is
-visible, stops when every value has settled, and restarts on scroll, pointer or resize. Cap the device pixel ratio at 2
-on desktop and 1.5 on phones. Textures use `SRGBColorSpace` and shaders end with `#include <colorspace_fragment>`.
-Colours come from the page tokens through `getComputedStyle` and are refreshed when the theme changes. Hover is found by
-raycasting, and shader effects stay small: a zoom of about 0.06, an RGB split of about 0.004, a mouse lerp of about 0.08
-and a hover tween of about 0.9s on `--expo` (juliobsz `webgl.md`). Dragging uses pointer events with
-`touch-action: pan-y` so the page still scrolls vertically on phones. Every clickable object in a scene also has a real
-link in the HTML.
-
-## Not used
-
-Some effects stay out: smooth-scroll hijacking such as Lenis, idle loops and autonomous "alive" motion, blinking or
-glancing cursors, pulsing dots, a loader in front of the content, difference-blend fixed UI (it destroys the brass), grain
-overlays, glows, AI-generated product footage, and WebGL used as decoration.
+The scroll-lit statement follows Motionsites' `type-and-text-motion`; the sticky stage follows juliobsz's `patterns`
+and Motionsites' `scroll`; the curves and the rule against ease-in for arrivals follow Emil Kowalski's `animate` and
+`choreograph`; `text-wrap`, tracking and the themed selection and focus ring follow Impeccable's `craft-floor` and
+`typeset`; frame-rate-independent easing is the published formula from feitangyuan's motion-web, with no text or code
+taken; the glide is the idea of Lenis by darkroom.engineering, written from scratch. NOTICE.md has the licences.
